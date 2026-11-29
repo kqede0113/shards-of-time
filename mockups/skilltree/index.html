@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>刻のカケラ — スキルツリー</title>
+<style>
+  :root {
+    --bg0: #070d10;
+    --bg1: #0b171b;
+    --panel: rgba(8, 18, 22, 0.86);
+    --line: rgba(201, 164, 76, 0.35);
+    --amber: #e0b45a;
+    --amber2: #f0d48a;
+    --amber-dim: #8a6a32;
+    --teal: #1c4e52;
+    --teal2: #3aa89e;
+    --fight: #d4693a;
+    --fight2: #f08a52;
+    --explore: #2a8a84;
+    --locked: #152326;
+    --sealed: #6b3d8a;
+    --sealed2: #c392e6;
+    --text: #e8dfc8;
+    --muted: #8a9894;
+    --danger: #8a3a32;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    background: var(--bg0);
+    color: var(--text);
+    font-family: "Noto Sans CJK JP", "Noto Sans CJK JP Regular", "BIZ UDPGothic", sans-serif;
+    font-size: 15px;
+    user-select: none;
+  }
+  body {
+    background:
+      radial-gradient(ellipse 70% 60% at 40% 50%, #102328 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 80% 20%, #1a1410 0%, transparent 50%),
+      linear-gradient(180deg, #0a1214 0%, #070d10 100%);
+  }
+  .screen {
+    width: 1920px; height: 1080px;
+    display: grid;
+    grid-template-rows: 92px 1fr 50px;
+    grid-template-columns: 1fr 424px;
+    grid-template-areas:
+      "top top"
+      "tree panel"
+      "foot foot";
+    position: relative;
+  }
+  .screen::before {
+    content: "";
+    position: absolute; inset: 18px;
+    border: 1px solid rgba(201, 164, 76, 0.18);
+    pointer-events: none;
+    z-index: 5;
+  }
+  .screen::after {
+    content: "";
+    position: absolute; inset: 22px;
+    border: 1px solid rgba(58, 168, 158, 0.08);
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  header {
+    grid-area: top;
+    display: flex;
+    align-items: center;
+    padding: 0 56px 0 52px;
+    gap: 28px;
+    border-bottom: 1px solid rgba(201, 164, 76, 0.16);
+    background: linear-gradient(180deg, rgba(8,16,18,0.7), rgba(8,16,18,0.15));
+    z-index: 3;
+  }
+  .brand {
+    font-family: "Noto Serif CJK JP", "BIZ UDPMincho", serif;
+    font-size: 22px;
+    letter-spacing: 0.22em;
+    color: var(--amber2);
+    min-width: 240px;
+  }
+  .brand small {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.32em;
+    color: var(--muted);
+    margin-top: 2px;
+    font-family: "Noto Sans CJK JP", sans-serif;
+  }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    flex: 1;
+    justify-content: center;
+  }
+  .tab {
+    appearance: none;
+    background: transparent;
+    border: 1px solid rgba(201, 164, 76, 0.28);
+    color: var(--muted);
+    min-width: 108px;
+    height: 42px;
+    padding: 0 16px;
+    letter-spacing: 0.16em;
+    font: 600 13px/1 "Noto Sans CJK JP", sans-serif;
+    cursor: pointer;
+    position: relative;
+    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
+  }
+  .tab:hover { color: var(--text); border-color: rgba(201,164,76,0.5); }
+  .tab.active {
+    color: #1a1208;
+    background: linear-gradient(180deg, var(--amber2), var(--amber));
+    border-color: var(--amber2);
+  }
+  .tab kbd {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    opacity: 0.7;
+    margin-top: 3px;
+    font-family: inherit;
+    font-weight: 500;
+  }
+  .tab.active kbd { opacity: 0.55; }
+  .points {
+    min-width: 220px;
+    text-align: right;
+  }
+  .points .label {
+    font-size: 10px;
+    letter-spacing: 0.28em;
+    color: var(--muted);
+  }
+  .points .val {
+    font-family: "Noto Serif CJK JP", "BIZ UDPMincho", serif;
+    font-size: 34px;
+    color: var(--amber);
+    letter-spacing: 0.06em;
+    line-height: 1;
+  }
+  .points .val span { font-size: 13px; color: var(--muted); margin-left: 6px; letter-spacing: 0.12em; }
+
+  .tree-wrap {
+    grid-area: tree;
+    position: relative;
+    overflow: hidden;
+  }
+  #tree {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .era-wash { pointer-events: none; }
+  .dimmed { opacity: 0.38; transition: opacity 0.35s ease; }
+  .full { opacity: 1; transition: opacity 0.35s ease; }
+
+  aside.panel {
+    grid-area: panel;
+    border-left: 1px solid rgba(201, 164, 76, 0.16);
+    background: linear-gradient(180deg, rgba(10,20,24,0.92), rgba(7,14,16,0.92));
+    padding: 28px 32px 24px;
+    display: flex;
+    flex-direction: column;
+    z-index: 3;
+  }
+  .panel .empty {
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    font-size: 13px;
+    margin: auto 0;
+    text-align: center;
+    line-height: 1.8;
+  }
+  .badge-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .badge {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    padding: 4px 10px;
+    border: 1px solid currentColor;
+    color: var(--muted);
+  }
+  .badge.fight { color: var(--fight2); }
+  .badge.explore { color: var(--teal2); }
+  .badge.combo { color: var(--amber); }
+  .badge.sealed { color: var(--sealed2); }
+  .panel h2 {
+    font-family: "Noto Serif CJK JP", "BIZ UDPMincho", serif;
+    font-size: 36px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--amber2);
+    margin-bottom: 16px;
+    line-height: 1.25;
+  }
+  .panel .effect {
+    font-size: 15px;
+    line-height: 1.85;
+    color: var(--text);
+    flex: 0 0 auto;
+    margin-bottom: 22px;
+  }
+  .panel h3 {
+    font-size: 10px;
+    letter-spacing: 0.28em;
+    color: var(--muted);
+    margin: 8px 0 8px;
+    font-weight: 500;
+  }
+  .prereq {
+    list-style: none;
+    margin-bottom: 18px;
+  }
+  .prereq li {
+    padding: 6px 0 6px 16px;
+    position: relative;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .prereq li::before {
+    content: "";
+    width: 7px; height: 7px;
+    position: absolute; left: 0; top: 12px;
+    background: #3a4a4c;
+    transform: rotate(45deg);
+  }
+  .prereq li.ok { color: var(--amber); }
+  .prereq li.ok::before { background: var(--amber); }
+  .cost-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-top: 1px solid rgba(201,164,76,0.16);
+    padding-top: 16px;
+    margin-top: auto;
+  }
+  .cost-row .n {
+    font-family: "Noto Serif CJK JP", serif;
+    font-size: 28px;
+    color: var(--amber);
+  }
+  .cost-row .n small { font-size: 12px; color: var(--muted); margin-left: 6px; }
+  button.learn {
+    appearance: none;
+    margin-top: 16px;
+    height: 52px;
+    width: 100%;
+    border: 1px solid var(--amber);
+    background: linear-gradient(180deg, #c9a044, #8a6a28);
+    color: #1a1208;
+    font: 600 16px/1 "Noto Sans CJK JP", sans-serif;
+    letter-spacing: 0.28em;
+    cursor: pointer;
+    clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%);
+  }
+  button.learn:hover { filter: brightness(1.08); }
+  button.learn:disabled {
+    background: #1a2628;
+    border-color: #3a4a4c;
+    color: #6a7874;
+    cursor: default;
+    filter: none;
+  }
+  .hint-mag {
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--sealed2);
+    letter-spacing: 0.06em;
+    line-height: 1.6;
+  }
+
+  footer {
+    grid-area: foot;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 52px;
+    border-top: 1px solid rgba(201, 164, 76, 0.16);
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    z-index: 3;
+    background: rgba(7,13,16,0.65);
+  }
+  footer strong { color: var(--amber); font-weight: 600; }
+  .tools { display: flex; gap: 10px; align-items: center; }
+  .toggle, .reset {
+    appearance: none;
+    height: 32px;
+    padding: 0 16px;
+    border: 1px solid rgba(201,164,76,0.35);
+    background: transparent;
+    color: var(--text);
+    font: 600 12px/1 "Noto Sans CJK JP", sans-serif;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+  }
+  .toggle.on {
+    background: linear-gradient(180deg, #5a3a78, #3a2058);
+    border-color: var(--sealed2);
+    color: #f4e8ff;
+  }
+  .reset:hover, .toggle:hover { border-color: var(--amber); }
+
+  /* SVG node visuals */
+  .link { fill: none; stroke-width: 1.6; opacity: 0.7; }
+  .link.fight { stroke: #c45c2a; }
+  .link.explore { stroke: #2a8a84; }
+  .link.combo { stroke: #c9a44c; stroke-width: 2.1; }
+  .link.ready { opacity: 1; filter: drop-shadow(0 0 3px currentColor); }
+  .link.done { opacity: 1; stroke-width: 2.2; }
+
+  .node { cursor: pointer; }
+  .node .hex-outer { fill: #0c1618; stroke: #1e3436; stroke-width: 1.4; }
+  .node.fight .hex-outer { stroke: #6a321c; }
+  .node.explore .hex-outer { stroke: #1c4a48; }
+  .node.combo .hex-outer { stroke: #6a5420; }
+  .node .hex-inner { fill: #152326; stroke: none; }
+  .node.available .hex-outer {
+    stroke-width: 2.2;
+    filter: drop-shadow(0 0 6px rgba(224,180,90,0.65));
+  }
+  .node.available.fight .hex-outer { stroke: #f08a52; }
+  .node.available.explore .hex-outer { stroke: #4ec8bc; }
+  .node.available.combo .hex-outer { stroke: #e0b45a; }
+  .node.learned .hex-inner { fill: url(#amberFill); }
+  .node.learned .hex-outer { stroke: #f0d48a; stroke-width: 2; }
+  .node.sealed .hex-inner { fill: #2a1634; }
+  .node.sealed .hex-outer { stroke: #a56ad4; }
+  .node.selected .select-ring { opacity: 1; }
+  .select-ring { opacity: 0; fill: none; stroke: #f0d48a; stroke-width: 1.3; }
+  .node-label {
+    font-size: 12px;
+    fill: #d8d0ba;
+    text-anchor: middle;
+    pointer-events: none;
+    letter-spacing: 0.08em;
+    stroke: #070d10;
+    stroke-width: 3px;
+    paint-order: stroke fill;
+    stroke-linejoin: round;
+  }
+  .node.learned .node-label { fill: #f0d48a; }
+  .node.sealed .node-label { fill: #c392e6; }
+  .cost-mini {
+    font-size: 9px;
+    fill: #8a9894;
+    text-anchor: middle;
+    pointer-events: none;
+  }
+  .lock-icon { fill: #c392e6; }
+  .node.shattering .lock-icon {
+    animation: shatter 0.7s ease-out forwards;
+  }
+  @keyframes shatter {
+    0% { opacity: 1; transform: scale(1); }
+    40% { opacity: 1; transform: scale(1.25) rotate(8deg); }
+    100% { opacity: 0; transform: scale(1.8) rotate(18deg); }
+  }
+
+  .clock-hand { stroke: #e0b45a; stroke-linecap: round; fill: #e0b45a; }
+  .gear { fill: rgba(180, 150, 80, 0.13); stroke: rgba(201,164,76,0.28); stroke-width: 1; transform-origin: center; }
+  .gear.g1 { animation: spin 80s linear infinite; }
+  .gear.g2 { animation: spin 54s linear infinite reverse; }
+  .gear.g3 { animation: spin 96s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hand-min { animation: spin 36s linear infinite; animation-delay: -7.2s; transform-origin: 750px 490px; }
+  .hand-hour { animation: spin 216s linear infinite; animation-delay: -72s; transform-origin: 750px 490px; }
+</style>
+</head>
+<body>
+<div class="screen">
+  <header>
+    <div class="brand">刻のカケラ<small>SHARDS OF TIME</small></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="points">
+      <div class="label">スキルポイント</div>
+      <div class="val" id="points">0<span>PT</span></div>
+    </div>
+  </header>
+  <div class="tree-wrap">
+    <svg id="tree" viewBox="0 0 1500 942" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+  <aside class="panel" id="panel"></aside>
+  <footer>
+    <div>クリックで選択　決定／Enterで習得　Q・Eまたは1〜3で時代　肩ボタン相当</div>
+    <div><strong>廃墟では、ここで育てた技をすべて使える</strong>（ツリーに廃墟の区画は置かない）</div>
+    <div class="tools">
+      <button class="toggle" id="magicBtn" type="button">魔法を獲得</button>
+      <button class="reset" id="resetBtn" type="button">デモを戻す</button>
+    </div>
+  </footer>
+</div>
+<script>
+const SKILLS = [
+  {
+    "id": "SK_PST_CBT_01",
+    "name": "双閃",
+    "short": "双閃",
+    "era": "過去",
+    "branch": "戦う",
+    "prereq": [],
+    "cost": 1,
+    "effect": "双剣の基本連撃。近接の起点。短い二段斬り。",
+    "sealed": false,
+    "x": 685.7,
+    "y": 313.3,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_PST_CBT_02",
+    "name": "残月",
+    "short": "残月",
+    "era": "過去",
+    "branch": "戦う",
+    "prereq": [
+      "SK_PST_CBT_01"
+    ],
+    "cost": 1,
+    "effect": "回避と同時に斬り払う。近接の守りと移動。飛び道具のひと振りも払える。",
+    "sealed": false,
+    "x": 608.0,
+    "y": 262.7,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_PST_CBT_03",
+    "name": "連刃",
+    "short": "連刃",
+    "era": "過去",
+    "branch": "戦う",
+    "prereq": [
+      "SK_PST_CBT_01"
+    ],
+    "cost": 2,
+    "effect": "連撃の手数を増やす。近接の核。コンボの途中で方向を変えやすい。",
+    "sealed": false,
+    "x": 712.7,
+    "y": 224.6,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_PST_CBT_04",
+    "name": "十字断",
+    "short": "十字断",
+    "era": "過去",
+    "branch": "戦う",
+    "prereq": [
+      "SK_PST_CBT_03"
+    ],
+    "cost": 2,
+    "effect": "連撃の終わりに、重い十字の一打を落とす。",
+    "sealed": false,
+    "x": 707.6,
+    "y": 144.6,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_PST_CBT_05",
+    "name": "時裂き",
+    "short": "時裂き",
+    "era": "過去",
+    "branch": "戦う",
+    "prereq": [
+      "SK_PST_CBT_02",
+      "SK_PST_CBT_04"
+    ],
+    "cost": 3,
+    "effect": "一瞬だけ攻撃を受け流し、飛んでくる「止まった時間」の破片を斬る。廃墟の最終戦で、小さい時計を迎撃する核になる。",
+    "sealed": false,
+    "x": 603.6,
+    "y": 87.8,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_PST_CBT_06",
+    "name": "魔刃",
+    "short": "魔刃",
+    "era": "過去",
+    "branch": "戦う",
+    "prereq": [
+      "SK_PST_CBT_01"
+    ],
+    "cost": 2,
+    "effect": "双剣に魔力を通し、属性を帯びた連撃にする。未来で魔法を得ると開く。",
+    "sealed": true,
+    "x": 560.5,
+    "y": 198.1,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_PST_EXP_01",
+    "name": "識りの印",
+    "short": "識りの印",
+    "era": "過去",
+    "branch": "探る",
+    "prereq": [],
+    "cost": 1,
+    "effect": "古の痕跡と、かすかな精霊の声を視る。結晶のカケラや、時計塔のひび、止まった時刻の気配も淡く見える。",
+    "sealed": false,
+    "x": 814.3,
+    "y": 313.3,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_PST_EXP_02",
+    "name": "結界の印",
+    "short": "結界",
+    "era": "過去",
+    "branch": "探る",
+    "prereq": [
+      "SK_PST_EXP_01"
+    ],
+    "cost": 1,
+    "effect": "小さな結界を張る。謎解きの足場や、一度だけ攻撃を受ける盾になる。封じられた部屋の「薄い壁」を視られる。",
+    "sealed": false,
+    "x": 787.3,
+    "y": 224.6,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_PST_EXP_03",
+    "name": "炎の印",
+    "short": "炎の印",
+    "era": "過去",
+    "branch": "探る",
+    "prereq": [
+      "SK_PST_EXP_01"
+    ],
+    "cost": 2,
+    "effect": "火皿を灯し、蔦や古い布を焼く。暗い通路を開き、昔の封印の火を再点火できる。",
+    "sealed": false,
+    "x": 892.0,
+    "y": 262.7,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_PST_EXP_04",
+    "name": "解きの印",
+    "short": "解きの印",
+    "era": "過去",
+    "branch": "探る",
+    "prereq": [
+      "SK_PST_EXP_02"
+    ],
+    "cost": 2,
+    "effect": "古い封印を解く。魔力なしでは浅いものだけ。鐘楼の裏戸や、塔の古い文字盤を調べられる。",
+    "sealed": false,
+    "x": 792.4,
+    "y": 144.6,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_PST_EXP_05",
+    "name": "精霊語",
+    "short": "精霊語",
+    "era": "過去",
+    "branch": "探る",
+    "prereq": [
+      "SK_PST_EXP_01"
+    ],
+    "cost": 2,
+    "effect": "精霊と会話する。鐘つき（幼なじみ）の言葉の端や、塔に残る古い記憶も拾える。",
+    "sealed": false,
+    "x": 939.5,
+    "y": 198.1,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_PST_EXP_06",
+    "name": "魔力通し",
+    "short": "魔力通し",
+    "era": "過去",
+    "branch": "探る",
+    "prereq": [
+      "SK_PST_EXP_04"
+    ],
+    "cost": 3,
+    "effect": "古の印に未来の魔法を込め、深い封印を解く。魔法を得るまで閉ざされていた場所へ、過去へ戻る理由になる。",
+    "sealed": true,
+    "x": 896.4,
+    "y": 87.8,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_PRE_CBT_01",
+    "name": "照準",
+    "short": "照準",
+    "era": "現代",
+    "branch": "戦う",
+    "prereq": [],
+    "cost": 1,
+    "effect": "構えを安定させ、命中しやすくする。銃の起点。",
+    "sealed": false,
+    "x": 935.1,
+    "y": 522.6,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_PRE_CBT_02",
+    "name": "急所撃ち",
+    "short": "急所撃ち",
+    "era": "現代",
+    "branch": "戦う",
+    "prereq": [
+      "SK_PRE_CBT_01"
+    ],
+    "cost": 2,
+    "effect": "弱点へのダメージが増える。一点狙いの核。廃墟では、ラスボスの急所を狙う土台になる。",
+    "sealed": false,
+    "x": 1017.8,
+    "y": 480.6,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_PRE_CBT_03",
+    "name": "速射",
+    "short": "速射",
+    "era": "現代",
+    "branch": "戦う",
+    "prereq": [
+      "SK_PRE_CBT_01"
+    ],
+    "cost": 2,
+    "effect": "次弾までの間が短くなる。連射で間合いを維持する。",
+    "sealed": false,
+    "x": 998.5,
+    "y": 590.4,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_PRE_CBT_04",
+    "name": "遠目",
+    "short": "遠目",
+    "era": "現代",
+    "branch": "戦う",
+    "prereq": [
+      "SK_PRE_CBT_02"
+    ],
+    "cost": 2,
+    "effect": "有効射程が伸び、距離による威力の減衰が減る。",
+    "sealed": false,
+    "x": 1070.3,
+    "y": 626.0,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_PRE_CBT_05",
+    "name": "静止狙い",
+    "short": "静止狙い",
+    "era": "現代",
+    "branch": "戦う",
+    "prereq": [
+      "SK_PRE_CBT_02",
+      "SK_PRE_CBT_04"
+    ],
+    "cost": 3,
+    "effect": "一瞬だけ狙いが澄み、弱点を捉えやすくなる。止まった時間の中で、一点を撃ち抜く。",
+    "sealed": false,
+    "x": 1171.5,
+    "y": 564.3,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_PRE_CBT_06",
+    "name": "魔法弾",
+    "short": "魔法弾",
+    "era": "現代",
+    "branch": "戦う",
+    "prereq": [
+      "SK_PRE_CBT_02"
+    ],
+    "cost": 2,
+    "effect": "銃から魔法の弾を撃つ。属性を乗せた一点狙い。未来で魔法を得ると開く。",
+    "sealed": true,
+    "x": 1097.5,
+    "y": 471.8,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_PRE_EXP_01",
+    "name": "鍵開け",
+    "short": "鍵開け",
+    "era": "現代",
+    "branch": "探る",
+    "prereq": [],
+    "cost": 1,
+    "effect": "鍵と簡易な錠を開ける。現代の裏道、シャッター、引き出しに入れる。",
+    "sealed": false,
+    "x": 898.1,
+    "y": 605.7,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_PRE_EXP_02",
+    "name": "聞き込み",
+    "short": "聞き込み",
+    "era": "現代",
+    "branch": "探る",
+    "prereq": [],
+    "cost": 1,
+    "effect": "人から情報を得る。幼なじみとの会話でも手がかりが増え、記録帳に新しい頁が開く。",
+    "sealed": false,
+    "x": 838.3,
+    "y": 656.0,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_PRE_EXP_03",
+    "name": "機械直し",
+    "short": "機械直し",
+    "era": "現代",
+    "branch": "探る",
+    "prereq": [
+      "SK_PRE_EXP_01"
+    ],
+    "cost": 2,
+    "effect": "止まった機械や、錆びた装置を直す。駅の案内板、古い時計、非常扉の動力を復旧できる。",
+    "sealed": false,
+    "x": 969.1,
+    "y": 661.2,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_PRE_EXP_04",
+    "name": "記録探し",
+    "short": "記録探し",
+    "era": "現代",
+    "branch": "探る",
+    "prereq": [
+      "SK_PRE_EXP_02"
+    ],
+    "cost": 2,
+    "effect": "手紙、写真、新聞から手がかりを拾う。伏線の仕込みに気づきやすくなる。",
+    "sealed": false,
+    "x": 880.5,
+    "y": 735.5,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_PRE_EXP_05",
+    "name": "回路読み",
+    "short": "回路読み",
+    "era": "現代",
+    "branch": "探る",
+    "prereq": [
+      "SK_PRE_EXP_03"
+    ],
+    "cost": 2,
+    "effect": "簡単な電子回路を読む。未来の端末を触る下地になり、現代に残った塔の配線も追える。",
+    "sealed": false,
+    "x": 1016.0,
+    "y": 729.5,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_PRE_EXP_06",
+    "name": "魔導修復",
+    "short": "魔導修復",
+    "era": "現代",
+    "branch": "探る",
+    "prereq": [
+      "SK_PRE_EXP_03"
+    ],
+    "cost": 3,
+    "effect": "錆びた機械や止まった時計に魔力を通し、直す。魔法を得るまで開かない装置が動く。",
+    "sealed": true,
+    "x": 1026.4,
+    "y": 819.4,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_FUT_CBT_01",
+    "name": "初炎",
+    "short": "初炎",
+    "era": "未来",
+    "branch": "戦う",
+    "prereq": [],
+    "cost": 1,
+    "effect": "魔法を手に入れる。小さな火を放つ。これを得ると、他の時代の封印スキルが開く。",
+    "sealed": false,
+    "x": 634.3,
+    "y": 627.9,
+    "grantsMagic": true
+  },
+  {
+    "id": "SK_FUT_CBT_02",
+    "name": "魔矢",
+    "short": "魔矢",
+    "era": "未来",
+    "branch": "戦う",
+    "prereq": [
+      "SK_FUT_CBT_01"
+    ],
+    "cost": 1,
+    "effect": "遠くまで届く魔力の矢。魔法の射程の核。",
+    "sealed": false,
+    "x": 632.9,
+    "y": 719.9,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_FUT_CBT_03",
+    "name": "拡散",
+    "short": "拡散",
+    "era": "未来",
+    "branch": "戦う",
+    "prereq": [
+      "SK_FUT_CBT_01"
+    ],
+    "cost": 2,
+    "effect": "広範囲に魔力を散らす。群れや、広い床の仕掛けを一度に処理する。廃墟の最終戦では、遠距離の範囲攻撃の核になる。",
+    "sealed": false,
+    "x": 544.0,
+    "y": 645.3,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_FUT_CBT_04",
+    "name": "属性環",
+    "short": "属性環",
+    "era": "未来",
+    "branch": "戦う",
+    "prereq": [
+      "SK_FUT_CBT_02"
+    ],
+    "cost": 2,
+    "effect": "火・氷・雷を切り替える。敵や仕掛けの弱点属性を突ける。",
+    "sealed": false,
+    "x": 613.3,
+    "y": 797.0,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_FUT_CBT_05",
+    "name": "遠雷",
+    "short": "遠雷",
+    "era": "未来",
+    "branch": "戦う",
+    "prereq": [
+      "SK_FUT_CBT_02",
+      "SK_FUT_CBT_04"
+    ],
+    "cost": 3,
+    "effect": "視界の端まで届く落雷。離れた急所や、高い場所の装置を撃つ。",
+    "sealed": false,
+    "x": 542.0,
+    "y": 850.3,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_FUT_CBT_06",
+    "name": "霧域",
+    "short": "霧域",
+    "era": "未来",
+    "branch": "戦う",
+    "prereq": [
+      "SK_FUT_CBT_03"
+    ],
+    "cost": 2,
+    "effect": "範囲に霧を張り、敵の動きを遅らせる。通路の確保や、群れの制御。",
+    "sealed": false,
+    "x": 471.4,
+    "y": 677.9,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_FUT_CBT_07",
+    "name": "止時計",
+    "short": "止時計",
+    "era": "未来",
+    "branch": "戦う",
+    "prereq": [
+      "SK_FUT_CBT_04",
+      "SK_FUT_CBT_06"
+    ],
+    "cost": 3,
+    "effect": "狭い範囲の時間を、ごく短く止める。仕掛けの同期や、番人戦の隙間を作る。止まった世界の理に、一瞬だけ触れる。",
+    "sealed": false,
+    "x": 431.3,
+    "y": 757.4,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_FUT_EXP_01",
+    "name": "ハッキング",
+    "short": "ハッキング",
+    "era": "未来",
+    "branch": "探る",
+    "prereq": [],
+    "cost": 1,
+    "effect": "未来の錠と端末を開く。扉、監視、エレベーターの権限を奪える。",
+    "sealed": false,
+    "x": 564.9,
+    "y": 522.6,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_FUT_EXP_02",
+    "name": "浮遊",
+    "short": "浮遊",
+    "era": "未来",
+    "branch": "探る",
+    "prereq": [],
+    "cost": 1,
+    "effect": "短く宙に浮く。届かなかった梁や、崩れた床の向こうへ行ける。",
+    "sealed": false,
+    "x": 482.2,
+    "y": 480.6,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_FUT_EXP_03",
+    "name": "義体強化",
+    "short": "義体強化",
+    "era": "未来",
+    "branch": "探る",
+    "prereq": [
+      "SK_FUT_EXP_02"
+    ],
+    "cost": 2,
+    "effect": "跳躍と保持が増す。重い扉を開け、高い足場へ安定して乗れる。",
+    "sealed": false,
+    "x": 402.5,
+    "y": 471.8,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_FUT_EXP_04",
+    "name": "映像復元",
+    "short": "映像復元",
+    "era": "未来",
+    "branch": "探る",
+    "prereq": [
+      "SK_FUT_EXP_01"
+    ],
+    "cost": 2,
+    "effect": "壊れた記録映像を戻す。番人の失敗の断片や、時計塔AI（幼なじみ）の声が残っていることがある。",
+    "sealed": false,
+    "x": 501.5,
+    "y": 590.4,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_FUT_EXP_05",
+    "name": "塔の回路",
+    "short": "塔の回路",
+    "era": "未来",
+    "branch": "探る",
+    "prereq": [
+      "SK_FUT_EXP_04"
+    ],
+    "cost": 2,
+    "effect": "時計塔の中枢回路に触れる。止まった針の制御層や、封じられた階へ入れる。",
+    "sealed": false,
+    "x": 429.7,
+    "y": 626.0,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_FUT_EXP_06",
+    "name": "魔力制御",
+    "short": "魔力制御",
+    "era": "未来",
+    "branch": "探る",
+    "prereq": [
+      "SK_FUT_EXP_05"
+    ],
+    "cost": 3,
+    "effect": "技術で魔力を安定させ、塔の深い層や魔力扉を開く。魔法を得て初めて扱える。",
+    "sealed": true,
+    "x": 328.5,
+    "y": 564.3,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_CMB_01",
+    "name": "封印解錠",
+    "short": "封印解錠",
+    "era": "合わせ",
+    "branch": "合わせ",
+    "prereq": [
+      "SK_PST_EXP_03",
+      "SK_FUT_EXP_01"
+    ],
+    "cost": 3,
+    "effect": "炎の印とハッキングを重ね、古代の封印を未来の技術で解く。どちら一方では開かない扉が開く。",
+    "sealed": false,
+    "x": 485.9,
+    "y": 337.5,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_CMB_02",
+    "name": "刃の急所",
+    "short": "刃の急所",
+    "era": "合わせ",
+    "branch": "合わせ",
+    "prereq": [
+      "SK_PST_CBT_03",
+      "SK_PRE_CBT_02"
+    ],
+    "cost": 3,
+    "effect": "双剣の連撃のあとに、弱点を撃ち抜く。近接と一点狙いを繋ぐ。",
+    "sealed": false,
+    "x": 1009.8,
+    "y": 340.0,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_CMB_03",
+    "name": "錆びた鍵",
+    "short": "錆びた鍵",
+    "era": "合わせ",
+    "branch": "合わせ",
+    "prereq": [
+      "SK_PST_EXP_04",
+      "SK_PRE_EXP_01"
+    ],
+    "cost": 2,
+    "effect": "時代をまたいで姿を変えた鍵と封印を扱う。過去の鍵が現代で錆びていても、開けられる。",
+    "sealed": false,
+    "x": 1119.0,
+    "y": 370.1,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_CMB_04",
+    "name": "属性の急所",
+    "short": "属性の急所",
+    "era": "合わせ",
+    "branch": "合わせ",
+    "prereq": [
+      "SK_PRE_CBT_02",
+      "SK_FUT_CBT_04"
+    ],
+    "cost": 3,
+    "effect": "弱点に属性を通す一点狙い。銃の急所撃ちと魔法の属性環を重ねる。",
+    "sealed": false,
+    "x": 750.0,
+    "y": 830,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_CMB_05",
+    "name": "重なる声",
+    "short": "重なる声",
+    "era": "合わせ",
+    "branch": "合わせ",
+    "prereq": [
+      "SK_PST_EXP_05",
+      "SK_PRE_EXP_02"
+    ],
+    "cost": 2,
+    "effect": "精霊の言葉と、現代の聞き込みを重ねる。幼なじみの「同じ魂」に近づく手がかりや、伏線の回収が増える。",
+    "sealed": false,
+    "x": 1038.3,
+    "y": 230.4,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_CMB_06",
+    "name": "三重の型",
+    "short": "三重の型",
+    "era": "合わせ",
+    "branch": "合わせ",
+    "prereq": [
+      "SK_PST_CBT_05",
+      "SK_PRE_CBT_05",
+      "SK_FUT_CBT_03"
+    ],
+    "cost": 3,
+    "effect": "双剣で迎撃し、銃で弱点を撃ち、魔法で範囲を払う。廃墟で全部の武器を使う戦いの型。最終戦の第2形態向き。",
+    "sealed": false,
+    "x": 750.0,
+    "y": 690,
+    "grantsMagic": false
+  },
+  {
+    "id": "SK_CMB_07",
+    "name": "塔の針",
+    "short": "塔の針",
+    "era": "合わせ",
+    "branch": "合わせ",
+    "prereq": [
+      "SK_PST_EXP_01",
+      "SK_FUT_EXP_05"
+    ],
+    "cost": 2,
+    "effect": "識りの印と塔の回路を重ね、止まった時刻の意味に触れる。番人の記録と、時計そのものの声に近づく。",
+    "sealed": false,
+    "x": 412.3,
+    "y": 295.0,
+    "grantsMagic": false
+  }
+];
+
+const BY_ID = Object.fromEntries(SKILLS.map(s => [s.id, s]));
+const TABS = [
+  { id: "全体", key: "0", label: "全体", sub: "ALL" },
+  { id: "過去", key: "1", label: "過去", sub: "L1 / 1" },
+  { id: "現代", key: "2", label: "現代", sub: "  2" },
+  { id: "未来", key: "3", label: "未来", sub: "R1 / 3" },
+];
+
+const DEMO_LEARNED = [
+  "SK_PST_CBT_01", "SK_PST_CBT_02", "SK_PST_CBT_03",
+  "SK_PST_EXP_01", "SK_PST_EXP_02",
+  "SK_PRE_CBT_01"
+];
+const DEMO_POINTS_SPENT = DEMO_LEARNED.reduce((n, id) => n + BY_ID[id].cost, 0);
+const START_POINTS = 18;
+
+const state = {
+  learned: new Set(),
+  points: START_POINTS,
+  magic: false,
+  selected: "SK_PST_CBT_04",
+  era: "全体",
+  shatter: new Set(),
+};
+
+function resetDemo() {
+  state.learned = new Set(DEMO_LEARNED);
+  state.points = START_POINTS - DEMO_POINTS_SPENT;
+  state.magic = false;
+  state.selected = "SK_PST_CBT_04";
+  state.era = "全体";
+  state.shatter = new Set();
+  render();
+}
+
+function prereqsMet(s) {
+  return s.prereq.every(id => state.learned.has(id));
+}
+function isSealed(s) {
+  return s.sealed && !state.magic;
+}
+function isAvailable(s) {
+  if (state.learned.has(s.id)) return false;
+  if (isSealed(s)) return false;
+  return prereqsMet(s);
+}
+function eraOfInterest(s, era) {
+  if (era === "全体") return true;
+  if (s.era === era) return true;
+  if (s.branch === "合わせ") {
+    return s.prereq.some(id => BY_ID[id] && BY_ID[id].era === era);
+  }
+  return false;
+}
+
+function hexPoints(cx, cy, r) {
+  const pts = [];
+  for (let i = 0; i < 6; i++) {
+    const a = Math.PI / 180 * (60 * i - 30);
+    pts.push(`${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}`);
+  }
+  return pts.join(" ");
+}
+
+function gearPath(cx, cy, teeth, rInner, rOuter, hole) {
+  let d = "";
+  const step = (Math.PI * 2) / teeth;
+  for (let i = 0; i < teeth; i++) {
+    const a0 = i * step;
+    const a1 = a0 + step * 0.38;
+    const a2 = a0 + step * 0.5;
+    const a3 = a0 + step * 0.88;
+    const p = (r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+    const A = p(rInner, a0), B = p(rOuter, a0 + step * 0.12), C = p(rOuter, a1), D = p(rInner, a2);
+    const E = p(rInner, a3);
+    if (i === 0) d += `M ${A[0]} ${A[1]} `;
+    d += `L ${B[0]} ${B[1]} L ${C[0]} ${C[1]} L ${D[0]} ${D[1]} L ${E[0]} ${E[1]} `;
+  }
+  d += "Z ";
+  // hole
+  d += `M ${cx + hole} ${cy} A ${hole} ${hole} 0 1 0 ${cx - hole} ${cy} A ${hole} ${hole} 0 1 0 ${cx + hole} ${cy}`;
+  return d;
+}
+
+
+function bentLink(x1, y1, x2, y2, cx, cy, r) {
+  const hits = (x, y, dx, dy) => {
+    // distance from clock center to segment
+    const vx = x1 - cx, vy = y1 - cy;
+    const len2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+    if (len2 < 1) return false;
+    let t = ((cx - x1) * (x2 - x1) + (cy - y1) * (y2 - y1)) / len2;
+    t = Math.max(0, Math.min(1, t));
+    const px = x1 + t * (x2 - x1), py = y1 + t * (y2 - y1);
+    return Math.hypot(px - cx, py - cy) < r;
+  };
+  if (!hits()) return `M ${x1} ${y1} L ${x2} ${y2}`;
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  let ox = mx - cx, oy = my - cy;
+  const ol = Math.hypot(ox, oy) || 1;
+  ox /= ol; oy /= ol;
+  // push control point outside the clock
+  const cpx = cx + ox * (r + 36);
+  const cpy = cy + oy * (r + 36);
+  return `M ${x1} ${y1} Q ${cpx} ${cpy} ${x2} ${y2}`;
+}
+
+function drawClock(svg) {
+  const cx = 750, cy = 490;
+  const ns = "http://www.w3.org/2000/svg";
+  const g = document.createElementNS(ns, "g");
+  g.setAttribute("class", "clock");
+
+  const gears = [
+    { cls: "gear g1", cx: cx - 36, cy: cy + 10, teeth: 16, a: 62, b: 74, h: 18 },
+    { cls: "gear g2", cx: cx + 58, cy: cy - 28, teeth: 12, a: 40, b: 50, h: 12 },
+    { cls: "gear g3", cx: cx + 18, cy: cy + 58, teeth: 10, a: 28, b: 36, h: 8 },
+  ];
+  for (const gr of gears) {
+    const p = document.createElementNS(ns, "path");
+    p.setAttribute("class", gr.cls);
+    p.setAttribute("d", gearPath(gr.cx, gr.cy, gr.teeth, gr.a, gr.b, gr.h));
+    p.style.transformOrigin = `${gr.cx}px ${gr.cy}px`;
+    g.appendChild(p);
+  }
+
+  const outer = document.createElementNS(ns, "circle");
+  outer.setAttribute("cx", cx); outer.setAttribute("cy", cy); outer.setAttribute("r", 118);
+  outer.setAttribute("fill", "#0c1416");
+  outer.setAttribute("stroke", "#c9a44c");
+  outer.setAttribute("stroke-width", "2.2");
+  g.appendChild(outer);
+
+  const mid = document.createElementNS(ns, "circle");
+  mid.setAttribute("cx", cx); mid.setAttribute("cy", cy); mid.setAttribute("r", 108);
+  mid.setAttribute("fill", "#101a1c");
+  mid.setAttribute("stroke", "rgba(201,164,76,0.35)");
+  mid.setAttribute("stroke-width", "1");
+  g.appendChild(mid);
+
+  const inner = document.createElementNS(ns, "circle");
+  inner.setAttribute("cx", cx); inner.setAttribute("cy", cy); inner.setAttribute("r", 72);
+  inner.setAttribute("fill", "none");
+  inner.setAttribute("stroke", "rgba(58,168,158,0.25)");
+  inner.setAttribute("stroke-width", "1");
+  g.appendChild(inner);
+
+  for (let i = 0; i < 60; i++) {
+    const a = (Math.PI * 2) * (i / 60) - Math.PI / 2;
+    const long = i % 5 === 0;
+    const r1 = long ? 100 : 104;
+    const r2 = 108;
+    const ln = document.createElementNS(ns, "line");
+    ln.setAttribute("x1", cx + Math.cos(a) * r1);
+    ln.setAttribute("y1", cy + Math.sin(a) * r1);
+    ln.setAttribute("x2", cx + Math.cos(a) * r2);
+    ln.setAttribute("y2", cy + Math.sin(a) * r2);
+    ln.setAttribute("stroke", long ? "#e0b45a" : "rgba(201,164,76,0.35)");
+    ln.setAttribute("stroke-width", long ? 2 : 1);
+    g.appendChild(ln);
+  }
+
+  const romans = ["XII","I","II","III","IV","V","VI","VII","VIII","IX","X","XI"];
+  romans.forEach((t, i) => {
+    const a = (Math.PI * 2) * (i / 12) - Math.PI / 2;
+    const r = 90;
+    const tx = document.createElementNS(ns, "text");
+    tx.setAttribute("x", cx + Math.cos(a) * r);
+    tx.setAttribute("y", cy + Math.sin(a) * r + 4);
+    tx.setAttribute("text-anchor", "middle");
+    tx.setAttribute("fill", "#e0b45a");
+    tx.setAttribute("font-size", i % 3 === 0 ? 13 : 11);
+    tx.setAttribute("font-family", "Noto Serif CJK JP, BIZ UDPMincho, serif");
+    tx.setAttribute("letter-spacing", "0.05em");
+    tx.textContent = t;
+    g.appendChild(tx);
+  });
+
+  const hour = document.createElementNS(ns, "line");
+  hour.setAttribute("class", "clock-hand hand-hour");
+  hour.setAttribute("x1", cx); hour.setAttribute("y1", cy + 10);
+  hour.setAttribute("x2", cx); hour.setAttribute("y2", cy - 42);
+  hour.setAttribute("stroke-width", "3.2");
+  g.appendChild(hour);
+
+  const minute = document.createElementNS(ns, "line");
+  minute.setAttribute("class", "clock-hand hand-min");
+  minute.setAttribute("x1", cx); minute.setAttribute("y1", cy + 14);
+  minute.setAttribute("x2", cx); minute.setAttribute("y2", cy - 62);
+  minute.setAttribute("stroke-width", "1.8");
+  g.appendChild(minute);
+
+  const cap = document.createElementNS(ns, "polygon");
+  cap.setAttribute("points", hexPoints(cx, cy, 8));
+  cap.setAttribute("fill", "#e0b45a");
+  cap.setAttribute("stroke", "#f0d48a");
+  cap.setAttribute("stroke-width", "1");
+  g.appendChild(cap);
+
+  svg.appendChild(g);
+}
+
+function eraLabels(svg) {
+  const ns = "http://www.w3.org/2000/svg";
+  const items = [
+    { era: "過去", x: 750, y: 36, sub: "双剣　／　古の印" },
+    { era: "現代", x: 1188, y: 748, sub: "銃　／　道具" },
+    { era: "未来", x: 312, y: 748, sub: "魔法　／　技術" },
+  ];
+  const g = document.createElementNS(ns, "g");
+  g.setAttribute("class", "era-labels");
+  for (const it of items) {
+    const tg = document.createElementNS(ns, "g");
+    if (!eraOfInterest({ era: it.era, branch: "戦う", prereq: [] }, state.era) && state.era !== "全体") {
+      tg.setAttribute("class", "dimmed");
+    }
+    const t = document.createElementNS(ns, "text");
+    t.setAttribute("x", it.x); t.setAttribute("y", it.y);
+    t.setAttribute("text-anchor", "middle");
+    t.setAttribute("fill", "#e0b45a");
+    t.setAttribute("font-size", "15");
+    t.setAttribute("font-family", "Noto Serif CJK JP, BIZ UDPMincho, serif");
+    t.setAttribute("letter-spacing", "0.28em");
+    t.textContent = it.era;
+    const s = document.createElementNS(ns, "text");
+    s.setAttribute("x", it.x); s.setAttribute("y", it.y + 16);
+    s.setAttribute("text-anchor", "middle");
+    s.setAttribute("fill", "#8a9894");
+    s.setAttribute("font-size", "10");
+    s.setAttribute("letter-spacing", "0.16em");
+    s.textContent = it.sub;
+    tg.appendChild(t); tg.appendChild(s); g.appendChild(tg);
+  }
+  svg.appendChild(g);
+}
+
+function renderTree() {
+  const svg = document.getElementById("tree");
+  svg.innerHTML = "";
+  const ns = "http://www.w3.org/2000/svg";
+
+  const defs = document.createElementNS(ns, "defs");
+  defs.innerHTML = `
+    <radialGradient id="amberFill" cx="40%" cy="35%">
+      <stop offset="0%" stop-color="#f3d990"/>
+      <stop offset="55%" stop-color="#d4a24a"/>
+      <stop offset="100%" stop-color="#8a5e20"/>
+    </radialGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="1.2"/>
+    </filter>
+  `;
+  svg.appendChild(defs);
+
+  // faint sector wedges
+  const washes = document.createElementNS(ns, "g");
+  const cx = 750, cy = 490;
+  const wedges = [
+    { era: "過去", a0: -150, a1: -30, color: "rgba(180,120,40,0.05)" },
+    { era: "現代", a0: -30, a1: 90, color: "rgba(40,80,90,0.06)" },
+    { era: "未来", a0: 90, a1: 210, color: "rgba(80,40,90,0.05)" },
+  ];
+  for (const w of wedges) {
+    const p = document.createElementNS(ns, "path");
+    const r = 470;
+    const a0 = w.a0 * Math.PI / 180, a1 = w.a1 * Math.PI / 180;
+    const x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0);
+    const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+    p.setAttribute("d", `M ${cx} ${cy} L ${x0} ${y0} A ${r} ${r} 0 0 1 ${x1} ${y1} Z`);
+    p.setAttribute("fill", w.color);
+    p.setAttribute("class", "era-wash " + (eraOfInterest({era:w.era,branch:"戦う",prereq:[]}, state.era) ? "full" : "dimmed"));
+    washes.appendChild(p);
+  }
+  svg.appendChild(washes);
+
+  const links = document.createElementNS(ns, "g");
+  links.setAttribute("class", "links");
+  for (const s of SKILLS) {
+    for (const pid of s.prereq) {
+      const p = BY_ID[pid];
+      if (!p) continue;
+      const kind = s.branch === "合わせ" ? "combo" : (s.branch === "戦う" ? "fight" : "explore");
+      let cls = "link " + kind;
+      if (state.learned.has(s.id) && state.learned.has(pid)) cls += " done";
+      else if (state.learned.has(pid) && isAvailable(s)) cls += " ready";
+      const ln = document.createElementNS(ns, "path");
+      ln.setAttribute("class", cls);
+      ln.setAttribute("d", bentLink(p.x, p.y, s.x, s.y, 750, 490, 128));
+      const dim = !(eraOfInterest(s, state.era) || eraOfInterest(p, state.era));
+      if (dim) ln.classList.add("dimmed");
+      links.appendChild(ln);
+    }
+  }
+  svg.appendChild(links);
+
+  drawClock(svg);
+  eraLabels(svg);
+
+  const nodes = document.createElementNS(ns, "g");
+  nodes.setAttribute("class", "nodes");
+  for (const s of SKILLS) {
+    const g = document.createElementNS(ns, "g");
+    let cls = "node " + (s.branch === "合わせ" ? "combo" : (s.branch === "戦う" ? "fight" : "explore"));
+    if (state.learned.has(s.id)) cls += " learned";
+    else if (isSealed(s)) cls += " sealed";
+    else if (isAvailable(s)) cls += " available";
+    if (state.selected === s.id) cls += " selected";
+    if (state.shatter.has(s.id)) cls += " shattering";
+    if (!eraOfInterest(s, state.era)) cls += " dimmed";
+    g.setAttribute("class", cls);
+    g.setAttribute("data-id", s.id);
+    g.setAttribute("transform", `translate(${s.x},${s.y})`);
+
+    const ring = document.createElementNS(ns, "polygon");
+    ring.setAttribute("class", "select-ring");
+    ring.setAttribute("points", hexPoints(0, 0, 36));
+    g.appendChild(ring);
+
+    const outer = document.createElementNS(ns, "polygon");
+    outer.setAttribute("class", "hex-outer");
+    outer.setAttribute("points", hexPoints(0, 0, 28));
+    g.appendChild(outer);
+    const inner = document.createElementNS(ns, "polygon");
+    inner.setAttribute("class", "hex-inner");
+    inner.setAttribute("points", hexPoints(0, 0, 21));
+    g.appendChild(inner);
+
+    if (isSealed(s) || (s.sealed && state.shatter.has(s.id))) {
+      const lock = document.createElementNS(ns, "g");
+      lock.setAttribute("class", "lock-icon");
+      lock.innerHTML = `<rect x="-5" y="-1" width="10" height="8" rx="1.2"/>
+        <path d="M -3.2 -1 V -5 A 3.2 3.2 0 0 1 3.2 -5 V -1" fill="none" stroke="#c392e6" stroke-width="1.6"/>`;
+      g.appendChild(lock);
+    } else {
+      const c = document.createElementNS(ns, "text");
+      c.setAttribute("class", "cost-mini");
+      c.setAttribute("y", 4);
+      c.textContent = s.cost;
+      if (state.learned.has(s.id)) c.setAttribute("fill", "#3a2a10");
+      g.appendChild(c);
+    }
+
+    const lab = document.createElementNS(ns, "text");
+    lab.setAttribute("class", "node-label");
+    lab.setAttribute("y", 42);
+    lab.textContent = s.short;
+    g.appendChild(lab);
+
+    g.addEventListener("click", ev => {
+      ev.stopPropagation();
+      state.selected = s.id;
+      render();
+    });
+    nodes.appendChild(g);
+  }
+  svg.appendChild(nodes);
+}
+
+function renderTabs() {
+  const el = document.getElementById("tabs");
+  el.innerHTML = "";
+  for (const t of TABS) {
+    const b = document.createElement("button");
+    b.className = "tab" + (state.era === t.id ? " active" : "");
+    b.type = "button";
+    b.innerHTML = `${t.label}<kbd>${t.sub}</kbd>`;
+    b.addEventListener("click", () => { state.era = t.id; render(); });
+    el.appendChild(b);
+  }
+}
+
+function renderPanel() {
+  const el = document.getElementById("panel");
+  const s = BY_ID[state.selected];
+  document.getElementById("points").innerHTML = `${state.points}<span>PT</span>`;
+  const magBtn = document.getElementById("magicBtn");
+  magBtn.classList.toggle("on", state.magic);
+  magBtn.textContent = state.magic ? "魔法を獲得　済" : "魔法を獲得";
+
+  if (!s) {
+    el.innerHTML = `<div class="empty">結晶を選ぶと、ここに技の詳細が出る。</div>`;
+    return;
+  }
+  const branchClass = s.branch === "合わせ" ? "combo" : (s.branch === "戦う" ? "fight" : "explore");
+  const eraName = s.era === "合わせ" ? "時代をまたぐ" : s.era;
+  const branchName = s.branch === "合わせ" ? "合わせ技" : (s.branch === "戦う" ? "戦う枝" : "探る枝");
+  const prereqHtml = s.prereq.length
+    ? `<h3>前提</h3><ul class="prereq">${s.prereq.map(id => {
+        const p = BY_ID[id];
+        const ok = state.learned.has(id);
+        return `<li class="${ok ? "ok" : ""}">${p ? p.name : id}${ok ? "　習得済み" : ""}</li>`;
+      }).join("")}</ul>`
+    : `<h3>前提</h3><ul class="prereq"><li class="ok">起点のスキル</li></ul>`;
+
+  let status = "";
+  let disabled = true;
+  let hint = "";
+  if (state.learned.has(s.id)) {
+    status = "習得済み";
+  } else if (isSealed(s)) {
+    status = "封印中";
+    hint = "未来で魔法を得ると、この錠前が砕ける。トグルか、「初炎」の習得で開く。";
+  } else if (!prereqsMet(s)) {
+    status = "前提が足りない";
+  } else if (state.points < s.cost) {
+    status = "ポイントが足りない";
+  } else {
+    status = "習得する";
+    disabled = false;
+  }
+
+  el.innerHTML = `
+    <div class="badge-row">
+      <span class="badge ${branchClass}">${eraName}</span>
+      <span class="badge ${branchClass}">${branchName}</span>
+      ${s.sealed ? `<span class="badge sealed">魔法で開く</span>` : ""}
+    </div>
+    <h2>${s.name}</h2>
+    <p class="effect">${s.effect}</p>
+    ${prereqHtml}
+    <div class="cost-row">
+      <div>必要ポイント</div>
+      <div class="n">${s.cost}<small>PT</small></div>
+    </div>
+    <button class="learn" id="learnBtn" ${disabled ? "disabled" : ""}>${status}</button>
+    ${hint ? `<p class="hint-mag">${hint}</p>` : ""}
+  `;
+  const btn = document.getElementById("learnBtn");
+  if (btn && !disabled) btn.addEventListener("click", () => learn(s.id));
+}
+
+function learn(id) {
+  const s = BY_ID[id];
+  if (!s || state.learned.has(id) || isSealed(s) || !prereqsMet(s) || state.points < s.cost) return;
+  state.learned.add(id);
+  state.points -= s.cost;
+  if (s.grantsMagic && !state.magic) setMagic(true, true);
+  render();
+}
+
+function setMagic(on, fromSkill) {
+  const was = state.magic;
+  state.magic = on;
+  if (on && !was) {
+    state.shatter = new Set(SKILLS.filter(s => s.sealed).map(s => s.id));
+    render();
+    setTimeout(() => { state.shatter = new Set(); render(); }, 700);
+  } else {
+    state.shatter = new Set();
+    render();
+  }
+  // if turning off, and 初炎 is learned, keep magic on (story flag follows skill)
+  if (!on && state.learned.has("SK_FUT_CBT_01")) {
+    state.magic = true;
+    render();
+  }
+}
+
+function cycleEra(dir) {
+  const ids = TABS.map(t => t.id);
+  const i = ids.indexOf(state.era);
+  state.era = ids[(i + dir + ids.length) % ids.length];
+  render();
+}
+
+function moveSelection(dx, dy) {
+  const cur = BY_ID[state.selected];
+  if (!cur) return;
+  const cand = SKILLS.filter(s => eraOfInterest(s, state.era));
+  let best = null, bestScore = Infinity;
+  for (const s of cand) {
+    if (s.id === cur.id) continue;
+    const vx = s.x - cur.x, vy = s.y - cur.y;
+    const dot = vx * dx + vy * dy;
+    if (dot <= 8) continue;
+    const dist = Math.hypot(vx, vy);
+    const align = dot / dist;
+    if (align < 0.35) continue;
+    const score = dist / (align * align);
+    if (score < bestScore) { bestScore = score; best = s; }
+  }
+  if (best) { state.selected = best.id; render(); }
+}
+
+function render() {
+  renderTabs();
+  renderTree();
+  renderPanel();
+}
+
+document.getElementById("magicBtn").addEventListener("click", () => {
+  if (state.magic && state.learned.has("SK_FUT_CBT_01")) return;
+  setMagic(!state.magic, false);
+});
+document.getElementById("resetBtn").addEventListener("click", resetDemo);
+document.addEventListener("keydown", ev => {
+  const k = ev.key;
+  if (k === "1") { state.era = "過去"; render(); }
+  else if (k === "2") { state.era = "現代"; render(); }
+  else if (k === "3") { state.era = "未来"; render(); }
+  else if (k === "0") { state.era = "全体"; render(); }
+  else if (k === "q" || k === "Q" || k === "[") { cycleEra(-1); }
+  else if (k === "e" || k === "E" || k === "]") { cycleEra(1); }
+  else if (k === "ArrowLeft") { ev.preventDefault(); moveSelection(-1, 0); }
+  else if (k === "ArrowRight") { ev.preventDefault(); moveSelection(1, 0); }
+  else if (k === "ArrowUp") { ev.preventDefault(); moveSelection(0, -1); }
+  else if (k === "ArrowDown") { ev.preventDefault(); moveSelection(0, 1); }
+  else if (k === "Enter" || k === " ") {
+    ev.preventDefault();
+    if (state.selected) learn(state.selected);
+  }
+});
+
+resetDemo();
+</script>
+</body>
+</html>
