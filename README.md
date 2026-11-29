@@ -16,6 +16,7 @@ Unreal Engine 5 と Blender と Claude Code で作る、リアル寄りの 3D �
 - [UI設計](docs/UI設計.md)
 - [整合性チェック](docs/整合性チェック.md)
 - [世界観と背景](docs/世界観と背景.md)
+- [DCCログインとGit連携](docs/DCCログインとGit連携.md)
 
 ## 使うツール
 
