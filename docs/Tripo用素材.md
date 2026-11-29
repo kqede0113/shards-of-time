@@ -6,14 +6,14 @@ Tripo（画像から3D）にそのまま入れられる画像。1枚に1体、�
 - ファイル: 背景透過は front.png、side.png、back.png、three_quarter.png。白背景は同じ名前の末尾に _white が付く
 - 横ビューは左を向いている（体の左側が見える）。Tripoのマルチビューでは left の枠に入れる。right の枠は空けておく
 - 4ビューそろっているものはマルチビュー、1〜2枚のものは斜め前の1枚で生成するのがおすすめ
-- 一覧: [contact_sheet.jpg](concept/tripo/contact_sheet.jpg)、正面・横・背面の確認用: [turnaround_check.jpg](concept/tripo/characters/protagonist/turnaround_check.jpg)
+- 一覧: [contact_sheet.jpg](concept/tripo/contact_sheet.jpg)、正面・横・背面の確認用: [turnaround_check.jpg](concept/tripo/characters/protagonist/turnaround_check.jpg)、幼なじみ（現在）との比較: [compare_with_friend.jpg](concept/tripo/characters/protagonist/compare_with_friend.jpg)
 - UEに入れるときの共通メモ: FBXかGLBで書き出し、スケールは1単位1cm。結晶やガラスはTripoのテクスチャのままだと濁るので、UE側で半透明マテリアルに差し替える
 
 ## 人物
 
 | 名前 | フォルダ | ビュー | Tripoでの使い方 | ポリゴン目安 | リグ | UE取り込みメモ |
 |---|---|---|---|---|---|---|
-| 主人公 カエデ | characters/protagonist | 正面、横、背面、斜め前 | マルチビュー（正面・左・背面） | 25k三角形 | あり | PAWアバター（VRM）をAポーズにしてそのまま描画した4視点。人型。Tripoのオートリグ後、UEマネキンにリターゲット |
+| 主人公 カエデ | characters/protagonist | 正面、横、背面、斜め前 | マルチビュー（正面・左・背面） | 25k三角形 | あり | PAWアバター（VRM）のデザインを幼なじみ3人と同じ絵柄で描き直した4視点。手は袖から出してある。人型。Tripoのオートリグ後、UEマネキンにリターゲット |
 | 鐘つきのリン（過去） | characters/childhood_friend_past | 正面、横、背面、斜め前 | マルチビュー（正面・左・背面） | 25k三角形 | あり | フード付きマントは布。揺れはクロスかボーンで後付け |
 | 鈴音（現代） | characters/childhood_friend_present | 正面、横、背面、斜め前 | マルチビュー（正面・左・背面） | 25k三角形 | あり | 人型。Tripoのオートリグ後、UEマネキンにリターゲット |
 | RIN-06（未来） | characters/childhood_friend_future | 正面、横、背面、斜め前 | マルチビュー（正面・左・背面） | 25k三角形 | あり | 薄いケープは透過マテリアルで作り直す |
