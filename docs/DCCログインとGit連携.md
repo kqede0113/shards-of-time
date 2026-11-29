@@ -175,3 +175,11 @@ git lfs push dcc --all
 5. 部室 PC 用の Git アクセスキー発行（画面または `dcc git setup`）。値はチャットにもリポジトリにも載せない。失効は Git のアクセスキー画面からできる
 
 キーやアプリの登録が必要になったら、そのときに改めて相談する。この文書だけでは、まだ何も作らない。
+
+## 登録結果（2026-11-29）
+- DCC Devsに「刻のカケラ」を登録。種類は「ブラウザだけ」（Secretなし、PKCEのみ）
+- Client ID: `dcc_6fOyh4k9pD4kJw1LsjlOy5eU`（公開値）
+- Redirect URI: `http://127.0.0.1:17864/callback`
+- Devsの画面上の許可範囲は openid・profile・dcc.student（自動付与で外せない）。ゲームからの認可リクエストでは `scope=openid profile` だけを要求する
+- DCC Git: `hiiragikaede1016/shards-of-time`（非公開）を作成。remote名は `dcc`。DCC側が自動で `DCC-GIT-GUIDE.md` を1件コミットしているので、初回はそれを取り込んでからpushする
+- LFSの有効可否は画面上で確認できず。初回push時に確認する
