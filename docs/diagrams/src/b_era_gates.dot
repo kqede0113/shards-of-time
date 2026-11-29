@@ -3,25 +3,26 @@ digraph G {
   node [fontname="Noto Sans CJK JP", shape=box, style="rounded,filled", fontsize=14, color="#555b70", fillcolor="#262a38", fontcolor="#eeeeee", margin="0.16,0.10"];
   edge [fontname="Noto Sans CJK JP", fontsize=12, color="#9aa3bd", fontcolor="#d8dcea"];
 
-  G0 [label="G0 序章\n未来・移動できない", fillcolor="#3a3f52"];
+  G0a [label="G0-a 日常パート\n現代の塔周辺・1〜3分", fillcolor="#4a2a35"];
+  G0 [label="G0-b 序章\n未来の塔の下・移動できない", fillcolor="#3a3f52"];
   G1 [label="G1 過去チュートリアル完了\n時代ダイヤル入手\n過去 全域／現代・未来は塔の通りだけ", fillcolor="#4a3a22"];
-  G2 [label="G2 過去の番人戦\n強制転送で現代へ\n現代の全域が開く・刻銃", fillcolor="#4a2a35"];
-  G3 [label="G3 現代の番人戦\n強制転送で未来へ\n未来の全域が開く・初炎の環", fillcolor="#2e2a52"];
+  G2 [label="G2 過去の番人戦\n部分的な勝ちで現代へ引かれる\n現代の全域が開く・刻銃", fillcolor="#4a2a35"];
+  G3 [label="G3 現代の番人戦\n部分的な勝ちで未来へ引かれる\n未来の全域が開く・初炎の環", fillcolor="#2e2a52"];
   G4 [label="G4 未来の番人戦に勝つ\nとどめ／見逃す", fillcolor="#5a2e2e"];
   G5 [label="G5 見逃す\n廃墟が開く・4時代を自由に", fillcolor="#1f4a3a"];
   G6 [label="G6 3つの鐘\n頂上の扉が開く\n最終戦の前に確認を出す", fillcolor="#1f4a3a"];
   END [label="エンド\nクリア後は最終戦の前から再開でき、\n回収を続けて真エンドを狙える", fillcolor="#4a3f12"];
   BAD [label="敗北エンド\n2周目へ", fillcolor="#3a1f1f"];
-  G0->G1 [label="6時の鐘"]; G1->G2 [label="過去の歪み3つ"]; G2->G3 [label="現代の歪み3つ"]; G3->G4 [label="魔法で塔広場の\n結晶壁を壊す"]; G4->G5 [label="見逃す"]; G4->BAD [label="とどめ"]; G5->G6 [label="廃墟の歪み2つ"]; G6->END;
+  G0a->G0 [label="事故とカケラ"]; G0->G1 [label="6時の鐘"]; G1->G2 [label="過去の歪み3つ"]; G2->G3 [label="現代の歪み3つ"]; G3->G4 [label="魔法で塔広場の\n結晶壁を壊す"]; G4->G5 [label="見逃す"]; G4->BAD [label="とどめ"]; G5->G6 [label="廃墟の歪み2つ"]; G6->END;
 
   T [shape=plaintext, fillcolor="#14161f", style="", label=<
   <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#555b70">
-   <TR><TD BGCOLOR="#2b3045"><FONT COLOR="#f2d28b">行ける範囲</FONT></TD><TD BGCOLOR="#2b3045"><FONT COLOR="#f2d28b">G0</FONT></TD><TD BGCOLOR="#2b3045"><FONT COLOR="#f2d28b">G1</FONT></TD><TD BGCOLOR="#2b3045"><FONT COLOR="#f2d28b">G2</FONT></TD><TD BGCOLOR="#2b3045"><FONT COLOR="#f2d28b">G3</FONT></TD><TD BGCOLOR="#2b3045"><FONT COLOR="#f2d28b">G5以降</FONT></TD></TR>
-   <TR><TD BGCOLOR="#4a3a22">過去</TD><TD>×</TD><TD BGCOLOR="#3c5a3c">全域</TD><TD BGCOLOR="#3c5a3c">全域</TD><TD BGCOLOR="#3c5a3c">全域</TD><TD BGCOLOR="#3c5a3c">全域</TD></TR>
-   <TR><TD BGCOLOR="#4a2a35">現代</TD><TD>×</TD><TD BGCOLOR="#5a5230">塔の通り</TD><TD BGCOLOR="#3c5a3c">全域</TD><TD BGCOLOR="#3c5a3c">全域</TD><TD BGCOLOR="#3c5a3c">全域</TD></TR>
-   <TR><TD BGCOLOR="#2e2a52">未来</TD><TD BGCOLOR="#5a5230">塔の下</TD><TD BGCOLOR="#5a5230">塔の通り</TD><TD BGCOLOR="#5a5230">塔の通り</TD><TD BGCOLOR="#3c5a3c">全域（塔広場は魔法で）</TD><TD BGCOLOR="#3c5a3c">全域</TD></TR>
-   <TR><TD BGCOLOR="#1f4a3a">廃墟</TD><TD>×</TD><TD>×</TD><TD>×</TD><TD>×</TD><TD BGCOLOR="#3c5a3c">全域（頂上は3つの鐘）</TD></TR>
-   <TR><TD COLSPAN="6" ALIGN="LEFT" BALIGN="LEFT"><FONT COLOR="#d8dcea">・ダイヤルでの切り替えは探索用。番人戦の先へ進むのは、番人に逃がされる強制転送だけ<BR/>・まだ入っていない時代は、スキルツリーの区画が針の影で暗いまま<BR/>・塔の通り＝時計塔を中心にした1区画。どの時代でも同じ形で、時代ごとに見た目が変わる</FONT></TD></TR>
+   <TR><TD BGCOLOR="#2b3045"><FONT COLOR="#f2d28b">行ける範囲</FONT></TD><TD BGCOLOR="#2b3045"><FONT COLOR="#f2d28b">G0-a</FONT></TD><TD BGCOLOR="#2b3045"><FONT COLOR="#f2d28b">G0-b</FONT></TD><TD BGCOLOR="#2b3045"><FONT COLOR="#f2d28b">G1</FONT></TD><TD BGCOLOR="#2b3045"><FONT COLOR="#f2d28b">G2</FONT></TD><TD BGCOLOR="#2b3045"><FONT COLOR="#f2d28b">G3</FONT></TD><TD BGCOLOR="#2b3045"><FONT COLOR="#f2d28b">G5以降</FONT></TD></TR>
+   <TR><TD BGCOLOR="#4a3a22">過去</TD><TD>×</TD><TD>×</TD><TD BGCOLOR="#3c5a3c">全域</TD><TD BGCOLOR="#3c5a3c">全域</TD><TD BGCOLOR="#3c5a3c">全域</TD><TD BGCOLOR="#3c5a3c">全域</TD></TR>
+   <TR><TD BGCOLOR="#4a2a35">現代</TD><TD BGCOLOR="#5a5230">塔周辺</TD><TD>×</TD><TD BGCOLOR="#5a5230">塔の通り</TD><TD BGCOLOR="#3c5a3c">全域</TD><TD BGCOLOR="#3c5a3c">全域</TD><TD BGCOLOR="#3c5a3c">全域</TD></TR>
+   <TR><TD BGCOLOR="#2e2a52">未来</TD><TD>×</TD><TD BGCOLOR="#5a5230">塔の下</TD><TD BGCOLOR="#5a5230">塔の通り</TD><TD BGCOLOR="#5a5230">塔の通り</TD><TD BGCOLOR="#3c5a3c">全域（塔広場は魔法で）</TD><TD BGCOLOR="#3c5a3c">全域</TD></TR>
+   <TR><TD BGCOLOR="#1f4a3a">廃墟</TD><TD>×</TD><TD>×</TD><TD>×</TD><TD>×</TD><TD>×</TD><TD BGCOLOR="#3c5a3c">全域（頂上は3つの鐘）</TD></TR>
+   <TR><TD COLSPAN="7" ALIGN="LEFT" BALIGN="LEFT"><FONT COLOR="#d8dcea">・ダイヤルでの切り替えは探索用。番人戦の先へ進むのは、番人に引かれる強制移動だけ（部分的な勝ち）<BR/>・まだ入っていない時代は、スキルツリーの区画が針の影で暗いまま<BR/>・塔の通り＝時計塔を中心にした1区画。どの時代でも同じ形で、時代ごとに見た目が変わる</FONT></TD></TR>
   </TABLE>>];
   {rank=same; G2; T}
 

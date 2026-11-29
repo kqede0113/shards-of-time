@@ -3,32 +3,37 @@ digraph G {
   node [fontname="Noto Sans CJK JP", shape=box, style="rounded,filled", fontsize=15, color="#555b70", fillcolor="#262a38", fontcolor="#eeeeee", margin="0.18,0.10"];
   edge [fontname="Noto Sans CJK JP", fontsize=13, color="#9aa3bd", fontcolor="#d8dcea"];
 
+  subgraph cluster_00 { label="序章の前　現代の日常と最初の朝"; fontcolor="#ffb3c7"; color="#8c4a5e"; style=rounded;
+    A00; A0;
+  }
   subgraph cluster_0 { label="序章　未来"; fontcolor="#8fd3ff"; color="#3a6b8c"; style=rounded;
+    A00 [label="日常パート（現代・1〜3分）\n「6時の鐘を一緒に聞こうね」\n針が一瞬5時59分を指す", fillcolor="#4a2a35"];
+    A0 [label="最初の朝 5時59分\nリンが消えかける。止めようとして失敗\nカケラに触れ、未来へ引かれる", fillcolor="#4a2a35"];
     A [label="未来の時計塔の下で目覚める\n記憶はあいまい／HUDの時計は5時59分", fillcolor="#1f3a4d"];
-    B [label="番人戦（負けイベント・双剣）\nまだ未来の戦い方を持っていない", fillcolor="#1f3a4d"];
+    B [label="番人戦（双剣・ここでは勝てない）\nまだ未来の戦い方を持っていない", fillcolor="#1f3a4d"];
   }
   subgraph cluster_1 { label="第1章　過去（ファンタジー）"; fontcolor="#ffcf8f"; color="#8c6a3a"; style=rounded;
-    C [label="6時の鐘が鳴り、過去へ飛ばされる\n鳴らしたのは鐘つきのリン", fillcolor="#4a3a22"];
-    D [label="双剣のチュートリアル\n時代ダイヤルを得る（現代・未来の浅い層へ行ける）", fillcolor="#4a3a22"];
+    C [label="6時の鐘が鳴り、過去へ引かれる\n鳴らしたのは鐘つきのリン", fillcolor="#4a3a22"];
+    D [label="双剣のチュートリアルと、小さな帳尻の実例\n時代ダイヤルを得る（現代・未来の浅い層へ行ける）", fillcolor="#4a3a22"];
     E [label="大きな歪み×3を直す\n直すたびに、別の時代で何かが消える", fillcolor="#4a3a22"];
-    F [label="番人戦（黒針の騎士）\n負ける直前、番人に現代へ逃がされる", fillcolor="#4a3a22"];
+    F [label="番人戦（黒針の騎士）\n部分的な勝ち。番人に現代へ引かれる", fillcolor="#4a3a22"];
   }
   subgraph cluster_2 { label="第2章　現代（現代日本）"; fontcolor="#ffb3c7"; color="#8c4a5e"; style=rounded;
     G [label="刻銃を拾う（銃）\n幼なじみの鈴音と街を探る", fillcolor="#4a2a35"];
     H [label="大きな歪み×3\n鈴音の持ち物が少しずつ消える", fillcolor="#4a2a35"];
-    I [label="番人戦（雨止めの影）\n負ける直前、未来へ逃がされる", fillcolor="#4a2a35"];
+    I [label="番人戦（雨止めの影）\n部分的な勝ち。未来へ引かれる", fillcolor="#4a2a35"];
   }
   subgraph cluster_3 { label="第3章　未来（近未来SF）"; fontcolor="#b6a8ff"; color="#5a4a9c"; style=rounded;
     J [label="時計塔AIのRINから魔法（初炎の環）を習う\n大きな歪み×3", fillcolor="#2e2a52"];
     K [label="オープニングの場所でリベンジ\n番人戦（歯車の執行者）に勝つ", fillcolor="#2e2a52"];
-    L [label="仮面が割れ、自分の顔\n「倒したら大切な人も消える」\n回収5/9以上なら記憶が流れ込む\n逃がされていたと気づく", fillcolor="#2e2a52"];
+    L [label="仮面が割れ、自分の顔\n「倒したら大切な人も消える」\n回収5/9以上なら記憶が流れ込む\n引かれていたと気づく", fillcolor="#2e2a52"];
     M [label="とどめを刺す？見逃す？", shape=diamond, fillcolor="#5a2e2e", fontsize=16];
   }
   BAD [label="敗北エンド\n時計は動くが、消えたものと幼なじみは戻らない\n現代で目覚め、ポケットの結晶片が光る（2周目へ）", fillcolor="#3a1f1f", color="#c06060", fontcolor="#ffd0d0"];
 
   subgraph cluster_4 { label="終章　廃墟（果て）"; fontcolor="#9ff0d0"; color="#3a8c6e"; style=rounded;
     N [label="廃墟が開く（ダイヤル4つ目）\n全スタイルが使える。3時代へも戻れる", fillcolor="#1f4a3a"];
-    O [label="消えたものの結晶を集める\n大きな歪み×2　番人の記録室で真相", fillcolor="#1f4a3a"];
+    O [label="消えたものの結晶を集める\n大きな歪み×2　記録室で、最初の朝と最後の朝がつながると分かる", fillcolor="#1f4a3a"];
     P [label="3つの鐘を廃墟から鳴らし、頂上の扉を開く", fillcolor="#1f4a3a"];
     Q [label="最終戦「止まった時間」\n第1形態 人型（針の二刀流）\n第2形態 リンの顔の巨大な姿（武器の使い分け）", fillcolor="#1f4a3a"];
     R [label="止めたまま？動かす？", shape=diamond, fillcolor="#5a4a1e", fontsize=16];
@@ -36,12 +41,12 @@ digraph G {
   }
   STOP [label="止めたままエンド\n誰も失わないが、誰も前に進めない", fillcolor="#2a2f3f", color="#8090b0"];
   ERA  [label="時代エンド×4\n守護値がいちばん高い時代だけが残る\n残った時代のリンだけが残る", fillcolor="#3a3420", color="#c0a050"];
-  TRUE [label="真エンド\n留め具を外し、番人と二人で針を進める\n6時の鐘が鳴り、オープニングの場所に朝が来る\nリンは朝の街に残る", fillcolor="#4a3f12", color="#f2d28b", fontcolor="#fff3cc", penwidth=2];
+  TRUE [label="真エンド\n留め具を外し、番人と二人で針を進める\n6時の鐘が鳴り、朝が来る\nリンは人として朝の街に残る", fillcolor="#4a3f12", color="#f2d28b", fontcolor="#fff3cc", penwidth=2];
 
-  A->B->C->D->E->F;
-  F->G [label=" 強制転送"];
+  A00->A0->A->B->C->D->E->F;
+  F->G [label=" 引かれる"];
   G->H->I;
-  I->J [label=" 強制転送"];
+  I->J [label=" 引かれる"];
   J->K->L->M;
   M->BAD [label=" とどめ"];
   M->N [label=" 見逃す"];
