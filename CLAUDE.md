@@ -3,9 +3,17 @@
 Unreal Engine 5 で作る、ある程度リアル寄りの 3D ゲーム。
 キャラや小物は Blender で作り、Unreal Engine に持ち込む。
 
+## ゲーム概要
+- アクション・冒険。視点は三人称と一人称を切り替えられる
+- 舞台は「崩れる世界」。1つの街が時代ごとに姿を変える（過去はファンタジー、現在は現代日本、未来は近未来SF、果ては廃墟）
+- 同じ場所を時代を行き来して探索し、ある時代での行動が別の時代に影響する仕掛けが軸
+- 伏線は docs/伏線表.md で管理し、UE ではフラグと DataTable で仕込みと回収を追う。新しい伏線を入れたら必ず表にも足す
+- スキルツリーは時代ごとに枝分かれ。DataTable と GAS で作る（docs/スキルツリー.md）
+- 長期で作る。企画の詳細は docs/企画メモ.md
+
 ## 環境
 - エンジン: Unreal Engine 5（最新版）
-- 開発PC: Windows、RTX 4070 Ti（VRAM 12GB）
+- 開発PC: DCC部室の Windows PC、RTX 4070 Ti（VRAM 12GB）
 - 3D: Blender
 - AI: Claude Code（Epic 公式プラグイン unreal-engine-skills-for-claude-code）
 - Windows では Git Bash を入れておく（公式プラグインのフックに必要）
