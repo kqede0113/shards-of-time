@@ -1,14 +1,18 @@
 # DCCログインとGit連携
 
 調べた日: 2026-11-29（Asia/Tokyo）
-この文書は案。OAuthアプリの登録、リポジトリの作成、アクセスキーやトークンの発行は、まだしていない。楓さんの承認を得てから進める。
+
+ゲーム内の DCC ログインは必須。セーブは Epic Online Services（EOS）の Player Data Storage に置く（2026-11-29 決定）。
+
+DCC Devs へのアプリ登録と、DCC Git へのリポジトリ作成は済んでいる。EOS の Developer Portal への製品登録、Identity Provider の設定、クライアント資格情報や暗号化キーの発行は、まだしていない。作る前に楓さんの承認を取る。この文書の調査は公開ページの読み取りだけ。アカウントもキーも作っていない。
 
 既存の `game` リポジトリには触れない。
 
 ## 調べ方
 - 公開ページと Discovery を、読むだけの GET で確認した
-- DCC Hub と Teams は読んでいない画面の操作も、ログインも、登録もしていない
-- キー、OAuthアプリ、リポジトリは作っていない
+- DCC Hub と Teams は読んでいない画面の操作も、ログインも、登録もしていない（当時。登録結果は末尾）
+- EOS 連携は、Epic の公開ドキュメント（dev.epicgames.com）と、DCC Login の Discovery / JWKS / 公開ガイドだけを読んだ
+- EOS Developer Portal へのログイン、製品の作成、Identity Provider の登録、キーの発行はしていない
 
 ## 確認できた事実
 
@@ -82,26 +86,32 @@ DCC CLI のログインはコード方式で、確認 URL は `https://id.shu-dc
 ## 1. ゲーム内の DCC ログイン
 
 ### 推奨
-DCC Login（`https://id.shu-dcc.net`）を使う。ゲームは Public Client とし、ループバックのリダイレクトと PKCE S256 で Authorization Code Flow を行う。
+DCC Login（`https://id.shu-dcc.net`）を使う。ゲームは Public Client とし、ループバックのリダイレクトと PKCE S256 で Authorization Code Flow を行う。登録済みの値は次のとおり。
 
-ログインは任意にする。ログインしなくても、セーブもスキルツリーもローカルで遊べるようにする。学外や部の外に配布する可能性があるなら、DCC ログインを必須にしない（部員向けの追加機能にとどめる）。
+- Client ID: `dcc_6fOyh4k9pD4kJw1LsjlOy5eU`（公開値）
+- Redirect URI: `http://127.0.0.1:17864/callback`
+- 要求する scope: `openid profile`（学籍番号などは受け取らない）
+
+ログインは必須にする。タイトルでは中央の「DCCでログイン」から入り、セーブは EOS のクラウドに置く。画面のモックは [UI設計](UI設計.md) の `docs/concept/ui_login.jpg`。
+
+学外や部の外に配布する話が出たら、そのときに入口を見直す。今は部員が DCC Login で入る前提。
 
 ### フロー
 1. ゲームが `127.0.0.1` の待ち受けを始める（推奨は固定ポート。公開ガイドは「Redirect URI を登録値と一致させる」と書いており、可変ポートが通るかは未確認）
 2. `state`、`nonce`、PKCE の `code_verifier` / `code_challenge`（S256）を作る
-3. 既定ブラウザで認可端点を開く。渡すのは `client_id`、`redirect_uri`（例: `http://127.0.0.1:17864/callback`）、`response_type=code`、`scope`、`state`、`nonce`、`code_challenge`、`code_challenge_method=S256`
+3. 既定ブラウザで認可端点を開く。渡すのは `client_id`、`redirect_uri`（`http://127.0.0.1:17864/callback`）、`response_type=code`、`scope`、`state`、`nonce`、`code_challenge`、`code_challenge_method=S256`
 4. 利用者は DCC Login で同意する。コードがループバックに戻ってきたら、`state` を確かめて待ち受けを閉じる
 5. トークン端点へ、`grant_type=authorization_code`、`code`、`redirect_uri`、`client_id`、`code_verifier` を送る。Client Secret は付けない
 6. ID Token を検証する。issuer は `https://id.shu-dcc.net`、audience は `client_id`、署名は JWKS の ES256、期限と `nonce` も見る
 7. アカウントのキーは `sub` だけを使う
-8. アクセストークンとリフレッシュトークンは OS の資格情報（Windows なら Credential Manager や DPAPI）に入れる。セーブファイルやリポジトリには書かない。ログにも出さない
-9. ログアウトでは、失効端点を呼んでから手元のトークンを消す
+8. アクセストークンを、EOS Connect の外部認証（後述）に渡す。アクセストークンとリフレッシュトークンは OS の資格情報（Windows なら Credential Manager や DPAPI）に入れる。セーブファイルやリポジトリには書かない。ログにも出さない
+9. ログアウトでは、DCC の失効端点を呼んでから手元のトークンを消し、EOS Connect からもログアウトする
 
-予備: 部室 PC でループバック待ち受けが使えないときだけ、Discovery にあるデバイスコードフローを検討する。その場合も Devs へのアプリ登録は必要。
+予備: 部室 PC でループバック待ち受けが使えないときだけ、Discovery にあるデバイスコードフローを検討する。
 
 ### 要求する scope
 - 最初は `openid` と `profile` だけ
-- ログイン状態を残すなら `offline_access` を足す（CLI の説明では再ログインなしの更新は最長30日。Devs アプリでも同じかは、登録時に確認する）
+- ログイン状態を残すなら `offline_access` を足す（CLI の説明では再ログインなしの更新は最長30日。Devs アプリでも同じかは、使う前に確認する）
 - `dcc.student` は要求しない（学籍番号と本名はゲームに不要）
 - `dcc.git.*` や `dcc.devs.*` など Hub 操作用の scope は、ゲームに付けない
 - `dcc.xp` は、Discovery と食い違っているので、今は付けない
@@ -110,25 +120,121 @@ DCC Login（`https://id.shu-dcc.net`）を使う。ゲームは Public Client �
 - C++ の `UGameInstanceSubsystem`（名前の案: `UDccLoginSubsystem`）に寄せる。UMG のタイトル（`WBP_Title`）から Blueprint で「DCC でログイン」「ログアウト」を呼ぶ
 - 待ち受けは `127.0.0.1` だけの HTTP。トークン取得、JWKS、UserInfo は `FHttpModule`
 - PKCE の SHA-256 と JWT の ES256 検証はエンジン同梱の OpenSSL か、小さく閉じた検証コードで行う。検証を省略しない
-- `client_id` はバイナリに含めてよい（公開情報）。`client_secret` は作らない、入れない
-- オンラインサブシステム（Steam や EOS）には載せない。DCC Login は独自実装にする
+- `client_id` はバイナリに含めてよい（公開情報）。DCC の `client_secret` は作らない、入れない
+- DCC でアクセストークンを取ったあと、EOS Connect に `EOS_ECT_OPENID_ACCESS_TOKEN` として渡す（次の節）
 
-### セーブとスキル進捗
-DCC Login には、セーブやスキルを預かる公開 API は見当たらない。Git をセーブ置き場にしない（ゲームに書き込み用アクセスキーを持たせることになる）。
+---
 
-推奨する段階:
+## 1.5 EOS Connect とクラウドセーブ
 
-1. 今はローカルセーブのまま。`USaveGame` に任意の `DccSubject`（`sub`）を持たせる。スキルツリーや「三重の型」の進捗も、同じセーブに入れる
-2. ログイン中にセーブしたら `sub` を記録する。あとから別の部員でログインしたときは、上書きする前に確認する
-3. クラウド同期が欲しくなったら、ID Token を検証してセーブを預かる小さなサーバーが別途必要。そのときは運営に相談する。今は作らない
+公開ドキュメントだけで見た範囲。Portal の設定やログイン試験はしていない。
+
+### 費用
+EOS は無料。Player Data Storage を含む Game Services も無料。出典: [EOS Overview](https://dev.epicgames.com/docs/epic-online-services/eos-overview)、[FAQ](https://dev.epicgames.com/en-US/faq)。
+
+### DCC Login を EOS の外部 IdP にできるか
+できる見込み。ただし「ID Token の ES256 を EOS が検証する」経路ではなく、「アクセストークンを渡し、EOS が DCC の UserInfo を呼ぶ」経路を使う。
+
+EOS の OpenID Provider は、トークンの確かめ方を2つ用意している（[Identity Provider Management](https://dev.epicgames.com/docs/epic-online-services/eos-fundamentals/identity-provider-management)）。
+
+| 経路 | 渡すもの | EOS の確かめ方 |
+|------|----------|----------------|
+| UserInfo（推奨） | アクセストークン | EOS のサーバが UserInfo を呼ぶ。200 なら正当。アカウント ID と表示名は、応答の JSON の欄名で指定する |
+| JWKS | ID Token | 公開 JWKS で署名を検証する。アカウント ID は `sub`。想定する `aud` と、表示名の claim 名を Portal に書く |
+
+Connect が受け付ける外部トークンの種類に、公式であるのはアクセストークンだけ。
+
+- SDK: `EOS_ECT_OPENID_ACCESS_TOKEN`（[EOS_EExternalCredentialType](https://dev.epicgames.com/docs/api-ref/enums/eos-e-external-credential-type)）
+- Web API: `external_auth_type=openid_access_token`（[Connect Web APIs](https://dev.epicgames.com/docs/web-api-ref/connect-web-api)）
+- `openid_id_token` や `EOS_ECT_OPENID_ID_TOKEN` は、公開の列挙に無い
+
+DCC 側で、この UserInfo 経路に必要なものはそろっている。
+
+- Issuer: `https://id.shu-dcc.net`（https のみ、クエリもフラグメントも無い）
+- UserInfo: `https://id.shu-dcc.net/api/oidc/userinfo`（公開の https）
+- JWKS: `https://id.shu-dcc.net/api/oidc/jwks`（公開の https。鍵は `kty=EC`、`crv=P-256`、`alg=ES256`、`kid` あり）
+- Discovery の `id_token_signing_alg_values_supported` は `ES256` のみ
+- 不変の識別子は `sub`、表示名は `preferred_username` または `name`（scope `profile`）
+
+公式ドキュメントは、OpenID Provider が使える署名アルゴリズム（ES256 か RS256 か）を書いていない。UserInfo 経路なら、EOS は ID Token の署名を見ないので、DCC が ES256 だけのままでも通る想定。JWKS 経路を使う場合のアルゴリズム対応は、公開資料からは判断できない。
+
+ID Token の audience は、登録済みの `client_id`（`dcc_6fOyh4k9pD4kJw1LsjlOy5eU`）。JWKS 経路を使うなら、Portal の「想定する aud」にこの値を書く。公式は、OpenID の ID Token のヘッダに `kid` が必要とも書いている（[Connect Interface Reference](https://dev.epicgames.com/docs/epic-online-services/eos-fundamentals/connect-interface/connect-reference)）。JWKS の鍵には `kid` がある。実際のトークンのヘッダまでは、ログインしないと見ていない。
+
+アクセストークンと ID Token の寿命は、Discovery にも公開ガイド（[DCC Login and OIDC](https://app.shu-dcc.net/docs/ai/login-oidc.md)）にも書いていない。Discovery には `refresh_token` がある。ログイン状態を残すなら `offline_access` を付け、期限前に更新する。
+
+実際に通るかは、Portal に OpenID を登録してから試すまで確定しない。アクセストークンが JWT かどうかも、発行を見ていない。
+
+### もし UserInfo 経路が通らなかったとき
+いちばん小さい回避は、次の順。
+
+1. DCC の運営に、ID Token（必要ならアクセストークン）の署名へ RS256 を足してもらえないか頼む。ゲーム側のキー追加は不要。運営の承認が要る
+2. それが難しいときだけ、ES256 のトークンを確かめてから EOS が扱える形に替える、小さな中継を置く。置き場と運用は楓さんと運営の承認が要る。新しい秘密鍵をゲームに埋め込まない
+
+どちらも、今は作らない。
+
+### Player Data Storage の上限
+出典: [Player Data Storage Interface Overview](https://dev.epicgames.com/docs/epic-online-services/player-and-game-data/player-data-storage-interface/player-data-storage-overview)
+
+| 項目 | 上限 |
+|------|------|
+| 1人あたりの合計容量 | 400 MB |
+| 1ファイルの最大 | 200 MB（400 MB を超えたファイルはアップロード後に削除される） |
+| 1人あたりのファイル数 | 1000 |
+| 読み書き | 毎分 1000 回 |
+| ファイル名 | 64 バイトまで |
+
+セーブ1つなら、十分に収まる。初期化には 64 桁の16進数（256 ビット）の暗号化キーと、ローカルの `CacheDirectory` が要る。暗号化キーは Epic のサーバには保存されない。キーはチャットにもリポジトリにも載せない。
+
+EOS は転送用のローカルキャッシュを `CacheDirectory` に置き、同じ内容ならクラウドへ出し直さない。キャッシュは終了しても残る。ただし公式は「Player Data Storage を使うにはプレイヤーがオンラインである必要がある」と書いている。ログインや初回の同期にはネットが要る。
+
+### UE5 でのつなぎ方
+Epic アカウントは使わない。Game Services だけを使う。Epic Account Services をオンにすると、外部 IdP では Game Services に入れなくなる、と公式ガイドにある（[Connect でログインする](https://dev.epicgames.com/docs/epic-online-services/eos-fundamentals/connect-interface/connect-guide/log-in-with-an-epic-games-account)）。
+
+プラグインは、次のどちらか（または両方）。アカウントやキーを作るまでは、プロジェクトへの組み込みも始めない。
+
+- 従来: Online Subsystem EOS（[OSS EOS プラグイン](https://dev.epicgames.com/documentation/en-us/unreal-engine/online-subsystem-eos-plugin-in-unreal-engine)）
+- 新しい方: Online Services EOS（[Online Services EOS プラグイン](https://dev.epicgames.com/documentation/en-us/unreal-engine/online-services-eos-plugins-in-unreal-engine)）
+
+ログインの流れ。
+
+1. 上の節どおり、ゲームが DCC Login でアクセストークンを取る
+2. `EOS_Connect_Login` に `EOS_Connect_Credentials` を渡す。`Type` は `EOS_ECT_OPENID_ACCESS_TOKEN`、`Token` は DCC のアクセストークンそのもの（切らない）
+3. 初めての人は `EOS_InvalidUser` が返る。コールバックの `ContinuanceToken` を `EOS_Connect_CreateUser` に渡して、Product User ID を作る
+4. 以降の Game Services（Player Data Storage）はこの Product User ID に紐づく
+5. セッションが切れる前に、リフレッシュした DCC アクセストークンで Connect も更新する
+
+セーブの読み書き。
+
+- SDK なら `EOS_PlayerDataStorage_ReadFile` / `EOS_PlayerDataStorage_WriteFile` に、`USaveGame` を直列化したバイトを渡す
+- OSS なら `IOnlineUserCloud` の読み書き、新しい Online Services なら User File インタフェースを使う
+- ファイル名は ASCII で 64 バイト以内（例: `SaveGame.sav`）
+
+ローカルキャッシュと、オフラインの予備。
+
+- EOS の `CacheDirectory` を、ゲームのセーブ用フォルダか一時フォルダに置く（公式の転送キャッシュ）
+- それとは別に、同じ内容を `USaveGame` のローカル枠にも書く。ネットが無いときはローカルで続きを遊べるようにし、ログインできたときにクラウドへ送る。衝突したら、日付の新しい方を採るか、上書き前に確認する
+- ローカル枠にも `DccSubject`（`sub`）を持たせ、別の部員でログインしたときは上書き前に確認する
+
+Git をセーブ置き場にしない。
+
+### EOS 側で後からやること（まだしない）
+楓さんの承認のあと、Developer Portal で次を行う。この文書だけでは作らない。
+
+1. 組織と製品「刻のカケラ」を登録する
+2. Identity Providers に OpenID を追加する。確かめ方は UserInfo。URL は `https://id.shu-dcc.net/api/oidc/userinfo`。アカウント ID の欄は `sub`、表示名の欄は `preferred_username`（または `name`）
+3. 使いたい Sandbox で、その OpenID を有効にする
+4. 製品の Client ID / Client Secret（EOS 用。DCC のものではない）と、Player Data Storage 用の暗号化キーを発行する。値はチャットにもリポジトリにも載せない
+5. 必要なら、DCC の運営へ「EOS のサーバが UserInfo を呼ぶ」と一声かける。新しいキーは不要
 
 ---
 
 ## 2. git.shu-dcc.net への複製
 
-GitHub の https://github.com/kqede0113/shards-of-time を正本（`origin`）のままにする。今の push の流れを変えない。そのうえで、DCC Git にも同じ内容を置く。
+作成と公開範囲、LFS の扱いは、末尾の登録結果を正とする。以下は調査時の比較。
 
-想定 URL: `https://git.shu-dcc.net/hiiragikaede1016/shards-of-time.git`（アカウント名は依頼どおり。リポジトリ名は GitHub にそろえる案）。この調査では作成していない。
+GitHub の https://github.com/kqede0113/shards-of-time を正本（`origin`）のままにする。今の push の流れを変えない。そのうえで、DCC Git にもコードと資料を置く。
+
+URL: `https://git.shu-dcc.net/hiiragikaede1016/shards-of-time.git`
 
 ### 方法の比較
 
@@ -160,21 +266,26 @@ git lfs push dcc --all
 
 ## 楓さんに決めてもらうこと
 
-1. ゲーム内ログインを、任意の部員向け機能として入れるか
-2. 一度ログインした状態を残すか（`offline_access`）、起動のたびに取るか
-3. 今の段階では、アカウントへの紐づけは識別子の記録だけにするか（推奨）、クラウド同期まで見据えるか
-4. DCC 側リポジトリの公開範囲（private / 部内公開）と、書き込める人（楓さんだけか、ほかの部員もか）
-5. 同期の方法は、推奨どおり「2つ目の remote への push」でよいか
+決まっていること: ログインは必須。セーブは EOS の Player Data Storage。DCC Git は非公開で、コードと資料だけ置く。
+
+まだ決めていないこと。
+
+1. 一度ログインした状態を残すか（`offline_access`）、起動のたびに取るか
+2. EOS Developer Portal に製品を作ってよいか。作るなら、OpenID は UserInfo 経路で登録する（上の「EOS 側で後からやること」）
+3. DCC の運営へ、「ゲーム必須ログイン」と「EOS が UserInfo を呼ぶ」ことを一声かけてよいか
 
 ## 承認が必要なこと（こちらではまだやらない）
 
-1. DCC Devs で OAuth アプリを登録する。種類は Public Client。Redirect URI はループバック（固定ポートの案: `http://127.0.0.1:17864/callback`）。Client Secret は発行しない。client_id だけをゲームに入れる。可変ポートを許可してほしい場合は、運営への確認が先
-2. ゲームから DCC Login を使ってよいか、運営への一声（部員向け機能として使う範囲の確認）
-3. DCC Git に `hiiragikaede1016/shards-of-time`（名前は変更可）を新規作成する。作成は承認付きの操作になり得る。既存の `game` には触れない
-4. LFS がこのインスタンスで使えることの確認。使えなければ、運営に有効化を相談する
-5. 部室 PC 用の Git アクセスキー発行（画面または `dcc git setup`）。値はチャットにもリポジトリにも載せない。失効は Git のアクセスキー画面からできる
+済んでいるもの（DCC Devs 登録、DCC Git の作成、アクセスキー）は、末尾の登録結果を見る。
 
-キーやアプリの登録が必要になったら、そのときに改めて相談する。この文書だけでは、まだ何も作らない。
+まだしていないもの。
+
+1. EOS Developer Portal への組織・製品の登録、OpenID Identity Provider の追加、Sandbox での有効化
+2. EOS 用の Client ID / Client Secret と、Player Data Storage 用の暗号化キーの発行。値はチャットにもリポジトリにも載せない。新しいキーを、こちらから勝手に作らない
+3. 必要なら、DCC 運営への一声
+4. UserInfo 経路が通らなかったときだけ、運営への RS256 追加の依頼、または中継の設置
+
+キーや Portal の設定が必要になったら、そのときに改めて相談する。この文書だけでは、EOS 側には何も作らない。
 
 ## 登録結果（2026-11-29）
 - DCC Devsに「刻のカケラ」を登録。種類は「ブラウザだけ」（Secretなし、PKCEのみ）
@@ -183,3 +294,4 @@ git lfs push dcc --all
 - Devsの画面上の許可範囲は openid・profile・dcc.student（自動付与で外せない）。ゲームからの認可リクエストでは `scope=openid profile` だけを要求する
 - DCC Git: `hiiragikaede1016/shards-of-time`（非公開）を作成。remote名は `dcc`。DCC側が自動で `DCC-GIT-GUIDE.md` を1件コミットしているので、初回はそれを取り込んでからpushする
 - DCC GitはLFS非対応（push時に LFS batch が not found）。DCCにはコードと資料だけを置く方針（2026-11-29決定）。`tools/push_dcc.sh` でLFSファイルを除いた最新状態を1コミットにまとめて送る。正本はGitHub
+- ログインは必須、セーブは EOS Player Data Storage に置く方針に変更（2026-11-29）。EOS の製品登録とキー発行は未実施
