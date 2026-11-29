@@ -1,0 +1,34 @@
+# Unreal Engine 生成物
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+Build/
+.vs/
+.vscode/
+.idea/
+*.sln
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+*.xcworkspace
+*.xcodeproj
+Plugins/**/Binaries/
+Plugins/**/Intermediate/
+
+# Blender バックアップ
+*.blend1
+*.blend2
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ローカル設定・秘密情報
+.env
+*.env
+.mcp.json
+.claude/settings.local.json

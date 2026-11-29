@@ -1,0 +1,31 @@
+# ue-game
+
+Unreal Engine 5 で作る、ある程度リアル寄りの 3D ゲーム。
+キャラや小物は Blender で作り、Unreal Engine に持ち込む。
+
+## 環境
+- エンジン: Unreal Engine 5（最新版）
+- 開発PC: Windows、RTX 4070 Ti（VRAM 12GB）
+- 3D: Blender
+- AI: Claude Code（Epic 公式プラグイン unreal-engine-skills-for-claude-code）
+- Windows では Git Bash を入れておく（公式プラグインのフックに必要）
+
+## 進め方
+- エディタ操作は unreal-mcp スキル経由で行う。エディタを起動し、コンソールで `ModelContextProtocol.StartServer` を実行してから使う。
+- `.mcp.json` はエディタで `ModelContextProtocol.GenerateClientConfig ClaudeCode` を実行して作る。コミットしない。
+- 大きな操作の前に、必ず保存してコミットしておく。
+- ロジックはまずブループリントで組み、重い処理や共通処理は C++ に移す。
+- 見た目は Lumen と Nanite を前提にする。重くなったら設定を下げる前に相談する。
+
+## 守ること
+- `--dangerously-skip-permissions` では動かさない。
+- MCP サーバーのポートを外に公開しない。
+- APIキーやパスワードをファイルに書かない、コミットしない。
+- `.uasset` `.umap` などのバイナリは Git LFS で管理する。
+- 外部のアセットやモデルは、ライセンスを確認してから入れる。
+
+## フォルダ
+- `Content/` UE のアセット（LFS）
+- `Source/` C++
+- `Art/` Blender の元データ（.blend）と書き出し（.fbx）
+- `docs/` 企画やメモ
