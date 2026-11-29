@@ -55,7 +55,7 @@
   - レベルの切り替えはレベルストリーミングかデータレイヤーで行い、演出の裏で読み込む
 
 ## スキルツリー
-![スキルツリー](concept/ui_skilltree_mock.png)
+![スキルツリー](concept/ui_skilltree.jpg)
 
 動くモック: [mockups/skilltree/index.html](../mockups/skilltree/index.html)。中身は [スキルツリー](スキルツリー.md) と [DT_Skills.csv](data/DT_Skills.csv)。古い雰囲気画は `concept/ui_skilltree.jpg` に残してある。
 
@@ -157,4 +157,4 @@
   - WBP_Title。背景は専用のレベルにカメラを置き、時代の切り替えは時代切り替えの演出を流用する
 
 ## モック画像について
-docs/concept/ui_*.jpg は雰囲気をつかむためのイメージ。画像の中の英語の文字は仮のもので、実際の名前や配置は作りながら決める。スキルツリーの正式なモックは `docs/concept/ui_skilltree_mock.png` と `mockups/skilltree/index.html`。
+docs/concept/ui_*.jpg は雰囲気をつかむためのイメージ。画像の中の英語の文字は仮のもので、実際の名前や配置は作りながら決める。スキルツリーの正式なモックは `docs/concept/ui_skilltree.jpg` と `mockups/skilltree/index.html`。
