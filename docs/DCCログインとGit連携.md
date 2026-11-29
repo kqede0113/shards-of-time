@@ -182,4 +182,4 @@ git lfs push dcc --all
 - Redirect URI: `http://127.0.0.1:17864/callback`
 - Devsの画面上の許可範囲は openid・profile・dcc.student（自動付与で外せない）。ゲームからの認可リクエストでは `scope=openid profile` だけを要求する
 - DCC Git: `hiiragikaede1016/shards-of-time`（非公開）を作成。remote名は `dcc`。DCC側が自動で `DCC-GIT-GUIDE.md` を1件コミットしているので、初回はそれを取り込んでからpushする
-- LFSの有効可否は画面上で確認できず。初回push時に確認する
+- DCC GitはLFS非対応（push時に LFS batch が not found）。DCCにはコードと資料だけを置く方針（2026-11-29決定）。`tools/push_dcc.sh` でLFSファイルを除いた最新状態を1コミットにまとめて送る。正本はGitHub
