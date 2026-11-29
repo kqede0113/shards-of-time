@@ -295,3 +295,12 @@ git lfs push dcc --all
 - DCC Git: `hiiragikaede1016/shards-of-time`（非公開）を作成。remote名は `dcc`。DCC側が自動で `DCC-GIT-GUIDE.md` を1件コミットしているので、初回はそれを取り込んでからpushする
 - DCC GitはLFS非対応（push時に LFS batch が not found）。DCCにはコードと資料だけを置く方針（2026-11-29決定）。`tools/push_dcc.sh` でLFSファイルを除いた最新状態を1コミットにまとめて送る。正本はGitHub
 - ログインは必須、セーブは EOS Player Data Storage に置く方針に変更（2026-11-29）。EOS の製品登録とキー発行は未実施
+
+## EOS 登録結果（2026-11-29）
+- 組織 `kqede`、製品「Shards of Time」（`shardsoftime`）。Epic Account Services は使わない
+- Product ID: `88b6e8e469c74370a08ec63d25248372`
+- Sandbox: Live `9ff0525f0d49437a91dfdfaea5323dd3`（Dev/Stage はストア公開機能を使うまで無効のため Live を使用）
+- Deployment: Live `849c4c482694488c95ded59a196354aa`
+- Client:「Shards of Time Game Client」`xyza7891ASZ6fiTkVZRCAUAe409wir7r`、ポリシーは GameClient テンプレート（User required。Connect でログインしたプレイヤーとして Player Data Storage を使う）
+- Identity Provider: OpenID「DCC Login」、UserInfo `https://id.shu-dcc.net/api/oidc/userinfo`、ID=`sub`、表示名=`preferred_username`、Live に紐づけ済み
+- Client Secret と Player Data Storage 用の暗号化キー（64桁の16進、自前生成）はリポジトリに入れない。開発PCでは `Config/DefaultEngine.ini` ではなく、ローカル専用の設定（git管理外）に置く
