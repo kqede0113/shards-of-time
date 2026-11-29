@@ -7,8 +7,8 @@ digraph G {
     A00; A0;
   }
   subgraph cluster_0 { label="序章　未来"; fontcolor="#8fd3ff"; color="#3a6b8c"; style=rounded;
-    A00 [label="日常パート（現代・1〜3分）\n「6時の鐘を一緒に聞こうね」\n針が一瞬5時59分を指す", fillcolor="#4a2a35"];
-    A0 [label="最初の朝 5時59分\nリンが消えかける。止めようとして失敗\nカケラに触れ、未来へ引かれる", fillcolor="#4a2a35"];
+    A00 [label="日常パート（現代・1〜3分）決定\n「6時の鐘を一緒に聞こうね」\n針が一瞬5時59分を指す", fillcolor="#4a2a35"];
+    A0 [label="最初の朝 5時59分（仮決め）\nリンが光に包まれて消えかける\n手を伸ばすと光がカケラになり、未来へ引かれる", fillcolor="#4a2a35"];
     A [label="未来の時計塔の下で目覚める\n記憶はあいまい／HUDの時計は5時59分", fillcolor="#1f3a4d"];
     B [label="番人戦（双剣・ここでは勝てない）\nまだ未来の戦い方を持っていない", fillcolor="#1f3a4d"];
   }

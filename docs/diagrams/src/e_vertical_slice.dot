@@ -1,26 +1,32 @@
 digraph G {
-  graph [rankdir=TB, fontname="Noto Sans CJK JP", bgcolor="#14161f", pad=0.4, nodesep=0.35, ranksep=0.45, label="最初に作るバーティカルスライス　塔の通り1区画 × 過去と現代（仮決め 2026-11-29）", labelloc=t, fontsize=24, fontcolor="#f2d28b", newrank=true];
+  graph [rankdir=TB, fontname="Noto Sans CJK JP", bgcolor="#14161f", pad=0.4, nodesep=0.35, ranksep=0.45, label="最初に作るバーティカルスライス　本編と同じく、現代の日常パートから開始（仮決め 2026-11-29）", labelloc=t, fontsize=22, fontcolor="#f2d28b", newrank=true];
   node [fontname="Noto Sans CJK JP", shape=box, style="rounded,filled", fontsize=14, color="#555b70", fillcolor="#262a38", fontcolor="#eeeeee", margin="0.16,0.10"];
   edge [fontname="Noto Sans CJK JP", fontsize=12, color="#9aa3bd", fontcolor="#d8dcea"];
+  subgraph cluster_open { label="開始　現代の日常（本編と同じ開始位置）"; fontcolor="#ffb3c7"; color="#8c4a5e"; style=rounded;
+    n0 [label="1 現代の日常パートで開始（1〜3分）\n鈴音と「6時の鐘を一緒に聞こうね」\n凍った水たまりや缶コーヒー\n針が一瞬5時59分を指す", fillcolor="#4a2a35"];
+    n0b [label="2 光に包まれてリンが消えかける\n手を伸ばすと、光が最初のカケラになる\n（短い見せ場）", fillcolor="#4a2a35"];
+  }
   subgraph cluster_p { label="過去（ファンタジー）"; fontcolor="#ffcf8f"; color="#8c6a3a"; style=rounded;
-    p1 [label="1 塔前の広場で開始\n鐘つきのリンと短い会話", fillcolor="#4a3a22"];
-    p2 [label="2 双剣の基本\n錆びた衛兵×3・振り子コウモリ×2", fillcolor="#4a3a22"];
-    p5 [label="5 広場の端に苗を植える", fillcolor="#4a3a22"];
+    p1 [label="3 過去の広場へ\n（本編の未来の番人戦は省略）\n鐘つきのリンと短い会話", fillcolor="#4a3a22"];
+    p2 [label="4 双剣の基本\n錆びた衛兵×3・振り子コウモリ×2", fillcolor="#4a3a22"];
+    p5 [label="7 広場の端に苗を植える", fillcolor="#4a3a22"];
   }
-  subgraph cluster_n { label="現代（現代日本）"; fontcolor="#ffb3c7"; color="#8c4a5e"; style=rounded;
-    n3 [label="3 時代ダイヤルで現代へ\n1秒の切り替え演出", fillcolor="#4a2a35"];
-    n4 [label="4 時計台の入口は閉鎖\n刻銃で止まり傘×2", fillcolor="#4a2a35"];
-    n6 [label="6 同じ場所に大木が育っている\n登って時計台の2階の窓へ", fillcolor="#4a2a35"];
-    n7 [label="7 止まった時計（5時59分）を見る\nFS_001を仕込む・鐘の音で暗転", fillcolor="#4a2a35"];
+  subgraph cluster_n { label="現代へ戻る（時代またぎのデモ）"; fontcolor="#ffb3c7"; color="#8c4a5e"; style=rounded;
+    n3 [label="5 時代ダイヤルで現代へ\n1秒の切り替え演出", fillcolor="#4a2a35"];
+    n4 [label="6 時計台の入口は閉鎖\n刻銃で止まり傘×2", fillcolor="#4a2a35"];
+    n6 [label="8 同じ場所に大木が育っている\n登って時計台の2階の窓へ", fillcolor="#4a2a35"];
+    n7 [label="9 止まった時計（5時59分）を見る\nFS_001を仕込む・鐘の音で暗転", fillcolor="#4a2a35"];
   }
+  n0->n0b;
+  n0b->p1 [label="未来は省略し、過去へ"];
   p1->p2->n3->n4; n4->p5 [label="過去へ戻る"]; p5->n6 [label="現代へ"]; n6->n7;
   {rank=same; p1; n3}
   IN [shape=plaintext, style="", label=<
   <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#555b70">
    <TR><TD BGCOLOR="#2b3045"><FONT COLOR="#f2d28b">入れるもの</FONT></TD><TD BGCOLOR="#2b3045"><FONT COLOR="#f2d28b">入れないもの</FONT></TD><TD BGCOLOR="#2b3045"><FONT COLOR="#f2d28b">できあがりの目安</FONT></TD></TR>
-   <TR><TD ALIGN="LEFT" BALIGN="LEFT">三人称と一人称の切り替え<BR/>時代切り替え（データレイヤー）と演出<BR/>HUD（体力・止まった時計・時代ダイヤル・目的）<BR/>双剣と銃の基本、雑魚3種<BR/>時代またぎのギミック1つ（苗と大木）<BR/>伏線1本（FS_001の仕込み）<BR/>ローカルセーブ</TD>
-       <TD ALIGN="LEFT" BALIGN="LEFT">VRMの読み込み（標準アバター固定）<BR/>スキルツリー<BR/>DCCログインとEOSのクラウドセーブ<BR/>魔法と未来・廃墟<BR/>番人戦<BR/>代償（消える）の仕組み</TD>
-       <TD ALIGN="LEFT" BALIGN="LEFT">通しで10〜15分<BR/>同じ地点で2時代が1秒以内に入れ替わる<BR/>苗と大木が両方の時代で矛盾しない<BR/>部室PC（RTX 4070 Ti）の1440pで60fps<BR/>マイルストーンのM0〜M5をここで満たす</TD></TR>
+   <TR><TD ALIGN="LEFT" BALIGN="LEFT">日常パート（1〜3分）と事故の光の短い見せ場<BR/>三人称と一人称の切り替え<BR/>時代切り替え（データレイヤー）と演出<BR/>HUD（体力・止まった時計・時代ダイヤル・目的）<BR/>双剣と銃の基本、雑魚3種<BR/>時代またぎのギミック1つ（苗と大木）<BR/>伏線の仕込み（FS_001、FS_010、事故の光）<BR/>ローカルセーブ</TD>
+       <TD ALIGN="LEFT" BALIGN="LEFT">VRMの読み込み（標準アバター固定）<BR/>スキルツリー<BR/>DCCログインとEOSのクラウドセーブ<BR/>魔法と未来・廃墟<BR/>番人戦、未来へ引かれる本編の移動<BR/>代償（消える）の仕組み</TD>
+       <TD ALIGN="LEFT" BALIGN="LEFT">通しで12〜18分<BR/>開始位置は本編と同じ日常パート<BR/>同じ地点で2時代が1秒以内に入れ替わる<BR/>苗と大木が両方の時代で矛盾しない<BR/>部室PC（RTX 4070 Ti）の1440pで60fps<BR/>マイルストーンのM0〜M5をここで満たす</TD></TR>
   </TABLE>>];
   n7 -> IN [style=invis];
 }
