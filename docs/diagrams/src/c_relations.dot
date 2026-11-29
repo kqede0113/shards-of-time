@@ -1,0 +1,42 @@
+digraph G {
+  graph [layout=dot, rankdir=TB, fontname="Noto Sans CJK JP", bgcolor="#14161f", pad=0.5, nodesep=0.5, ranksep=0.7, label="幼なじみ・番人・止まった時間・時計塔AIの関係（仮決め 2026-11-29）", labelloc=t, fontsize=26, fontcolor="#f2d28b"];
+  node [fontname="Noto Sans CJK JP", shape=box, style="rounded,filled", fontsize=15, color="#555b70", fillcolor="#262a38", fontcolor="#eeeeee", margin="0.2,0.12"];
+  edge [fontname="Noto Sans CJK JP", fontsize=13, color="#9aa3bd", fontcolor="#d8dcea"];
+
+  HERO [label="主人公（カエデ）\n黒髪ボブにコート／プレイヤーのVRMでも可\n双剣→銃→魔法、廃墟で全部", fillcolor="#2b3a55", color="#8fb3ff", penwidth=2];
+  GUARD [label="番人（刻守）＝何度も失敗した未来の主人公\n過去 黒針の騎士／現代 雨止めの影／未来 歯車の執行者\n体の半分が結晶。仮面の下は今の主人公の顔", fillcolor="#3a2a4a", color="#c08fff", penwidth=2];
+
+  subgraph cluster_soul { label="同じ魂　リン（銀髪・琥珀の瞳）"; fontcolor="#e6e6ff"; color="#8a8fb0"; style="rounded,dashed"; fontsize=18;
+    P [label="過去　鐘つきのリン\n全体像は知らない\n主人公を見ると鐘を鳴らしたくなる", fillcolor="#4a3a22"];
+    N [label="現代　幼なじみの鈴音（リン）\n日常の相棒。時代移動は知らない\n言い間違いから少しずつ気づく", fillcolor="#4a2a35"];
+    F [label="未来　時計塔AI RIN-06\n塔に残ったリンの意識が体を持ったもの\nいちばん多く知るが、言うと結晶化が進む", fillcolor="#2e2a52"];
+    {rank=same; P; N; F}
+  }
+  STOP [label="止まった時間（ラスボス）\n世界を5時59分で止める留め具\nリンの魂を要にしているため、リンの顔を借りる\n戦う相手はリン本人ではない", fillcolor="#1f4a3a", color="#7fe0b0", penwidth=2];
+  TOWER [label="刻見の時計塔\n4つの時代を重ねる軸\n止まった針が層のすきまを開いた", shape=cylinder, fillcolor="#3a3420", color="#c0a050"];
+  CRY [label="消えたものの結晶\n大きな歪みを直すと、別の時代から押し出される\n廃墟で拾い直せる", shape=box, fillcolor="#2a3f4a", color="#7fc8e0"];
+
+  HERO -> GUARD [dir=back, label="同一人物\n過去・現代では負ける直前に逃がす\n未来で倒す／見逃すを選ばせる", color="#c08fff", fontcolor="#e0c8ff"];
+  HERO -> P [label="守る\n6時の鐘で過去へ呼ばれる", dir=both];
+  HERO -> N [label="守る\n相棒", dir=both];
+  HERO -> F [label="案内される\n初炎の環を習う", dir=both];
+  GUARD -> STOP [label="最後の失敗のあと\n誰も失わないために時計を止めた", color="#c08fff", fontcolor="#e0c8ff"];
+  STOP -> F [label="要（かなめ）として\nリンの魂を留める", color="#7fe0b0", fontcolor="#c8ffe6"];
+  GUARD -> F [constraint=false, label="止めたとき\nリンの意識を塔へ移した", style=dashed, color="#c08fff", fontcolor="#e0c8ff"];
+  STOP -> TOWER [label="廃墟の頂上で\n針を押さえている", color="#7fe0b0", fontcolor="#c8ffe6"];
+  CRY -> TOWER [label="層からこぼれた存在", style=dashed];
+  HERO -> CRY [constraint=false, label="直すたびに生む／集めて取り戻す", style=dashed];
+  P -> N [style=dotted, arrowhead=none, label="同じ顔", color="#8a8fb0"];
+  N -> F [style=dotted, arrowhead=none, label="同じ呼び名", color="#8a8fb0"];
+
+  E [shape=plaintext, style="", label=<
+  <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6" COLOR="#555b70">
+   <TR><TD BGCOLOR="#2b3045"><FONT COLOR="#f2d28b">エンド</FONT></TD><TD BGCOLOR="#2b3045"><FONT COLOR="#f2d28b">番人</FONT></TD><TD BGCOLOR="#2b3045"><FONT COLOR="#f2d28b">リン</FONT></TD><TD BGCOLOR="#2b3045"><FONT COLOR="#f2d28b">時計</FONT></TD></TR>
+   <TR><TD>敗北</TD><TD>砕ける「動くなら、それでいい」</TD><TD>留め具ごと消える</TD><TD>動く</TD></TR>
+   <TR><TD>止めたまま</TD><TD>主人公と並んで塔に残る</TD><TD>失われないが、進まない</TD><TD>5時59分のまま</TD></TR>
+   <TR><TD>時代×4</TD><TD>役目を終えて消える</TD><TD>残った時代の1人だけ残る</TD><TD>動く</TD></TR>
+   <TR><TD BGCOLOR="#4a3f12">真</TD><TD BGCOLOR="#4a3f12">二人で針を進め、記憶として残る</TD><TD BGCOLOR="#4a3f12">朝の街に残る</TD><TD BGCOLOR="#4a3f12">6時の鐘</TD></TR>
+  </TABLE>>];
+  TOWER -> E [style=invis];
+  F -> TOWER [style=invis];
+}
