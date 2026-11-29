@@ -1,4 +1,4 @@
-# ue-game
+# 刻のカケラ（Shards of Time）
 
 Unreal Engine 5 と Blender と Claude Code で作る、リアル寄りの 3D ゲーム。
 
