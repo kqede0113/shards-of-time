@@ -36,3 +36,4 @@
 *.md  text eol=lf
 *.json text eol=lf
 *.uproject text eol=lf
+*.sh  text eol=lf
