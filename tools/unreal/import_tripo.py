@@ -30,7 +30,7 @@ def import_dir(src_dir, dest):
 
 
 import_dir(os.path.join(REPO, "Art", "Export", "Tripo"), "/Game/ShardsOfTime/Meshes/Tripo")
-import_dir(os.path.join(REPO, "Art", "Export", "TripoRigged"), "/Game/ShardsOfTime/Characters")
+import_dir(os.path.join(REPO, "Art", "Export", "TripoRigged"), "/Game/ShardsOfTime/Characters/Kaede2")
 import_dir(os.path.join(REPO, "Art", "Export", "Props"), "/Game/ShardsOfTime/Meshes/Props")
 with open(LOG, "w", encoding="utf-8") as f:
     f.write("\n".join(lines))

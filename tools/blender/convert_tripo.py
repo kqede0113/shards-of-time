@@ -61,9 +61,23 @@ bpy.ops.object.transform_apply(location=True, rotation=False, scale=False)
 ob.name = os.path.splitext(os.path.basename(dst))[0]
 
 os.makedirs(os.path.dirname(dst), exist_ok=True)
+# テクスチャを拡張子付きの PNG として FBX の隣（<名前>_tex/）に保存し、相対パスで参照させる
+texdir = os.path.join(os.path.dirname(dst), ob.name + "_tex")
+os.makedirs(texdir, exist_ok=True)
+for img in bpy.data.images:
+    if img.packed_file:
+        safe = "".join(ch if ch.isalnum() or ch in "_-" else "_" for ch in img.name.split(".")[0])
+        data = bytes(img.packed_file.data)
+        ext = ".png" if data[1:4] == b"PNG" else ".jpg"
+        fn = os.path.join(texdir, "%s_%s%s" % (ob.name, safe.split("_")[0], ext))
+        with open(fn, "wb") as fh:
+            fh.write(data)
+        img.unpack(method="REMOVE")
+        img.filepath = fn
+        img.reload()
 bpy.ops.export_scene.fbx(filepath=dst, use_selection=False, apply_unit_scale=True,
                          apply_scale_options="FBX_SCALE_NONE", mesh_smooth_type="FACE",
-                         add_leaf_bones=False, bake_anim=False, path_mode="COPY", embed_textures=True)
+                         add_leaf_bones=False, bake_anim=False, path_mode="RELATIVE", embed_textures=False)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.splitext(src)[0] + ".blend")
 mn, mx = bounds(ob)
 print("CONVERTED", ob.name, "size_m", tuple(round(v, 3) for v in (mx - mn)), "tris~", sum(len(p.vertices) - 2 for p in ob.data.polygons))

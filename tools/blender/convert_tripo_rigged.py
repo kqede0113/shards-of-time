@@ -46,16 +46,36 @@ for o in keep:
     o.select_set(True)
 bpy.context.view_layer.objects.active = arm
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+# UE の骨は cm 単位にしたい。シーンを cm 基準（scale_length=0.01）にして、全体を 100 倍してから焼き込む。
+# こうしないと、骨のルートに 100 倍の拡大が入り、子の骨の移動量がメートルのまま残る（アニメで体がつぶれる）
+bpy.context.scene.unit_settings.scale_length = 0.01
+arm.scale = (100.0, 100.0, 100.0)
+bpy.context.view_layer.update()
+bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
 arm.name = "Armature"
 for m in meshes:
     m.name = os.path.splitext(os.path.basename(dst))[0]
 
 os.makedirs(os.path.dirname(dst), exist_ok=True)
+name = os.path.splitext(os.path.basename(dst))[0]
+texdir = os.path.join(os.path.dirname(dst), name + "_tex")
+os.makedirs(texdir, exist_ok=True)
+for img in bpy.data.images:
+    if img.packed_file:
+        safe = "".join(ch if ch.isalnum() or ch in "_-" else "_" for ch in img.name.split(".")[0])
+        data = bytes(img.packed_file.data)
+        ext = ".png" if data[1:4] == b"PNG" else ".jpg"
+        fn = os.path.join(texdir, "%s_%s%s" % (name, safe.split("_")[0], ext))
+        with open(fn, "wb") as fh:
+            fh.write(data)
+        img.unpack(method="REMOVE")
+        img.filepath = fn
+        img.reload()
 bpy.ops.export_scene.fbx(filepath=dst, use_selection=False, object_types={"ARMATURE", "MESH"},
                          apply_unit_scale=True, apply_scale_options="FBX_SCALE_NONE",
                          mesh_smooth_type="FACE", add_leaf_bones=False, bake_anim=False,
                          primary_bone_axis="Y", secondary_bone_axis="X",
-                         path_mode="COPY", embed_textures=True)
+                         path_mode="RELATIVE", embed_textures=False)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.splitext(src)[0] + ".blend")
 mn, mx = bounds()
 print("CONVERTED_RIG", os.path.basename(dst), "size_m", tuple(round(v, 3) for v in (mx - mn)), "bones", len(arm.data.bones))
