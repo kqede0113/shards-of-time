@@ -563,6 +563,17 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.scene.unit_settings.system = "METRIC"
 bpy.context.scene.unit_settings.scale_length = 1.0
 
+# ------------------------------------------------------------------ signs (Tripo only)
+def build_signs():
+    """看板は Tripo で作ったもの（SM_TP_Present_Sign / SM_TP_Past_Sign）だけを置く。キットのメッシュは作らない"""
+    for x in (-5600, -9800, -14200):
+        for side in (-1, 1):
+            place("SM_Present_Sign", x + side * 300, side * 900, 15, 90 if side < 0 else -90, ["Era_Present"])
+    for x in (-6200, -11500, -15600):
+        for side in (-1, 1):
+            place("SM_Past_Sign", x - side * 400, side * 880, 0, 90 if side < 0 else -90, ["Era_Past"])
+
+
 build_ground()
 for k, (w, h) in enumerate(PAST_VARIANTS):
     build_past_house(k, w, h)
@@ -574,6 +585,7 @@ build_past_tower()
 build_present_tower()
 build_tree()
 build_props()
+build_signs()
 
 # lay the assets out side by side in the .blend so they are easy to inspect
 x = 0.0

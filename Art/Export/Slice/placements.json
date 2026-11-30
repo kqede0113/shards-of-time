@@ -916,6 +916,138 @@
    "tags": [
     "Era_Present"
    ]
+  },
+  {
+   "mesh": "SM_Present_Sign",
+   "label": "SM_Present_Sign",
+   "x": -5900,
+   "y": -900,
+   "z": 15,
+   "yaw": 90,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Sign",
+   "label": "SM_Present_Sign",
+   "x": -5300,
+   "y": 900,
+   "z": 15,
+   "yaw": -90,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Sign",
+   "label": "SM_Present_Sign",
+   "x": -10100,
+   "y": -900,
+   "z": 15,
+   "yaw": 90,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Sign",
+   "label": "SM_Present_Sign",
+   "x": -9500,
+   "y": 900,
+   "z": 15,
+   "yaw": -90,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Sign",
+   "label": "SM_Present_Sign",
+   "x": -14500,
+   "y": -900,
+   "z": 15,
+   "yaw": 90,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Sign",
+   "label": "SM_Present_Sign",
+   "x": -13900,
+   "y": 900,
+   "z": 15,
+   "yaw": -90,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Past_Sign",
+   "label": "SM_Past_Sign",
+   "x": -5800,
+   "y": -880,
+   "z": 0,
+   "yaw": 90,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_Sign",
+   "label": "SM_Past_Sign",
+   "x": -6600,
+   "y": 880,
+   "z": 0,
+   "yaw": -90,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_Sign",
+   "label": "SM_Past_Sign",
+   "x": -11100,
+   "y": -880,
+   "z": 0,
+   "yaw": 90,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_Sign",
+   "label": "SM_Past_Sign",
+   "x": -11900,
+   "y": 880,
+   "z": 0,
+   "yaw": -90,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_Sign",
+   "label": "SM_Past_Sign",
+   "x": -15200,
+   "y": -880,
+   "z": 0,
+   "yaw": 90,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_Sign",
+   "label": "SM_Past_Sign",
+   "x": -16000,
+   "y": 880,
+   "z": 0,
+   "yaw": -90,
+   "tags": [
+    "Era_Past"
+   ]
   }
  ]
 }

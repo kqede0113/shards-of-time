@@ -23,9 +23,9 @@ fit past_house_a SM_TP_Past_House_2 14 11 12.5 180 1.35
 fit past_house_b SM_TP_Past_House_3 16 11 14.5 180 1.35
 fit past_house_a SM_TP_Past_House_4 19 11 12.0 180 1.35
 fit present_shop_a SM_TP_Present_Bldg_0 12 11 14 180 1.35
-fit present_shop_a SM_TP_Present_Bldg_1 15 11 20 180 1.35
+fit present_shop_b SM_TP_Present_Bldg_1 15 11 20 180 1.35
 fit present_shop_a SM_TP_Present_Bldg_2 18 11 12 180 1.35
-fit present_shop_a SM_TP_Present_Bldg_3 20 11 26 180 1.35
+fit present_shop_b SM_TP_Present_Bldg_3 20 11 26 180 1.35
 fit present_shop_a SM_TP_Present_Bldg_4 14 11 17 180 1.35
 # 刻銃と止まり傘
 fit sekondo_pistol SM_TP_Weapon_SekondoPistol 0.32 0.32 0.32 90
@@ -34,3 +34,7 @@ fit stopped_umbrella SM_TP_Enemy_StoppedUmbrella 1.2 1.2 1.6 0
 # リンと鈴音（リグ付き）
 "$B" -b --python tools/blender/convert_tripo_rigged.py -- "$T/rin_rigged.glb" "$R/SK_Rin.fbx" 1.55 2>&1 | grep -E "CONVERTED|Error" || true
 "$B" -b --python tools/blender/convert_tripo_rigged.py -- "$T/suzune_rigged.glb" "$R/SK_Suzune.fbx" 1.58 2>&1 | grep -E "CONVERTED|Error" || true
+
+# 看板（置き場所は build_slice_kit.py の build_signs。Blender のキットには無く、Tripo のものだけを置く）
+fit present_sign SM_TP_Present_Sign 0.9 0.9 2.4 0
+fit past_sign SM_TP_Past_Sign 1.2 1.2 2.6 0

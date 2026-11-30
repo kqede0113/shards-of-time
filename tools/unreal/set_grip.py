@@ -1,24 +1,25 @@
-# BP_Kaede の剣（Blade）と銃（Pistol）の相対回転を、calc_grip.py で出した値にする
+# BP_Kaede の剣（Blade）と銃（Pistol）の相対位置・回転を、calc_grip.py が書いた Saved/calc_grip.json の値にする
+# （プレイを止めてから流す）
+import json
 import os
 import unreal
 
-ROT = {
-    "Blade": unreal.Rotator(roll=-37.16, pitch=31.75, yaw=32.68),
-    "Pistol": unreal.Rotator(roll=95.84, pitch=58.91, yaw=-28.76),
-}
+with open(os.path.join(unreal.Paths.project_saved_dir(), "calc_grip.json"), encoding="utf-8") as f:
+    G = json.load(f)
 bp = unreal.load_asset("/Game/ShardsOfTime/Blueprints/BP_Kaede")
 sub = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
-handles = sub.k2_gather_subobject_data_for_blueprint(bp)
+lib = unreal.SubobjectDataBlueprintFunctionLibrary
 out = []
-for h in handles:
-    data = unreal.SubobjectDataBlueprintFunctionLibrary.get_data(h)
-    obj = unreal.SubobjectDataBlueprintFunctionLibrary.get_object(data)
+for h in sub.k2_gather_subobject_data_for_blueprint(bp):
+    obj = lib.get_object(lib.get_data(h))
     if obj is None:
         continue
     name = obj.get_name().replace("_GEN_VARIABLE", "")
-    if name in ROT:
-        obj.set_editor_property("relative_rotation", ROT[name])
-        out.append("%s rot=%s loc=%s" % (name, obj.get_editor_property("relative_rotation"), obj.get_editor_property("relative_location")))
+    if name in G:
+        l, r = G[name]["loc"], G[name]["rot"]
+        obj.set_editor_property("relative_location", unreal.Vector(*l))
+        obj.set_editor_property("relative_rotation", unreal.Rotator(roll=r[0], pitch=r[1], yaw=r[2]))
+        out.append("%s loc=%s rot=%s" % (name, l, r))
 unreal.BlueprintEditorLibrary.compile_blueprint(bp)
 unreal.EditorAssetLibrary.save_loaded_asset(bp)
 with open(os.path.join(unreal.Paths.project_saved_dir(), "set_grip.txt"), "w", encoding="utf-8") as f:
