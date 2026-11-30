@@ -1,0 +1,921 @@
+{
+ "assets": [
+  "SM_Common_Ground",
+  "SM_Past_PlazaGround",
+  "SM_Past_StreetGround",
+  "SM_Present_PlazaGround",
+  "SM_Present_Street",
+  "SM_Present_Crosswalk",
+  "SM_Past_House_0",
+  "SM_Past_House_1",
+  "SM_Past_House_2",
+  "SM_Past_House_3",
+  "SM_Past_House_4",
+  "SM_Present_Bldg_0",
+  "SM_Present_Bldg_1",
+  "SM_Present_Bldg_2",
+  "SM_Present_Bldg_3",
+  "SM_Present_Bldg_4",
+  "SM_Past_ClockTower",
+  "SM_Present_ClockTower",
+  "SM_Present_BigTree",
+  "SM_Present_Planter",
+  "SM_Past_SoilPatch",
+  "SM_Past_Sapling",
+  "SM_Past_Stall",
+  "SM_Past_Well",
+  "SM_Past_Lantern",
+  "SM_Past_Gate",
+  "SM_Past_BellHill",
+  "SM_Present_StreetLamp",
+  "SM_Present_Bench",
+  "SM_Present_VendingMachine",
+  "SM_Present_Puddle",
+  "SM_Present_Fence",
+  "SM_Present_StationFacade"
+ ],
+ "placements": [
+  {
+   "mesh": "SM_Common_Ground",
+   "label": "SM_Common_Ground",
+   "x": -7000,
+   "y": 0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": []
+  },
+  {
+   "mesh": "SM_Past_PlazaGround",
+   "label": "SM_Past_PlazaGround",
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_StreetGround",
+   "label": "SM_Past_StreetGround",
+   "x": -10250,
+   "y": 0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Present_PlazaGround",
+   "label": "SM_Present_PlazaGround",
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Street",
+   "label": "SM_Present_Street",
+   "x": -10250,
+   "y": 0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Crosswalk",
+   "label": "SM_Present_Crosswalk",
+   "x": -17900,
+   "y": 0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Past_House_3",
+   "label": "SM_Past_House_3",
+   "x": -4100.0,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_House_3",
+   "label": "SM_Past_House_3",
+   "x": -5911.4,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_House_2",
+   "label": "SM_Past_House_2",
+   "x": -7563.5,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_House_3",
+   "label": "SM_Past_House_3",
+   "x": -9330.4,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_House_1",
+   "label": "SM_Past_House_1",
+   "x": -10961.4,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_House_4",
+   "label": "SM_Past_House_4",
+   "x": -12743.6,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_House_1",
+   "label": "SM_Past_House_1",
+   "x": -14465.4,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_House_3",
+   "label": "SM_Past_House_3",
+   "x": -16178.5,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_House_4",
+   "label": "SM_Past_House_4",
+   "x": -4250.0,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_House_2",
+   "label": "SM_Past_House_2",
+   "x": -6159.3,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_House_1",
+   "label": "SM_Past_House_1",
+   "x": -7766.9,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_House_3",
+   "label": "SM_Past_House_3",
+   "x": -9498.1,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_House_1",
+   "label": "SM_Past_House_1",
+   "x": -11311.9,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_House_3",
+   "label": "SM_Past_House_3",
+   "x": -12965.6,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_House_0",
+   "label": "SM_Past_House_0",
+   "x": -14607.6,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_House_3",
+   "label": "SM_Past_House_3",
+   "x": -16032.3,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Bldg_1",
+   "label": "SM_Present_Bldg_1",
+   "x": -4050.0,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Bldg_1",
+   "label": "SM_Present_Bldg_1",
+   "x": -5588.5,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Bldg_0",
+   "label": "SM_Present_Bldg_0",
+   "x": -7062.3,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Bldg_3",
+   "label": "SM_Present_Bldg_3",
+   "x": -8707.0,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Bldg_4",
+   "label": "SM_Present_Bldg_4",
+   "x": -10525.5,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Bldg_2",
+   "label": "SM_Present_Bldg_2",
+   "x": -12245.5,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Bldg_3",
+   "label": "SM_Present_Bldg_3",
+   "x": -14226.4,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Bldg_3",
+   "label": "SM_Present_Bldg_3",
+   "x": -16263.9,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Bldg_4",
+   "label": "SM_Present_Bldg_4",
+   "x": -4000.0,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Bldg_2",
+   "label": "SM_Present_Bldg_2",
+   "x": -5649.4,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Bldg_3",
+   "label": "SM_Present_Bldg_3",
+   "x": -7655.6,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Bldg_0",
+   "label": "SM_Present_Bldg_0",
+   "x": -9281.5,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Bldg_0",
+   "label": "SM_Present_Bldg_0",
+   "x": -10598.9,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Bldg_1",
+   "label": "SM_Present_Bldg_1",
+   "x": -12038.5,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Bldg_2",
+   "label": "SM_Present_Bldg_2",
+   "x": -13772.0,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Bldg_0",
+   "label": "SM_Present_Bldg_0",
+   "x": -15331.6,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Bldg_0",
+   "label": "SM_Present_Bldg_0",
+   "x": -16628.5,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Past_ClockTower",
+   "label": "SM_Past_ClockTower",
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Present_ClockTower",
+   "label": "SM_Present_ClockTower",
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_BigTree",
+   "label": "SM_Present_BigTree",
+   "x": 0,
+   "y": -1300,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Present",
+    "Gimmick_BigTree"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Planter",
+   "label": "SM_Present_Planter",
+   "x": 0,
+   "y": -1300,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Past_SoilPatch",
+   "label": "SM_Past_SoilPatch",
+   "x": 0,
+   "y": -1300,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_Sapling",
+   "label": "SM_Past_Sapling",
+   "x": 0,
+   "y": -1300,
+   "z": 12,
+   "yaw": 0,
+   "tags": [
+    "Era_Past",
+    "Gimmick_Sapling"
+   ]
+  },
+  {
+   "mesh": "SM_Past_Stall",
+   "label": "SM_Past_Stall",
+   "x": -1800,
+   "y": -2200,
+   "z": 0,
+   "yaw": -90,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_Stall",
+   "label": "SM_Past_Stall",
+   "x": -1800,
+   "y": 2200,
+   "z": 0,
+   "yaw": 90,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_Stall",
+   "label": "SM_Past_Stall",
+   "x": 1500,
+   "y": -2300,
+   "z": 0,
+   "yaw": -90,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_Stall",
+   "label": "SM_Past_Stall",
+   "x": 1500,
+   "y": 2300,
+   "z": 0,
+   "yaw": 90,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_Well",
+   "label": "SM_Past_Well",
+   "x": 1800,
+   "y": 0,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_Lantern",
+   "label": "SM_Past_Lantern",
+   "x": -2800,
+   "y": -800,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_Lantern",
+   "label": "SM_Past_Lantern",
+   "x": -2800,
+   "y": 800,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_Lantern",
+   "label": "SM_Past_Lantern",
+   "x": -1000,
+   "y": -1600,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_Lantern",
+   "label": "SM_Past_Lantern",
+   "x": -1000,
+   "y": 1600,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_Gate",
+   "label": "SM_Past_Gate",
+   "x": -17200,
+   "y": 0,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Past_BellHill",
+   "label": "SM_Past_BellHill",
+   "x": -22000,
+   "y": 0,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Past"
+   ]
+  },
+  {
+   "mesh": "SM_Present_StreetLamp",
+   "label": "SM_Present_StreetLamp",
+   "x": -2800,
+   "y": -900,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_StreetLamp",
+   "label": "SM_Present_StreetLamp",
+   "x": -2800,
+   "y": 900,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_StreetLamp",
+   "label": "SM_Present_StreetLamp",
+   "x": -1000,
+   "y": -1700,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_StreetLamp",
+   "label": "SM_Present_StreetLamp",
+   "x": -1000,
+   "y": 1700,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_StreetLamp",
+   "label": "SM_Present_StreetLamp",
+   "x": 1500,
+   "y": -1700,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_StreetLamp",
+   "label": "SM_Present_StreetLamp",
+   "x": 1500,
+   "y": 1700,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_StreetLamp",
+   "label": "SM_Present_StreetLamp",
+   "x": -4500,
+   "y": -760,
+   "z": 15,
+   "yaw": 90,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_StreetLamp",
+   "label": "SM_Present_StreetLamp",
+   "x": -4500,
+   "y": 760,
+   "z": 15,
+   "yaw": -90,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_StreetLamp",
+   "label": "SM_Present_StreetLamp",
+   "x": -7000,
+   "y": -760,
+   "z": 15,
+   "yaw": 90,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_StreetLamp",
+   "label": "SM_Present_StreetLamp",
+   "x": -7000,
+   "y": 760,
+   "z": 15,
+   "yaw": -90,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_StreetLamp",
+   "label": "SM_Present_StreetLamp",
+   "x": -9500,
+   "y": -760,
+   "z": 15,
+   "yaw": 90,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_StreetLamp",
+   "label": "SM_Present_StreetLamp",
+   "x": -9500,
+   "y": 760,
+   "z": 15,
+   "yaw": -90,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_StreetLamp",
+   "label": "SM_Present_StreetLamp",
+   "x": -12000,
+   "y": -760,
+   "z": 15,
+   "yaw": 90,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_StreetLamp",
+   "label": "SM_Present_StreetLamp",
+   "x": -12000,
+   "y": 760,
+   "z": 15,
+   "yaw": -90,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_StreetLamp",
+   "label": "SM_Present_StreetLamp",
+   "x": -14500,
+   "y": -760,
+   "z": 15,
+   "yaw": 90,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_StreetLamp",
+   "label": "SM_Present_StreetLamp",
+   "x": -14500,
+   "y": 760,
+   "z": 15,
+   "yaw": -90,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Bench",
+   "label": "SM_Present_Bench",
+   "x": -1500,
+   "y": -2400,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Bench",
+   "label": "SM_Present_Bench",
+   "x": -1500,
+   "y": 2400,
+   "z": 0,
+   "yaw": 180,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Bench",
+   "label": "SM_Present_Bench",
+   "x": 1200,
+   "y": -2400,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Bench",
+   "label": "SM_Present_Bench",
+   "x": 1200,
+   "y": 2400,
+   "z": 0,
+   "yaw": 180,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_VendingMachine",
+   "label": "SM_Present_VendingMachine",
+   "x": -9000,
+   "y": -900,
+   "z": 15,
+   "yaw": 180,
+   "tags": [
+    "Era_Present",
+    "Prop_Coffee"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Puddle",
+   "label": "SM_Present_Puddle",
+   "x": -12500,
+   "y": 250,
+   "z": 5,
+   "yaw": 0,
+   "tags": [
+    "Era_Present",
+    "Prop_Puddle"
+   ]
+  },
+  {
+   "mesh": "SM_Present_Fence",
+   "label": "SM_Present_Fence",
+   "x": -17200,
+   "y": 0,
+   "z": 15,
+   "yaw": 0,
+   "tags": [
+    "Era_Present"
+   ]
+  },
+  {
+   "mesh": "SM_Present_StationFacade",
+   "label": "SM_Present_StationFacade",
+   "x": -19800,
+   "y": 0,
+   "z": 0,
+   "yaw": 180,
+   "tags": [
+    "Era_Present"
+   ]
+  }
+ ]
+}
