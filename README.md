@@ -130,3 +130,4 @@ DCC_GIT_TOKEN_FILE=~/.secrets/dcc_git_token tools/push_dcc.sh
 - `--dangerously-skip-permissions` では動かさない
 - `.mcp.json` や APIキーはコミットしない
 - 外部のモデルや素材はライセンスを確認してから入れる
+- `.uasset` は LFS の lockable にしてあるので、そのままだとコミットのあとに読み取り専用になり、エディタの保存が失敗する。一人で作っているあいだは `git config lfs.setlockablereadonly false` を設定しておく

@@ -64,6 +64,13 @@ try:
         except Exception as e:
             log("auto_map %s: %s" % (op, e))
         log("op %d: %s" % (i, op))
+    # Tripo のリグは T ポーズ、マネキンは A ポーズ。ターゲット側の骨をチェーンの向きにそろえて腕が開かないようにする
+    try:
+        rc.create_retarget_pose("Aligned", unreal.RetargetSourceOrTarget.TARGET)
+    except Exception:
+        pass
+    rc.set_current_retarget_pose("Aligned", unreal.RetargetSourceOrTarget.TARGET)
+    rc.auto_align_all_bones(unreal.RetargetSourceOrTarget.TARGET)
     try:
         for ch in ik_kaede and unreal.IKRigController.get_controller(ik_kaede).get_retarget_chains():
             log("map %s <- %s" % (ch.chain_name, rc.get_source_chain(ch.chain_name)))

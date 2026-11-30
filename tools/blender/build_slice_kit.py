@@ -416,11 +416,14 @@ def build_tree():
     a.cyl(0, 0, 0.5, 1.3, 2.0, "Bark", segs=12, r2=1.1)
     a.cyl(0, 0, 2.5, 1.1, 13.0, "Bark", segs=12, r2=0.7)
     # branch platforms: UE angles measured from +X toward UE +Y. Blender y = -UE y.
-    steps = [(180, 0.95), (225, 1.80), (270, 2.65), (315, 3.50), (0, 4.35)]
-    for ang, ztop in steps:
+    # 枝は幹から離して（半径 2.5 m）、上の枝と重ならないようにする（重なると跳んだとき頭がつかえる）。
+    # 進む向き（幹のまわり）に 1.5 m、外向きに 1.2 m。枝と枝のすき間は 30 cm ほど
+    # 最後の枝（0 度）は、橋の枝の下に入らないようさらに外へ（橋は x -0.9..1.7 m、この枝は 2.3..3.5 m）
+    steps = [(180, 0.95, 2.5), (225, 1.80, 2.5), (270, 2.65, 2.5), (315, 3.50, 2.5), (0, 4.35, 2.9)]
+    for ang, ztop, rad in steps:
         r = math.radians(ang)
-        cx, cy = 2.0 * math.cos(r), -2.0 * math.sin(r)
-        a.box((cx, cy, ztop - 0.15), (2.0, 1.6, 0.3), "Bark", rot=Matrix.Rotation(-r, 3, "Z"))
+        cx, cy = rad * math.cos(r), -rad * math.sin(r)
+        a.box((cx, cy, ztop - 0.15), (1.2, 1.5, 0.3), "Bark", rot=Matrix.Rotation(-r, 3, "Z"))
         a.box((cx * 0.5, cy * 0.5, ztop - 0.25), (2.0, 0.5, 0.35), "Bark", rot=Matrix.Rotation(-r, 3, "Z"))
     # bridge branch toward the tower window: UE +Y => Blender -Y; top at 5.2 m
     # spans UE y from -1300 to -680 (local 0 .. +6.2 in UE => Blender 0 .. -6.2)
