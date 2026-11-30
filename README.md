@@ -50,19 +50,33 @@ Unreal Engine 5 と Blender と Claude Code で作る、リアル寄りの 3D �
 2. Git for Windows（Git Bash が付いてくる）と Git LFS
 3. Blender
 4. Claude Code
-5. Visual Studio 2022（C++ を書くとき。「C++ によるゲーム開発」を選ぶ）
+5. uv（Blender MCP Bridge を `uvx` で動かすため）
+6. Visual Studio 2022（C++ を書くとき。「C++ によるゲーム開発」を選ぶ）
+
+入ったかどうかは、リポジトリを取ってきたあとに Git Bash で確かめられる。
+```bash
+tools/check_setup.sh
+```
 
 ### 2. このリポジトリを取ってくる
 ```bash
 git lfs install
-git clone <このリポジトリのURL>
-cd ue-game
+git clone https://github.com/kqede0113/shards-of-time.git
+cd shards-of-time
+git lfs pull
 ```
+画像が開けないときは、LFS の実体が来ていない。`git lfs pull` をやり直す。
 
 ### 3. UE プロジェクトを作る
-1. Unreal Engine で「ゲーム」→「Third Person」を選ぶ
-2. 保存先をこのフォルダにして、プロジェクト名を `UEGame` にする
-3. 「編集」→「プラグイン」で **Model Context Protocol** と **All Toolsets** を有効にして再起動
+UE のプロジェクト名にはハイフンが使えないので、名前は `ShardsOfTime` にする。
+UE は「保存先/プロジェクト名/」にフォルダを作るので、作ったあとでリポジトリ直下へ移す。
+
+1. Unreal Engine で「ゲーム」→「Third Person」を選ぶ（ブループリント、スターターコンテンツなし）
+2. 保存先を `shards-of-time` フォルダ、プロジェクト名を `ShardsOfTime` にして作る
+3. エディタを閉じ、`shards-of-time/ShardsOfTime/` の中身（`ShardsOfTime.uproject`、`Config/`、`Content/` など）を `shards-of-time/` 直下へ移し、空になった `ShardsOfTime/` を消す
+4. `ShardsOfTime.uproject` を開き直す
+5. 「編集」→「プラグイン」で **Model Context Protocol** と **All Toolsets** を有効にして再起動
+6. `git status` で `Binaries/` `Intermediate/` `Saved/` が出てこないこと、`.uasset` が LFS になっていること（`git lfs status`）を確かめてからコミットする
 
 ### 4. Claude Code とつなぐ
 1. エディタのコンソールで次を実行する
@@ -81,6 +95,22 @@ cd ue-game
    uvx blender-mcp-bridge serve
    claude mcp add --transport http blender http://127.0.0.1:8008/mcp/
    ```
+
+### 6. EOS とログインの秘密の値を置く
+登録済みの公開値（Product ID、Client ID など）は [DCCログインとGit連携](docs/DCCログインとGit連携.md) の末尾にある。
+EOS の Client Secret と Player Data Storage の暗号化キーは、リポジトリに入れない。
+開発PCでは `Saved/Config/WindowsEditor/` など git 管理外の設定にだけ置く（`Saved/` は `.gitignore` 済み）。
+
+### 7. DCC Git にも送る（任意）
+正本は GitHub。DCC Git は LFS 非対応なので、コードと資料だけを送る。
+```bash
+DCC_GIT_TOKEN_FILE=~/.secrets/dcc_git_token tools/push_dcc.sh
+```
+アクセスキーは DCC Git の画面か `dcc git setup` で発行し、ファイルに置く。リポジトリには入れない。
+
+### GitHub の LFS 容量
+画像や `.uasset` は GitHub の Git LFS に入る。無料枠を超えると push できなくなるので、
+ときどき GitHub の「Settings」→「Billing and licensing」→「Usage」で `product:git_lfs` を確かめる。
 
 ## 気をつけること
 - Claude にエディタを触らせる前に、保存してコミットしておく
