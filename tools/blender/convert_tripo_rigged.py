@@ -1,0 +1,61 @@
+# Tripo でリグを入れた GLB（unreal 仕様の骨）を、身長をそろえて UE 用の FBX（スケルタルメッシュ）にする
+#
+# 使い方:
+#   blender.exe -b --python tools/blender/convert_tripo_rigged.py -- <in.glb> <out.fbx> <身長(m)>
+#
+# - アーマチュアとその子のメッシュだけを残す（Tripo が付けてくる余分な球などは消す）
+# - アーマチュアごと拡大して、足元を原点にする
+# - アーマチュアのオブジェクト名は "Armature" のままにする（UE は余分なルート骨を作らない）
+
+import bpy
+import os
+import sys
+from mathutils import Vector
+
+argv = sys.argv[sys.argv.index("--") + 1:]
+src, dst, height = argv[0], argv[1], float(argv[2])
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.gltf(filepath=src)
+
+arm = next(o for o in bpy.context.scene.objects if o.type == "ARMATURE")
+keep = {arm} | {o for o in bpy.context.scene.objects if o.parent == arm}
+for o in list(bpy.context.scene.objects):
+    if o not in keep:
+        bpy.data.objects.remove(o, do_unlink=True)
+meshes = [o for o in keep if o.type == "MESH"]
+
+
+def bounds():
+    pts = [m.matrix_world @ Vector(c) for m in meshes for c in m.bound_box]
+    mn = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+    mx = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+    return mn, mx
+
+
+mn, mx = bounds()
+s = height / (mx.z - mn.z)
+arm.scale = (arm.scale[0] * s, arm.scale[1] * s, arm.scale[2] * s)
+bpy.context.view_layer.update()
+mn, mx = bounds()
+arm.location = (arm.location[0] - (mn.x + mx.x) / 2, arm.location[1] - (mn.y + mx.y) / 2, arm.location[2] - mn.z)
+bpy.context.view_layer.update()
+
+bpy.ops.object.select_all(action="DESELECT")
+for o in keep:
+    o.select_set(True)
+bpy.context.view_layer.objects.active = arm
+bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+arm.name = "Armature"
+for m in meshes:
+    m.name = os.path.splitext(os.path.basename(dst))[0]
+
+os.makedirs(os.path.dirname(dst), exist_ok=True)
+bpy.ops.export_scene.fbx(filepath=dst, use_selection=False, object_types={"ARMATURE", "MESH"},
+                         apply_unit_scale=True, apply_scale_options="FBX_SCALE_NONE",
+                         mesh_smooth_type="FACE", add_leaf_bones=False, bake_anim=False,
+                         primary_bone_axis="Y", secondary_bone_axis="X",
+                         path_mode="COPY", embed_textures=True)
+bpy.ops.wm.save_as_mainfile(filepath=os.path.splitext(src)[0] + ".blend")
+mn, mx = bounds()
+print("CONVERTED_RIG", os.path.basename(dst), "size_m", tuple(round(v, 3) for v in (mx - mn)), "bones", len(arm.data.bones))

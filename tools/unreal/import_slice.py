@@ -64,6 +64,7 @@ def set_complex_collision(mesh):
 
 import_dir(SLICE_DIR, DEST_SLICE)
 import_dir(TRIPO_DIR, DEST_TRIPO)
+import_dir(os.path.join(REPO, "Art", "Export", "TripoRigged"), "/Game/ShardsOfTime/Characters")
 
 with open(os.path.join(SLICE_DIR, "placements.json"), encoding="utf-8") as f:
     data = json.load(f)
