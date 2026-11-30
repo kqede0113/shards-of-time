@@ -15,6 +15,8 @@ for a in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.Actor):
 r = pawn.get_actor_rotation()
 pc.set_control_rotation(unreal.Rotator(roll=0, pitch=-10, yaw=r.yaw + yaw))
 # 近くから見る
+# 変更通知は出さない（出すとプレイ中でもブループリントの組み立て直しが走り、武器が手から外れて EraMgr も空になる）
+NEVER = unreal.PropertyAccessChangeNotifyMode.NEVER
 for arm in pawn.get_components_by_class(unreal.SpringArmComponent):
-    arm.set_editor_property("target_arm_length", 110.0)
-    arm.set_editor_property("socket_offset", unreal.Vector(0, 0, -40))
+    arm.set_editor_property("target_arm_length", 110.0, NEVER)
+    arm.set_editor_property("socket_offset", unreal.Vector(0, 0, -40), NEVER)
