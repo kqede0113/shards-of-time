@@ -3,7 +3,8 @@ import os, unreal
 world = unreal.EditorLevelLibrary.get_game_world()
 pawn = unreal.GameplayStatics.get_player_character(world, 0)
 km = [c for c in pawn.get_components_by_class(unreal.SkeletalMeshComponent) if c.get_name().startswith("KaedeMesh")][0]
-GRIP = {"Blade": unreal.Vector(0, 0, 80), "Pistol": unreal.Vector(-8, 0, 10)}
+# 持ち方を焼き込んだメッシュ（SM_Held_*）では、握りの点はどちらも (-11, 11.6, -7.4)
+GRIP = {"Blade": unreal.Vector(-11, 11.6, -7.4), "Pistol": unreal.Vector(-11, 11.6, -7.4)}
 comps = {c.get_name(): c for c in pawn.get_components_by_class(unreal.StaticMeshComponent) if c.get_name() in GRIP}
 st = {"t": 0.0, "log": [], "next": 0.2}
 def tick(dt):
