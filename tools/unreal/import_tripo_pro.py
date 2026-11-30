@@ -103,9 +103,12 @@ for src_dir, name in import_dir(os.path.join(REPO, "Art", "Export", "TripoRigged
         lines.append("  not a skeletal mesh: " + name)
         continue
     mi = make_mi(src_dir, name)
+    # 配列の要素（構造体）は取り出すとコピーになるので、書き換えたものを入れ直す
     mats = mesh.get_editor_property("materials")
-    for sm in mats:
+    for i in range(len(mats)):
+        sm = mats[i]
         sm.set_editor_property("material_interface", mi)
+        mats[i] = sm
     mesh.set_editor_property("materials", mats)
     eal.save_loaded_asset(mesh)
 
