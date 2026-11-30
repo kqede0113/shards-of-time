@@ -3,8 +3,8 @@ digraph G {
   node [fontname="Noto Sans CJK JP", shape=box, style="rounded,filled", fontsize=14, color="#555b70", fillcolor="#262a38", fontcolor="#eeeeee", margin="0.16,0.10"];
   edge [fontname="Noto Sans CJK JP", fontsize=12, color="#9aa3bd", fontcolor="#d8dcea"];
   subgraph cluster_open { label="開始　現代の日常（本編と同じ開始位置）"; fontcolor="#ffb3c7"; color="#8c4a5e"; style=rounded;
-    n0 [label="1 現代の日常パートで開始（1〜3分）\n鈴音と「6時の鐘を一緒に聞こうね」\n凍った水たまりや缶コーヒー\n針が一瞬5時59分を指す", fillcolor="#4a2a35"];
-    n0b [label="2 光に包まれてリンが消えかける\n手を伸ばすと、光が最初のカケラになる\n（短い見せ場）", fillcolor="#4a2a35"];
+    n0 [label="1 現代の日常パートで開始（1〜3分）\n年に一度の鐘合わせ\n凍った水たまりや缶コーヒー\n秒針が止まり、街の音が消える", fillcolor="#4a2a35"];
+    n0b [label="2 光（外された明日）に包まれて消えかける\n手を伸ばすと、リンの明日がカケラになる\n（短い見せ場）", fillcolor="#4a2a35"];
   }
   subgraph cluster_p { label="過去（ファンタジー）"; fontcolor="#ffcf8f"; color="#8c6a3a"; style=rounded;
     p1 [label="3 過去の広場へ\n（本編の未来の番人戦は省略）\n鐘つきのリンと短い会話", fillcolor="#4a3a22"];

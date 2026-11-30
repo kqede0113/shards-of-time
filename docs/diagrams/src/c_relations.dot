@@ -35,7 +35,7 @@ digraph G {
    <TR><TD>敗北</TD><TD>砕ける「動くなら、それでいい」</TD><TD>留め具ごと消える</TD><TD>動く</TD></TR>
    <TR><TD>止めたまま</TD><TD>主人公と並んで塔に残る</TD><TD>失われないが、進まない</TD><TD>5時59分のまま</TD></TR>
    <TR><TD>時代×4</TD><TD>役目を終えて消える</TD><TD>残った時代の1人だけ残る</TD><TD>動く</TD></TR>
-   <TR><TD BGCOLOR="#4a3f12">真</TD><TD BGCOLOR="#4a3f12">二人で針を進め、記憶として残る</TD><TD BGCOLOR="#4a3f12">朝の街に残る</TD><TD BGCOLOR="#4a3f12">6時の鐘</TD></TR>
+   <TR><TD BGCOLOR="#4a3f12">真</TD><TD BGCOLOR="#4a3f12">存在で払い、記憶として残る</TD><TD BGCOLOR="#4a3f12">人として明日へ戻る</TD><TD BGCOLOR="#4a3f12">時報が鳴る</TD></TR>
   </TABLE>>];
   TOWER -> E [style=invis];
   F -> TOWER [style=invis];
