@@ -4,7 +4,7 @@
 #   py "<repo>/tools/unreal/import_slice.py"
 #
 # - Art/Export/Slice/*.fbx   -> /Game/ShardsOfTime/Meshes/Slice
-# - Art/Export/Tripo/*.fbx   -> /Game/ShardsOfTime/Meshes/Tripo
+# - Tripo Pro の作り直し（/Game/ShardsOfTime/Meshes/TripoPro/SM_TP_*）があれば、そちらを置く
 # - placements.json に従って、レベルの "Blockout/..." フォルダのアクタを消し、メッシュを置き直す
 #   （"Bounds" フォルダの見えない壁は残す）
 # 結果は Saved/slice_import_log.txt に書く
@@ -63,8 +63,7 @@ def set_complex_collision(mesh):
 
 
 import_dir(SLICE_DIR, DEST_SLICE)
-import_dir(TRIPO_DIR, DEST_TRIPO)
-import_dir(os.path.join(REPO, "Art", "Export", "TripoRigged"), "/Game/ShardsOfTime/Characters")
+# Tripo のメッシュは import_tripo.py / import_tripo_pro.py で取り込む（ここで取り込み直すとマテリアルが戻るため）
 
 with open(os.path.join(SLICE_DIR, "placements.json"), encoding="utf-8") as f:
     data = json.load(f)
@@ -95,8 +94,11 @@ for a in actor_sub.get_all_level_actors():
         actor_sub.destroy_actor(a)
 
 placed = 0
+DEST_TP = "/Game/ShardsOfTime/Meshes/TripoPro"
 for p in data["placements"]:
-    m = static_mesh(p["mesh"], DEST_SLICE)
+    # Tripo Pro で作り直したもの（SM_TP_<名前>）があれば、そちらを置く
+    m = static_mesh("SM_TP_" + p["mesh"][3:], DEST_TP) if unreal.EditorAssetLibrary.does_asset_exist(DEST_TP + "/SM_TP_" + p["mesh"][3:]) else None
+    m = m or static_mesh(p["mesh"], DEST_SLICE)
     if m is None:
         log("skip (no mesh) " + p["mesh"])
         continue

@@ -424,7 +424,7 @@ def build_tree():
         a.box((cx * 0.5, cy * 0.5, ztop - 0.25), (2.0, 0.5, 0.35), "Bark", rot=Matrix.Rotation(-r, 3, "Z"))
     # bridge branch toward the tower window: UE +Y => Blender -Y; top at 5.2 m
     # spans UE y from -1300 to -680 (local 0 .. +6.2 in UE => Blender 0 .. -6.2)
-    a.boxz(0, -3.1, 4.9, 1.4, 6.2, 0.3, "Bark")
+    a.boxz(0.4, -3.1, 4.9, 2.6, 6.2, 0.3, "Bark")  # 太めにして、最後の枝（+X 側）とつなげる
     # roots
     for k in range(5):
         r = math.radians(k * 72 + 20)
