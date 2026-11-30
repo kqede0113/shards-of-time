@@ -1,4 +1,4 @@
-# ue-game
+# 刻のカケラ（shards-of-time）
 
 Unreal Engine 5 で作る、ある程度リアル寄りの 3D ゲーム。
 キャラや小物は Blender で作り、Unreal Engine に持ち込む。
@@ -18,6 +18,7 @@ Unreal Engine 5 で作る、ある程度リアル寄りの 3D ゲーム。
 
 ## 環境
 - エンジン: Unreal Engine 5（最新版）
+- UE プロジェクト名: `ShardsOfTime`（`ShardsOfTime.uproject` をリポジトリ直下に置く）
 - 開発PC: DCC部室の Windows PC、RTX 4070 Ti（VRAM 12GB）
 - 3D: Blender
 - AI: Claude Code（Epic 公式プラグイン unreal-engine-skills-for-claude-code）
