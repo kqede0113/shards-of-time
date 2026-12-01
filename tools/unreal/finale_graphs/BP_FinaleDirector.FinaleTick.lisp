@@ -47,7 +47,7 @@
       (if retreat
         (クラス|BPBossGuardian|ResetBoss boss)
         (クラス|BPEraManager|SetCanSwitchEra :self em :bCanSwitchEra true)
-        (変数|デフォルト|SetStageTime 0.0)
+        (変数|デフォルト|SetStageTime 100.0)
         (変数|デフォルト|SetStage 4)
         (else
           (関数呼び出し|FinaleHUD))))))

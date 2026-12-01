@@ -607,7 +607,6 @@
    "z": -20000.0,
    "yaw": 0,
    "tags": [
-    "Era_Future",
     "TowerHall"
    ]
   },
@@ -631,7 +630,6 @@
    "z": -19950.0,
    "yaw": 0,
    "tags": [
-    "Era_Future",
     "TowerHall"
    ]
   },
@@ -643,7 +641,6 @@
    "z": -19350.0,
    "yaw": -120,
    "tags": [
-    "Era_Future",
     "TowerHall",
     "NoCollision"
    ]
@@ -656,7 +653,6 @@
    "z": -19350.0,
    "yaw": -60,
    "tags": [
-    "Era_Future",
     "TowerHall",
     "NoCollision"
    ]
@@ -669,7 +665,6 @@
    "z": -19350.0,
    "yaw": 0,
    "tags": [
-    "Era_Future",
     "TowerHall",
     "NoCollision"
    ]
@@ -682,7 +677,6 @@
    "z": -19350.0,
    "yaw": 60,
    "tags": [
-    "Era_Future",
     "TowerHall",
     "NoCollision"
    ]
@@ -695,7 +689,6 @@
    "z": -19350.0,
    "yaw": 120,
    "tags": [
-    "Era_Future",
     "TowerHall",
     "NoCollision"
    ]
@@ -708,7 +701,6 @@
    "z": -20000.0,
    "yaw": -90,
    "tags": [
-    "Era_Future",
     "TowerHall"
    ]
   },
@@ -720,7 +712,6 @@
    "z": -20000.0,
    "yaw": 30,
    "tags": [
-    "Era_Future",
     "TowerHall"
    ]
   },
@@ -732,7 +723,6 @@
    "z": -20000.0,
    "yaw": 150,
    "tags": [
-    "Era_Future",
     "TowerHall"
    ]
   }

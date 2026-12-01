@@ -32,3 +32,6 @@ desktop.ini
 *.env
 .mcp.json
 .claude/settings.local.json
+
+# 開発用の一時ファイル
+tools/unreal/finale_graphs/only.txt

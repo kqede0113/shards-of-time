@@ -157,7 +157,7 @@ try:
     cap.set_editor_property("capsule_radius", 38.0)
     cdo.set_editor_property("auto_possess_ai", unreal.AutoPossessAI.PLACED_IN_WORLD_OR_SPAWNED)
     cdo.set_editor_property("use_controller_rotation_yaw", False)
-    cdo.set_editor_property("tags", [unreal.Name("Enemy"), unreal.Name("Era_Future"), unreal.Name("Boss")])
+    cdo.set_editor_property("tags", [unreal.Name("Enemy"), unreal.Name("Boss")])  # Era_Future は付けない（時代切り替えで当たり判定を切られて落ちないように）
     cm = cdo.get_editor_property("character_movement")
     cm.set_editor_property("max_walk_speed", 380.0)
     log("boss telegraph comp %s" % tcomp)

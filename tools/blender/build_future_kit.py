@@ -47,7 +47,7 @@ PALETTE = {
     "FWindowWarm": ((1.00, 0.72, 0.42), 0.4, 0.0, 4.0),
     "FWindowCool": ((0.45, 0.70, 1.00), 0.4, 0.0, 4.0),
     "FLineCyan":   ((0.10, 0.75, 1.00), 0.4, 0.0, 8.0),
-    "FCrystal":    ((0.35, 0.62, 1.00), 0.05, 0.0, 3.0),
+    "FCrystal":    ((0.22, 0.48, 1.00), 0.08, 0.3, 0.6),
 }
 MATS = {}
 
@@ -145,10 +145,10 @@ TAGS = ["Era_Future"]
 ROT_Y90 = Matrix.Rotation(math.radians(90), 3, "Y")
 
 
-def place(mesh, x, y, z=0.0, yaw=0.0, tags=(), label=None):
-    """UE の座標（cm）"""
+def place(mesh, x, y, z=0.0, yaw=0.0, tags=(), label=None, era=True):
+    """UE の座標（cm）。era=False は時代の切り替えで消さない（地下の時報機の間など。床が消えると番人が落ちる）"""
     PLACEMENTS.append({"mesh": mesh, "label": label or mesh, "x": round(x, 1), "y": round(y, 1),
-                       "z": round(z, 1), "yaw": yaw, "tags": TAGS + list(tags)})
+                       "z": round(z, 1), "yaw": yaw, "tags": (TAGS if era else []) + list(tags)})
 
 
 def lcg(seed=4242):
@@ -468,7 +468,7 @@ def build_tower_hall():
         a.boxz(x1 + 0.05, sy * 1.4, 0, 0.08, 0.14, 3.6, "FNeonCyan")
     a.boxz(x1 + 0.05, 0, 3.5, 0.08, 2.9, 0.14, "FNeonCyan")
     ASSETS.append(a.finish())
-    place("SM_Future_TowerHall", 0, 0, HALL_Z, 0, tags=["TowerHall"])
+    place("SM_Future_TowerHall", 0, 0, HALL_Z, 0, tags=["TowerHall"], era=False)
 
     # 結晶壁（塔広場の扉を塞ぐ。初炎の環で壊す。試作では E）
     a = Asset("SM_Future_CrystalWall")
@@ -483,15 +483,15 @@ def build_tower_hall():
     place("SM_Future_CrystalWall", CRYSTAL_X, 0, 0, 0, tags=["CrystalWall"])
 
     # 部屋に置く Tripo のもの（Blender のキットには無い。SM_TP_Future_* だけを置く）
-    place("SM_Future_TimeSignal", 0, 0, HALL_Z + 50, 0, tags=["TowerHall"])
+    place("SM_Future_TimeSignal", 0, 0, HALL_Z + 50, 0, tags=["TowerHall"], era=False)
     for k, deg in enumerate((-120, -60, 0, 60, 120)):    # 壁の大歯車（柱と柱のあいだ。入口の 180 度は空ける）
         r = math.radians(deg)
         place("SM_Future_WallGear", (HALL_R - 1.7) * 100 * math.cos(r), (HALL_R - 1.7) * 100 * math.sin(r),
-              HALL_Z + 650, deg, tags=["TowerHall", "NoCollision"], label="SM_Future_WallGear_%d" % k)
+              HALL_Z + 650, deg, tags=["TowerHall", "NoCollision"], label="SM_Future_WallGear_%d" % k, era=False)
     for k, deg in enumerate((-120, 0, 120)):              # 制御盤（真ん中を向く）
         r = math.radians(deg + 30)
         place("SM_Future_Console", 1150 * math.cos(r), 1150 * math.sin(r), HALL_Z, deg + 30,
-              tags=["TowerHall"], label="SM_Future_Console_%d" % k)
+              tags=["TowerHall"], label="SM_Future_Console_%d" % k, era=False)
 
 
 # ------------------------------------------------------------------ main

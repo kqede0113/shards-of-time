@@ -2,4 +2,6 @@
   (Transformation|SetActorLocation (ゲーム|GetPlayerCharacter 0) (演算|ベクター|MakeVector -2250.0 0.0 -19900.0) false true)
   (ポーン|SetControlRotation (ゲーム|GetPlayerController 0) (演算|ローテータ|MakeRotator 0.0 -6.0 0.0))
   (クラス|BPEraManager|SetCanSwitchEra :self (変数|デフォルト|EraMgrを取得) :bCanSwitchEra false)
+  (for k (アクタ|GetAllActorsOfClass "/Game/ShardsOfTime/Blueprints/BP_Kaede.BP_Kaede_C")
+    (クラス|BPKaede|SetHP :self k :HP 100.0))
   (クラス|BPBossGuardian|ResetBoss (変数|デフォルト|Bossを取得)))

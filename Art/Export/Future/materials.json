@@ -171,12 +171,12 @@
  },
  "M_FCrystal": {
   "color": [
-   0.35,
-   0.62,
+   0.22,
+   0.48,
    1.0
   ],
-  "roughness": 0.05,
-  "metallic": 0.0,
-  "emissive": 3.0
+  "roughness": 0.08,
+  "metallic": 0.3,
+  "emissive": 0.6
  }
 }

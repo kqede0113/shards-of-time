@@ -10,5 +10,5 @@
     (bind facing (> (演算|ベクター|DotProduct fwd (演算|ベクター|Normalize dv)) 0.2))
     (bind past (and (and (== era 0) (アクタ|ActorHasTag e "Era_Past")) (and facing (< dist 260.0))))
     (bind pres (and (and (== era 1) (アクタ|ActorHasTag e "Era_Present")) (and (> (演算|ベクター|DotProduct aim (演算|ベクター|Normalize (- el (+ me (演算|ベクター|MakeVector 0.0 0.0 60.0))))) 0.985) (< dist 4000.0))))
-    (bind fut (and (and (== era 2) (アクタ|ActorHasTag e "Era_Future")) (and facing (< dist 300.0))))
+    (bind fut (and (and (== era 2) (or (アクタ|ActorHasTag e "Era_Future") (アクタ|ActorHasTag e "Boss"))) (and facing (< dist 300.0))))
     (ゲーム|ダメージ|ApplyDamage :DamagedActor e :BaseDamage (+ (演算|Float|SelectFloat 40.0 0.0 past) (+ (演算|Float|SelectFloat 25.0 0.0 pres) (演算|Float|SelectFloat 30.0 0.0 fut))) :DamageCauser self)))
