@@ -150,7 +150,8 @@ try:
     log("abp class %s" % abp_cls)
     mesh.set_editor_property("animation_mode", unreal.AnimationMode.ANIMATION_BLUEPRINT)
     mesh.set_editor_property("anim_class", abp_cls)
-    mesh.set_editor_property("relative_location", unreal.Vector(0, 0, -92))
+    # 足の裏をカプセルの底より 2cm 下げる（キャラクターの移動は床から 2cm ほど浮いて立つので、そのぶん影が足から離れて見えていた。2026-12-01）
+    mesh.set_editor_property("relative_location", unreal.Vector(0, 0, -94))
     mesh.set_editor_property("relative_rotation", unreal.Rotator(0, 0, -90))
     cap = cdo.get_editor_property("capsule_component")
     cap.set_editor_property("capsule_half_height", 92.0)

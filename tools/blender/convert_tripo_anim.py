@@ -1,7 +1,8 @@
 # Tripo のリターゲットで作ったアニメ（骨だけの GLB）を、UE のスケルタルメッシュと同じ骨・同じ大きさ・同じ向きの FBX にする
 #
 # 使い方（開いている Blender には触らない）:
-#   blender.exe -b --factory-startup --python tools/blender/convert_tripo_anim.py -- <リグ入りモデル.glb> <アニメ.glb> <out.fbx> <身長(m)> <向き(度)>
+#   blender.exe -b --factory-startup --python tools/blender/convert_tripo_anim.py -- <リグ入りモデル.glb> <アニメ.glb> <out.fbx> <身長(m)> <向き(度)> [lock] [hold_legs:秒:秒] [mirror]
+#   いつも行うこと: 体の根元（root）の動きを腰へ移す、最初のコマで足の裏を床にそろえる
 #   例: ... -- Art/Tripo/guardian_future_rigged.glb Art/Tripo/anims/guardian_slash.glb Art/Export/TripoAnim/A_Guardian_Slash.fbx 1.75 -90
 #
 # convert_tripo_rigged.py と同じ手順（向きを回す → 身長をそろえる → 足元を原点 → cm にして焼き込む）を、
@@ -100,12 +101,42 @@ for fc in fcurves(act):
 arm.data.pose_position = "POSE"
 arm.name = "Armature"
 fr = act.frame_range
+flags = argv[5:]
+from mathutils import Matrix
+sc = bpy.context.scene
+all_frames = range(int(fr[0]), int(math.ceil(fr[1])) + 1)
+
+
+def depth(pb):
+    return len(pb.parent_recursive)
+
+
+# いつも: 体の根元（root）の回転と移動を、腰へ移す（root は動かさない）。UE の force root lock は root を元の姿勢に戻すので、
+# root が回っていると UE では体が傾いたり向きが変わったりする（足が浮く・向きがずれる。2026-12-01 に見つけた）
+root = arm.pose.bones["root"]
+pel0 = arm.pose.bones["pelvis"]
+keep_pel = {}
+for f in all_frames:
+    sc.frame_set(f)
+    keep_pel[f] = pel0.matrix.copy()
+for f in all_frames:
+    sc.frame_set(f)
+    root.location = (0, 0, 0)
+    root.rotation_quaternion = (1, 0, 0, 0)
+    root.scale = (1, 1, 1)
+    root.keyframe_insert("location", frame=f)
+    root.keyframe_insert("rotation_quaternion", frame=f)
+    root.keyframe_insert("scale", frame=f)
+    bpy.context.view_layer.update()
+    pel0.matrix = keep_pel[f]
+    bpy.context.view_layer.update()
+    pel0.keyframe_insert("location", frame=f)
+    pel0.keyframe_insert("rotation_quaternion", frame=f)
+print("ROOT moved into pelvis over", len(all_frames), "frames")
 
 # 6つ目の引数が lock なら、腰の向きと水平の位置を最初のコマにそろえる（文章から作ったモーションは途中で横を向いたり
 # 横へずれたりするため。動きそのものは BP の LaunchCharacter で出す）
-if len(argv) > 5 and argv[5] == "lock":
-    from mathutils import Matrix
-    sc = bpy.context.scene
+if "lock" in flags:
     pel = arm.pose.bones["pelvis"]
 
     def hips_yaw():
@@ -134,10 +165,10 @@ if len(argv) > 5 and argv[5] == "lock":
 
 # 7つ目の引数が hold_legs:<終わり秒>:<戻す秒> なら、その秒までは腰と脚を最初のコマの姿勢のままにし、
 # そのあと <戻す秒> かけて元の動きへ戻す（ため（予告中）に片足を上げる・つま先立ちになるのを止める。2026-12-01）
-if len(argv) > 6 and argv[6].startswith("hold_legs:"):
-    _, end_s, blend_s = argv[6].split(":")
+hold = [a for a in flags if a.startswith("hold_legs:")]
+if hold:
+    _, end_s, blend_s = hold[0].split(":")
     end_s, blend_s = float(end_s), float(blend_s)
-    sc = bpy.context.scene
     fps = sc.render.fps / sc.render.fps_base
     pel = arm.pose.bones["pelvis"]
     legs = [pb for pb in arm.pose.bones if pb.name.split("_")[0] in ("thigh", "calf", "foot", "ball")]
@@ -174,6 +205,70 @@ if len(argv) > 6 and argv[6].startswith("hold_legs:"):
         n += 1
     print("HELD pelvis and legs", len(legs) + 1, "bones, frames", n)
 bpy.context.scene.frame_start, bpy.context.scene.frame_end = int(fr[0]), int(fr[1])
+# mirror: 左右を入れ替える（突進で、右手の長針で突くようにする。2026-12-01）
+if "mirror" in flags:
+    def other(n):
+        for a, b in (("_l", "_r"), ("_r", "_l")):
+            if n.endswith(a) and (n[:-2] + b) in arm.pose.bones:
+                return n[:-2] + b
+            if (a + "_") in n:
+                cand = n.replace(a + "_", b + "_")
+                if cand in arm.pose.bones:
+                    return cand
+        return n
+    sc.frame_set(all_frames[0])
+    d = arm.pose.bones["thigh_r"].head - arm.pose.bones["thigh_l"].head
+    S = Matrix.Diagonal((-1, 1, 1, 1)) if abs(d.x) >= abs(d.y) else Matrix.Diagonal((1, -1, 1, 1))
+    bones = sorted(arm.pose.bones, key=depth)
+    corr = {}
+    for pb in bones:
+        ra = arm.data.bones[other(pb.name)].matrix_local
+        corr[pb.name] = (S @ ra @ S).inverted() @ pb.bone.matrix_local
+    for f in all_frames:
+        sc.frame_set(f)
+        cur = {pb.name: pb.matrix.copy() for pb in bones}
+        lvl = None
+        for pb in bones:
+            if depth(pb) != lvl:
+                bpy.context.view_layer.update()
+                lvl = depth(pb)
+            pb.matrix = S @ cur[other(pb.name)] @ S @ corr[pb.name]
+        bpy.context.view_layer.update()
+        for pb in bones:
+            pb.keyframe_insert("location", frame=f)
+            pb.keyframe_insert("rotation_quaternion", frame=f)
+    print("MIRRORED", len(bones), "bones, axis", "X" if S[0][0] < 0 else "Y")
+
+# いつも: 最初のコマで足の裏が床（z=0）に来るよう、腰の高さをずらす（浮いて影が離れて見えるのを防ぐ。2026-12-01）
+meshes_now = [o for o in sc.objects if o.type == "MESH"]
+
+
+def lowest():
+    dg = bpy.context.evaluated_depsgraph_get()
+    low = 1e9
+    for m in meshes_now:
+        ev = m.evaluated_get(dg)
+        me = ev.to_mesh()
+        low = min([low] + [(ev.matrix_world @ v.co).z for v in me.vertices])
+        ev.to_mesh_clear()
+    return low
+
+
+sc.frame_set(all_frames[0])
+off = -lowest()
+if abs(off) > 0.3:
+    keep = {}
+    for f in all_frames:
+        sc.frame_set(f)
+        keep[f] = pel0.matrix.copy()
+    for f in all_frames:
+        sc.frame_set(f)
+        m = keep[f]
+        m.translation.z += off
+        pel0.matrix = m
+        bpy.context.view_layer.update()
+        pel0.keyframe_insert("location", frame=f)
+print("GROUNDED by %.1f cm" % off)
 os.makedirs(os.path.dirname(dst), exist_ok=True)
 bpy.ops.export_scene.fbx(filepath=dst, use_selection=False, object_types={"ARMATURE", "MESH"},
                          apply_unit_scale=True, apply_scale_options="FBX_SCALE_NONE",

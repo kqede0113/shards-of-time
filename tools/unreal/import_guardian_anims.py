@@ -50,7 +50,10 @@ for t in tasks:
         name = seq.get_name().replace("A_", "AM_", 1)
         mp = "%s/%s" % (DEST, name)
         if eal.does_asset_exist(mp):
-            eal.delete_asset(mp)
+            # 作り直さない（消すと BP_Boss_Guardian の BossTick からの参照が外れて、技の動きが流れなくなる。2026-12-01 に起きた）。
+            # アニメは同じ名前で取り込み直しているので、モンタージュはそのまま新しい動きを使う
+            print("anim", seq.get_name(), "len %.2f" % seq.get_play_length(), "-> keep", name)
+            continue
         fac = unreal.AnimMontageFactory()
         fac.set_editor_property("source_animation", seq)
         fac.set_editor_property("target_skeleton", SKEL)
