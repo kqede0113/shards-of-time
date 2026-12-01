@@ -1,0 +1,11 @@
+(fn VoiceTick ()
+  (bind sd (変数|デフォルト|SliceDirを取得))
+  (if (ユーティリティ|IsValid sd)
+    (bind hud (クラス|BPSliceDirector|HUDを取得 sd))
+    (if (ユーティリティ|IsValid hud)
+      (bind txt (ユーティリティ|ストリング|ToString(Text) (ウィジェット|GetText(Text) (クラス|WBPHUD|SubtitleTextを取得 hud))))
+      (if (ユーティリティ|ストリング|NotEqualExactly(String) txt (変数|デフォルト|LastTextを取得))
+        (変数|デフォルト|SetLastText txt)
+        (bind (snd found) (ユーティリティ|マップ|Find (変数|デフォルト|Linesを取得) txt))
+        (if found
+          (オーディオ|PlaySound2D :Sound snd))))))

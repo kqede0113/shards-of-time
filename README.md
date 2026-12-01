@@ -133,3 +133,9 @@ DCC_GIT_TOKEN_FILE=~/.secrets/dcc_git_token tools/push_dcc.sh
 - `.mcp.json` や APIキーはコミットしない
 - 外部のモデルや素材はライセンスを確認してから入れる。出典とライセンスは [docs/クレジット.md](docs/クレジット.md) に書く
 - `.uasset` は LFS の lockable にしてあるので、そのままだとコミットのあとに読み取り専用になり、エディタの保存が失敗する。一人で作っているあいだは `git config lfs.setlockablereadonly false` を設定しておく
+
+## クレジット
+
+- 仮ボイス: VOICEVOX:四国めたん、VOICEVOX:冥鳴ひまり
+- 3D 素材（CC0）: Poly Haven
+- 詳しくは [docs/クレジット.md](docs/クレジット.md)
