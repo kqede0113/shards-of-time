@@ -54,7 +54,7 @@ ensure(era, [("InteractCount", T("int")), ("AttackCount", T("int")), ("RuinsUnlo
 
 fin = unreal.load_asset(BP + "BP_FinaleDirector")
 ensure(fin,
-       [("Stage", T("int")), ("StageTime", T("real")), ("LastInteract", T("int")), ("LastAttack", T("int")), ("VoiceCrystal", O("/Script/Engine.Actor")),
+       [("Stage", T("int")), ("StageTime", T("real")), ("LastInteract", T("int")), ("LastAttack", T("int")), ("VoiceCrystal", O("/Script/Engine.Actor")), ("FaceCam", O("/Script/Engine.Actor")),
         ("SliceDir", O("/Game/ShardsOfTime/Blueprints/BP_SliceDirector.BP_SliceDirector_C")),
         ("EraMgr", O("/Game/ShardsOfTime/Blueprints/BP_EraManager.BP_EraManager_C")),
         ("Boss", O("/Game/ShardsOfTime/Blueprints/BP_Boss_Guardian.BP_Boss_Guardian_C")),

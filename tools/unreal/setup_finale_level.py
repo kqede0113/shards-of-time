@@ -63,6 +63,14 @@ rin.set_actor_label("NPC_Rin06")
 rin.set_folder_path(FOLDER)
 
 
+# 番人に勝ったあと、番人の顔を写すカメラ（BP_FinaleDirector が番人の頭の前へ動かして使う）
+cam = sub.spawn_actor_from_class(unreal.CameraActor, unreal.Vector(-400, 0, HALL_Z + 160), unreal.Rotator(0, 0, 0))
+cam.camera_component.set_editor_property("field_of_view", 40.0)
+cam.tags = [unreal.Name("FaceCam")]
+cam.set_actor_label("FaceCam")
+cam.set_folder_path(FOLDER)
+
+
 # 時報機の間の明かり
 def light(cls, loc, rot, intensity, color, radius, label, inner=None, outer=None):
     a = sub.spawn_actor_from_class(cls, loc, rot)

@@ -8,5 +8,7 @@
     (変数|デフォルト|SetCrystal c))
   (for v (アクタ|GetAllActorswithTag "VoiceCrystal")
     (変数|デフォルト|SetVoiceCrystal v))
+  (for f (アクタ|GetAllActorswithTag "FaceCam")
+    (変数|デフォルト|SetFaceCam f))
   (変数|デフォルト|SetStage 0)
   (変数|デフォルト|SetStageTime 0.0))

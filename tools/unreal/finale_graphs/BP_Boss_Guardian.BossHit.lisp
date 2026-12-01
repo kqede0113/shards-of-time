@@ -1,0 +1,16 @@
+(fn BossHit (Damage)
+  (bind hp (変数|デフォルト|HPを取得))
+  (bind alive (and (変数|デフォルト|Activeを取得) (not (変数|デフォルト|Deadを取得))))
+  (bind nh (演算|Float|SelectFloat (- hp Damage) hp alive))
+  (bind died (and alive (<= nh 0.0)))
+  (bind toward (演算|ベクター|Normalize (- (Transformation|GetActorLocation (ゲーム|GetPlayerCharacter 0)) (Transformation|GetActorLocation))))
+  (bind (tx ty tz) (演算|ベクター|BreakVector toward))
+  (if died
+    (変数|デフォルト|SetHP 0.0)
+    (変数|デフォルト|SetDead true)
+    (変数|デフォルト|SetActive false)
+    (関数呼び出し|SetTelegraph :Mode 0)
+    (Transformation|SetActorRotation :NewRotation (演算|ローテータ|MakeRotfromX (演算|ベクター|MakeVector tx ty 0.0)) :bTeleportPhysics true)
+    (else
+      (キャラクター|LaunchCharacter :LaunchVelocity (* toward (演算|Float|SelectFloat -260.0 0.0 alive)) :bXYOverride false :bZOverride false)
+      (変数|デフォルト|SetHP nh))))
