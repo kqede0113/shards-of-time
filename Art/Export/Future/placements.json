@@ -1,0 +1,601 @@
+{
+ "assets": [
+  "SM_Future_PlazaGround",
+  "SM_Future_Street",
+  "SM_Future_Crosswalk",
+  "SM_Future_ClockTower",
+  "SM_Future_Bldg_0",
+  "SM_Future_Bldg_1",
+  "SM_Future_Bldg_2",
+  "SM_Future_Bldg_3",
+  "SM_Future_Bldg_4",
+  "SM_Future_StreetLamp",
+  "SM_Future_TimePole",
+  "SM_Future_Bench",
+  "SM_Future_HoloKiosk",
+  "SM_Future_SecurityGate",
+  "SM_Future_Skyline",
+  "SM_Future_Drone",
+  "SM_Future_GreenPod"
+ ],
+ "placements": [
+  {
+   "mesh": "SM_Future_PlazaGround",
+   "label": "SM_Future_PlazaGround",
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Street",
+   "label": "SM_Future_Street",
+   "x": -10250,
+   "y": 0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Crosswalk",
+   "label": "SM_Future_Crosswalk",
+   "x": -17900,
+   "y": 0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_ClockTower",
+   "label": "SM_Future_ClockTower",
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Bldg_1",
+   "label": "SM_Future_Bldg_1",
+   "x": -4050.0,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Bldg_1",
+   "label": "SM_Future_Bldg_1",
+   "x": -5572.7,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Bldg_2",
+   "label": "SM_Future_Bldg_2",
+   "x": -7307.2,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Bldg_3",
+   "label": "SM_Future_Bldg_3",
+   "x": -9293.8,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Bldg_1",
+   "label": "SM_Future_Bldg_1",
+   "x": -11106.6,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Bldg_4",
+   "label": "SM_Future_Bldg_4",
+   "x": -12666.7,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Bldg_1",
+   "label": "SM_Future_Bldg_1",
+   "x": -14131.9,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Bldg_3",
+   "label": "SM_Future_Bldg_3",
+   "x": -16015.3,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Bldg_0",
+   "label": "SM_Future_Bldg_0",
+   "x": -3900.0,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Bldg_4",
+   "label": "SM_Future_Bldg_4",
+   "x": -5320.5,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Bldg_0",
+   "label": "SM_Future_Bldg_0",
+   "x": -6628.1,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Bldg_3",
+   "label": "SM_Future_Bldg_3",
+   "x": -8344.9,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Bldg_1",
+   "label": "SM_Future_Bldg_1",
+   "x": -10160.3,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Bldg_4",
+   "label": "SM_Future_Bldg_4",
+   "x": -11637.1,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Bldg_0",
+   "label": "SM_Future_Bldg_0",
+   "x": -12981.0,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Bldg_3",
+   "label": "SM_Future_Bldg_3",
+   "x": -14671.9,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Bldg_0",
+   "label": "SM_Future_Bldg_0",
+   "x": -16319.0,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_StreetLamp",
+   "label": "SM_Future_StreetLamp",
+   "x": -2800,
+   "y": -900,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_StreetLamp",
+   "label": "SM_Future_StreetLamp",
+   "x": -2800,
+   "y": 900,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_StreetLamp",
+   "label": "SM_Future_StreetLamp",
+   "x": -1000,
+   "y": -1700,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_StreetLamp",
+   "label": "SM_Future_StreetLamp",
+   "x": -1000,
+   "y": 1700,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_StreetLamp",
+   "label": "SM_Future_StreetLamp",
+   "x": 1500,
+   "y": -1700,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_StreetLamp",
+   "label": "SM_Future_StreetLamp",
+   "x": 1500,
+   "y": 1700,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_StreetLamp",
+   "label": "SM_Future_StreetLamp",
+   "x": -4500,
+   "y": -760,
+   "z": 15,
+   "yaw": 90,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_StreetLamp",
+   "label": "SM_Future_StreetLamp",
+   "x": -4500,
+   "y": 760,
+   "z": 15,
+   "yaw": -90,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_StreetLamp",
+   "label": "SM_Future_StreetLamp",
+   "x": -7000,
+   "y": -760,
+   "z": 15,
+   "yaw": 90,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_StreetLamp",
+   "label": "SM_Future_StreetLamp",
+   "x": -7000,
+   "y": 760,
+   "z": 15,
+   "yaw": -90,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_StreetLamp",
+   "label": "SM_Future_StreetLamp",
+   "x": -9500,
+   "y": -760,
+   "z": 15,
+   "yaw": 90,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_StreetLamp",
+   "label": "SM_Future_StreetLamp",
+   "x": -9500,
+   "y": 760,
+   "z": 15,
+   "yaw": -90,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_StreetLamp",
+   "label": "SM_Future_StreetLamp",
+   "x": -12000,
+   "y": -760,
+   "z": 15,
+   "yaw": 90,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_StreetLamp",
+   "label": "SM_Future_StreetLamp",
+   "x": -12000,
+   "y": 760,
+   "z": 15,
+   "yaw": -90,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_StreetLamp",
+   "label": "SM_Future_StreetLamp",
+   "x": -14500,
+   "y": -760,
+   "z": 15,
+   "yaw": 90,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_StreetLamp",
+   "label": "SM_Future_StreetLamp",
+   "x": -14500,
+   "y": 760,
+   "z": 15,
+   "yaw": -90,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_TimePole",
+   "label": "SM_Future_TimePole",
+   "x": -2600,
+   "y": -1500,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Bench",
+   "label": "SM_Future_Bench",
+   "x": -1500,
+   "y": -2400,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Bench",
+   "label": "SM_Future_Bench",
+   "x": -1500,
+   "y": 2400,
+   "z": 0,
+   "yaw": 180,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Bench",
+   "label": "SM_Future_Bench",
+   "x": 1200,
+   "y": -2400,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Bench",
+   "label": "SM_Future_Bench",
+   "x": 1200,
+   "y": 2400,
+   "z": 0,
+   "yaw": 180,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_HoloKiosk",
+   "label": "SM_Future_HoloKiosk",
+   "x": -9000,
+   "y": -900,
+   "z": 15,
+   "yaw": 180,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_SecurityGate",
+   "label": "SM_Future_SecurityGate",
+   "x": -17200,
+   "y": 0,
+   "z": 15,
+   "yaw": 0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Skyline",
+   "label": "SM_Future_Skyline",
+   "x": -24000,
+   "y": 0,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Drone",
+   "label": "SM_Future_Drone_0",
+   "x": -3500,
+   "y": -600,
+   "z": 2200,
+   "yaw": 20,
+   "tags": [
+    "Era_Future",
+    "NoCollision"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Drone",
+   "label": "SM_Future_Drone_1",
+   "x": -6200,
+   "y": 500,
+   "z": 2800,
+   "yaw": -30,
+   "tags": [
+    "Era_Future",
+    "NoCollision"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Drone",
+   "label": "SM_Future_Drone_2",
+   "x": -9800,
+   "y": -300,
+   "z": 1900,
+   "yaw": 60,
+   "tags": [
+    "Era_Future",
+    "NoCollision"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Drone",
+   "label": "SM_Future_Drone_3",
+   "x": -13000,
+   "y": 400,
+   "z": 3300,
+   "yaw": 0,
+   "tags": [
+    "Era_Future",
+    "NoCollision"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Drone",
+   "label": "SM_Future_Drone_4",
+   "x": 1500,
+   "y": 1200,
+   "z": 2600,
+   "yaw": 120,
+   "tags": [
+    "Era_Future",
+    "NoCollision"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Drone",
+   "label": "SM_Future_Drone_5",
+   "x": -1800,
+   "y": -1800,
+   "z": 3600,
+   "yaw": -70,
+   "tags": [
+    "Era_Future",
+    "NoCollision"
+   ]
+  },
+  {
+   "mesh": "SM_Future_GreenPod",
+   "label": "SM_Future_GreenPod",
+   "x": 0,
+   "y": -1300,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Future"
+   ]
+  }
+ ]
+}
