@@ -1,7 +1,7 @@
 # 刻のカケラ: 試作の後半のブループリントに、変数と関数の入れ物を足す（setup_finale_assets.py のあと）
 #   BP_Boss_Guardian  … 番人（歯車の執行者）の体力、状態、技の向き
 #   BP_FinaleDirector … 後半の進行（段階、時間、関係するアクタ）
-#   BP_EraManager     … InteractCount（E を押した回数。後半のディレクターが見る）
+#   BP_EraManager     … InteractCount / AttackCount（E と左クリックの回数。後半のディレクターが見る）、RuinsUnlocked（番人を見逃すと廃墟が開く）
 # グラフの中身は MCP の write_graph_dsl で書く（docs は tools/unreal/finale_graphs/*.lisp）
 #
 # リポジトリ直下で: python tools/unreal/run_in_editor.py tools/unreal/setup_finale_vars.py
@@ -47,14 +47,14 @@ ensure(boss,
         ("DashDir", bel.get_struct_type(unreal.Vector.static_struct())), ("HomeLoc", bel.get_struct_type(unreal.Vector.static_struct())),
         ("LastText", T("string"))],
        ["BossTick", "BossHit", "ResetBoss", "SetTelegraph"],
-       {"HP": 600.0, "MaxHP": 600.0})
+       {"HP": 540.0, "MaxHP": 540.0})
 
 era = unreal.load_asset(BP + "BP_EraManager")
-ensure(era, [("InteractCount", T("int"))], [], {})
+ensure(era, [("InteractCount", T("int")), ("AttackCount", T("int")), ("RuinsUnlocked", T("bool"))], [], {})
 
 fin = unreal.load_asset(BP + "BP_FinaleDirector")
 ensure(fin,
-       [("Stage", T("int")), ("StageTime", T("real")), ("LastInteract", T("int")),
+       [("Stage", T("int")), ("StageTime", T("real")), ("LastInteract", T("int")), ("LastAttack", T("int")), ("VoiceCrystal", O("/Script/Engine.Actor")),
         ("SliceDir", O("/Game/ShardsOfTime/Blueprints/BP_SliceDirector.BP_SliceDirector_C")),
         ("EraMgr", O("/Game/ShardsOfTime/Blueprints/BP_EraManager.BP_EraManager_C")),
         ("Boss", O("/Game/ShardsOfTime/Blueprints/BP_Boss_Guardian.BP_Boss_Guardian_C")),

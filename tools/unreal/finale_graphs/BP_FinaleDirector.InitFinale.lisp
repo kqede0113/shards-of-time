@@ -6,5 +6,7 @@
     (変数|デフォルト|SetRin06 a))
   (for c (アクタ|GetAllActorswithTag "CrystalWall")
     (変数|デフォルト|SetCrystal c))
+  (for v (アクタ|GetAllActorswithTag "VoiceCrystal")
+    (変数|デフォルト|SetVoiceCrystal v))
   (変数|デフォルト|SetStage 0)
   (変数|デフォルト|SetStageTime 0.0))

@@ -1,0 +1,6 @@
+(fn SwitchEra_Mid ()
+  (bind era (変数|デフォルト|CurrentEraを取得))
+  (変数|デフォルト|SetCurrentEra (演算|Integer|SelectInt 1 (演算|Integer|SelectInt 2 (演算|Integer|SelectInt (演算|Integer|SelectInt 3 0 (変数|デフォルト|RuinsUnlockedを取得)) 0 (== era 2)) (== era 1)) (== era 0)))
+  (関数呼び出し|ApplyEra)
+  (カメラフェード|StartCameraFade (ゲーム|GetPlayerCameraManager 0) 1.0 0.0 0.6 "(R=1.0,G=0.78,B=0.35,A=1.0)")
+  (ユーティリティ|タイム|SetTimerbyFunctionName self "SwitchEra_End" 0.6))
