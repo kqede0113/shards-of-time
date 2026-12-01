@@ -1,0 +1,133 @@
+{
+ "cobblestone_floor_001": {
+  "name": "Cobblestone Floor 001",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "dimensions_mm": [
+   2400.0000953674316,
+   2400.0000953674316
+  ]
+ },
+ "old_stone_wall": {
+  "name": "Old Stone Wall",
+  "authors": [
+   "Charlotte Baglioni"
+  ],
+  "dimensions_mm": [
+   2000,
+   2000
+  ]
+ },
+ "wood_planks": {
+  "name": "Wood Planks",
+  "authors": [
+   "Amal Kumar"
+  ],
+  "dimensions_mm": [
+   1499.999761581421,
+   1499.999761581421
+  ]
+ },
+ "clay_plaster": {
+  "name": "Clay Plaster",
+  "authors": [
+   "Amal Kumar"
+  ],
+  "dimensions_mm": [
+   1999.9996423721313,
+   1999.9996423721313
+  ]
+ },
+ "brushed_concrete": {
+  "name": "Brushed Concrete ",
+  "authors": [
+   "Dario Barresi",
+   "Dimitrios Savva"
+  ],
+  "dimensions_mm": [
+   2500,
+   2500
+  ]
+ },
+ "asphalt_02": {
+  "name": "Asphalt 02",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "dimensions_mm": [
+   3000.000238418579,
+   3000
+  ]
+ },
+ "blue_metal_plate": {
+  "name": "Blue Metal Plate",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "dimensions_mm": [
+   2500,
+   2500
+  ]
+ },
+ "metal_plate": {
+  "name": "Metal Plate",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "dimensions_mm": [
+   500,
+   500
+  ]
+ },
+ "rusty_metal_02": {
+  "name": "Rusty Metal 02",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "dimensions_mm": [
+   1000,
+   1000
+  ]
+ },
+ "concrete_moss": {
+  "name": "Concrete Moss",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "dimensions_mm": [
+   3000.000238418579,
+   3000.000238418579
+  ]
+ },
+ "mossy_cobblestone": {
+  "name": "Mossy Cobblestone",
+  "authors": [
+   "Sơn Nguyễn"
+  ],
+  "dimensions_mm": [
+   2000,
+   2000
+  ]
+ },
+ "dirt": {
+  "name": "Dirt",
+  "authors": [
+   "Charlotte Baglioni"
+  ],
+  "dimensions_mm": [
+   2000,
+   2000
+  ]
+ },
+ "asphalt_05": {
+  "name": "Asphalt 05",
+  "authors": [
+   "Amal Kumar"
+  ],
+  "dimensions_mm": [
+   1999.9996423721313,
+   1999.9996423721313
+  ]
+ }
+}

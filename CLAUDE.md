@@ -34,6 +34,7 @@ Unreal Engine 5 で作る、ある程度リアル寄りの 3D ゲーム。
 - ロジックはまずブループリントで組み、重い処理や共通処理は C++ に移す。
 - エディタが日本語表示のとき、MCP の write_graph_dsl はノード名を日本語のカテゴリで書く（例: `ユーティリティ|オペレータ|等しい(==)`、`変数|デフォルト|Xを取得`、他の BP の変数は `クラス|BPEraManager|CurrentEraを取得`）。実行ピン・`(event イベントBeginPlay ...)`・`(if ...)`・`self`・演算子の省略記法は `Content/Python/init_unreal.py` の差し替えで使える。他のアクタが対象のノードや変数への書き込みは名前付きピン（`:self em :bCanSwitchEra true`）で書く。純粋ノードは使うたびに計算し直されるので、条件に使う変数は関数の最後で書き換える。長いグラフは `tools/unreal/finale_graphs/*.lisp` に書いて `tools/unreal/write_graphs.py` で流す（エディタの Python から直接呼ぶと失敗が握りつぶされるので、読み戻して確かめる仕組み入り）。
 - 見た目は Lumen と Nanite を前提にする。重くなったら設定を下げる前に相談する。
+- **質感の決まり**: 建物や地面の単色マテリアルは使わず、マスター `Materials/Surfaces/M_SurfaceMaster`（色・テクスチャの効き・汚れ・ラフネスなどのパラメータ）から作った時代ごとのインスタンス `MI_Era_<時代>_<質感>` の子にする（過去＝温かい木と石、現代＝灰色のコンクリート、未来＝青い金属とガラス、廃墟＝錆と苔）。新しいキットの MI もこの子にして、色だけ子で変える。光る物・ガラス・人物・Tripo の物（M_TripoMaster）は対象外。テクスチャは Poly Haven の CC0 を優先し、出典を docs/クレジット.md に足す。作り直しは `tools/unreal/setup_surfaces.py`。時代ごとの光と霧は `BP_EraManager.ApplyEra`（`tools/unreal/finale_graphs/BP_EraManager.ApplyEra.lisp`）で切り替える
 
 ## 守ること
 - `--dangerously-skip-permissions` では動かさない。

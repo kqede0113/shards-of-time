@@ -79,7 +79,9 @@ def make_instances(master):
         path = MAT_DIR + "/" + mi_name
         mi = unreal.load_asset(path) if eal.does_asset_exist(path) else at.create_asset(
             mi_name, MAT_DIR, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
-        mel.set_material_instance_parent(mi, master)
+        par = mi.get_editor_property("parent")
+        if not (par and par.get_path_name().startswith("/Game/ShardsOfTime/Materials/Surfaces/")):
+            mel.set_material_instance_parent(mi, master)   # 質感を付けたもの（setup_surfaces.py）は親を戻さない
         c = v["color"]
         mel.set_material_instance_vector_parameter_value(mi, "BaseColor", unreal.LinearColor(c[0], c[1], c[2], 1.0))
         mel.set_material_instance_scalar_parameter_value(mi, "Roughness", v["roughness"])
