@@ -11,7 +11,7 @@ import bpy
 import math
 import os
 import sys
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 rig_src, anim_src, dst, height, yaw = argv[0], argv[1], argv[2], float(argv[3]), float(argv[4])
@@ -131,6 +131,48 @@ if len(argv) > 5 and argv[5] == "lock":
         pel.keyframe_insert("location", frame=f)
         pel.keyframe_insert("rotation_quaternion", frame=f)
     print("LOCKED pelvis heading over", len(frames), "frames")
+
+# 7つ目の引数が hold_legs:<終わり秒>:<戻す秒> なら、その秒までは腰と脚を最初のコマの姿勢のままにし、
+# そのあと <戻す秒> かけて元の動きへ戻す（ため（予告中）に片足を上げる・つま先立ちになるのを止める。2026-12-01）
+if len(argv) > 6 and argv[6].startswith("hold_legs:"):
+    _, end_s, blend_s = argv[6].split(":")
+    end_s, blend_s = float(end_s), float(blend_s)
+    sc = bpy.context.scene
+    fps = sc.render.fps / sc.render.fps_base
+    pel = arm.pose.bones["pelvis"]
+    legs = [pb for pb in arm.pose.bones if pb.name.split("_")[0] in ("thigh", "calf", "foot", "ball")]
+    frames = range(int(fr[0]), int(math.ceil(fr[1])) + 1)
+    sc.frame_set(frames[0])
+    # 腰は体の根元（root）が回っても動かないよう、アーマチュアの座標で最初のコマにそろえる。脚は腰に対する姿勢のまま
+    base_pel = pel.matrix.copy()
+    base = {pb.name: (pb.location.copy(), pb.rotation_quaternion.copy()) for pb in legs}
+    anim = {}
+    for f in frames:
+        sc.frame_set(f)
+        anim[f] = (pel.matrix.copy(), {pb.name: (pb.location.copy(), pb.rotation_quaternion.copy()) for pb in legs})
+    n = 0
+    for f in frames:
+        t = (f - frames[0]) / fps
+        w = 0.0 if t <= end_s else min(1.0, (t - end_s) / blend_s)   # 0 = 最初のコマのまま、1 = 元の動き
+        if w >= 1.0:
+            continue
+        sc.frame_set(f)
+        am, al = anim[f]
+        l0, q0, _ = base_pel.decompose()
+        l1, q1, _ = am.decompose()
+        pel.matrix = Matrix.Translation(l0.lerp(l1, w)) @ q0.slerp(q1, w).to_matrix().to_4x4()
+        bpy.context.view_layer.update()
+        pel.keyframe_insert("location", frame=f)
+        pel.keyframe_insert("rotation_quaternion", frame=f)
+        for pb in legs:
+            lb, qb = base[pb.name]
+            la, qa = al[pb.name]
+            pb.location = lb.lerp(la, w)
+            pb.rotation_quaternion = qb.slerp(qa, w)
+            pb.keyframe_insert("location", frame=f)
+            pb.keyframe_insert("rotation_quaternion", frame=f)
+        n += 1
+    print("HELD pelvis and legs", len(legs) + 1, "bones, frames", n)
 bpy.context.scene.frame_start, bpy.context.scene.frame_end = int(fr[0]), int(fr[1])
 os.makedirs(os.path.dirname(dst), exist_ok=True)
 bpy.ops.export_scene.fbx(filepath=dst, use_selection=False, object_types={"ARMATURE", "MESH"},

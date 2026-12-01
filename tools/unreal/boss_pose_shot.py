@@ -31,7 +31,7 @@ if mode:
     tel.set_relative_scale3d(unreal.Vector(sx, sy, 0.02))
 # カメラ: 見本の右斜め前、少し高いところから
 right = unreal.MathLibrary.get_right_vector(rot)
-dist = 650.0 if mode == 3 else (520.0 if mode == 2 else 300.0)
+dist = (650.0 if not os.path.exists(os.path.join(unreal.Paths.project_saved_dir(), "boss_pose_close.txt")) else 330.0) if mode == 3 else (520.0 if mode == 2 else 300.0)
 cam = BASE + fwd * (dist * 0.55) + right * (dist * 0.85) + unreal.Vector(0, 0, 260.0 if mode == 3 else 170.0)
 look = BASE + fwd * (180.0 if mode == 2 else 60.0) + unreal.Vector(0, 0, 90)
 # 写すのは決め顔用の FaceCam（タグ FaceCam。番人戦のあとの演出で使うカメラ）を借りる
