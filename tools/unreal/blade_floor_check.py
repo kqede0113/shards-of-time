@@ -1,5 +1,5 @@
 # 番人の刃（BladeR 長針 / BladeL 短針）が床にめり込まないかを、技のアニメで流す区間すべてのコマで調べる
-#   刃の先（と刃の中ほど）の高さを、アニメの骨と BP の握り（手の骨に対する位置と向き）から計算する。床は z=0（足の裏）
+#   刃の先・刃の中ほど・柄頭の高さを（メッシュの大きさから）、アニメの骨と BP の握り（手の骨に対する位置と向き）から計算する。床は z=0（足の裏）
 #   Saved/blade_floor_check.txt が "apply" なら、刃先が床から MARGIN 以上に保たれ、突進の突きの刃の向きが KEEP_DEG 度以上は変わらない、
 #   一番小さい握りの傾き直しを探して BP に入れる
 # リポジトリ直下で: python tools/unreal/run_in_editor.py tools/unreal/blade_floor_check.py （PIE は止めておく）
@@ -43,12 +43,13 @@ for clip, t0, t1 in CLIPS:
 
 
 def lowest(name, rel):
-    L = BLADES[name][1]
+    b = comps[name].static_mesh.get_bounding_box()   # 刃先（+Z の端）と、刃の中ほど、柄頭（-Z の端）を調べる
+    pts = (b.max.z, b.max.z * 0.6, b.min.z)
     worst = (1e9, None, None)
     for clip, t, H in hands[name]:
         m = rel.multiply(H)
-        for frac in (1.0, 0.6):
-            z = m.transform_location(unreal.Vector(0, 0, L * frac)).z
+        for zz in pts:
+            z = m.transform_location(unreal.Vector(0, 0, zz)).z
             if z < worst[0]:
                 worst = (z, clip, t)
     return worst
