@@ -34,15 +34,15 @@ os.makedirs(EXPORT_DIR, exist_ok=True)
 
 # name: (color, roughness, metallic, emissive)
 PALETTE = {
-    "RStone":       ((0.20, 0.19, 0.18), 0.85, 0.0, 0.0),
-    "RStoneDark":   ((0.09, 0.085, 0.08), 0.9, 0.0, 0.0),
-    "RConcrete":    ((0.24, 0.23, 0.22), 0.9, 0.0, 0.0),
+    "RStone":       ((0.11, 0.11, 0.115), 0.85, 0.0, 0.0),
+    "RStoneDark":   ((0.05, 0.05, 0.052), 0.9, 0.0, 0.0),
+    "RConcrete":    ((0.13, 0.13, 0.13), 0.9, 0.0, 0.0),
     "RAsphalt":     ((0.05, 0.05, 0.05), 0.75, 0.0, 0.0),
-    "RDirt":        ((0.07, 0.06, 0.045), 0.95, 0.0, 0.0),
+    "RDirt":        ((0.045, 0.04, 0.032), 0.95, 0.0, 0.0),
     "RRust":        ((0.20, 0.08, 0.04), 0.8, 0.6, 0.0),
     "RIron":        ((0.06, 0.055, 0.05), 0.6, 0.8, 0.0),
     "RMoss":        ((0.05, 0.09, 0.03), 0.95, 0.0, 0.0),
-    "RIvy":         ((0.04, 0.10, 0.03), 0.9, 0.0, 0.0),
+    "RIvy":         ((0.025, 0.06, 0.02), 0.9, 0.0, 0.0),
     "RWood":        ((0.07, 0.05, 0.035), 0.9, 0.0, 0.0),
     "RClockFace":   ((0.55, 0.52, 0.45), 0.6, 0.0, 0.15),
     "RClockHand":   ((0.02, 0.02, 0.02), 0.4, 0.8, 0.0),
@@ -290,10 +290,10 @@ def build_tower():
     crystal_cluster(a, 3.5, 5.8, 22.0, 2.0, rnd, n=5)                # 大穴から外へ
     crystal_cluster(a, 5.8, -2.0, 33.5, 1.6, rnd, n=4)
     # 蔦
-    for i in range(16):
+    for i in range(70):
         f = int(rnd() * 4)
         z = 2 + rnd() * 18
-        w, h = 0.8 + rnd() * 2.0, 2 + rnd() * 8
+        w, h = 0.08 + rnd() * 0.2, 2 + rnd() * 8
         o = (rnd() - 0.5) * 9
         c = [(o, W / 2 + 0.55, z + h / 2), (W / 2 + 0.55, o, z + h / 2), (o, -W / 2 - 0.55, z + h / 2), (-W / 2 - 0.55, o, z + h / 2)][f]
         a.box(c, (w, 0.06, h) if f in (0, 2) else (0.06, w, h), "RIvy")
@@ -338,10 +338,12 @@ def build_building(k, w, h):
     a.boxz(0, 0, 0, w - 0.4, d - 0.4, 0.1, "RDirt")
     rubble(a, 0, d / 2 + 0.6, 0.0, w * 0.8, rnd, n=int(w), spread_y=1.6)
     a.boxz((rnd() - 0.5) * w * 0.5, d / 2 + 1.2, 0, 2.4, 1.5, 0.9, "RRust")     # 落ちた看板
-    for i in range(int(w / 2)):                                    # 蔦
+    for i in range(int(w / 3)):                                    # 蔦（細い筋の束が上から垂れる）
         x = -w / 2 + rnd() * w
-        hh = 2 + rnd() * h * 0.6
-        a.boxz(x, d / 2 + 0.02, rnd() * 2, 0.6 + rnd() * 1.5, 0.05, hh, "RIvy")
+        top = h * (0.4 + rnd() * 0.5)
+        for j in range(5 + int(rnd() * 5)):
+            ln = 1.5 + rnd() * top * 0.8
+            a.boxz(x + (rnd() - 0.5) * 1.6, d / 2 + 0.03 + rnd() * 0.05, top - ln, 0.06 + rnd() * 0.12, 0.05, ln, "RIvy")
     if rnd() < 0.7:
         crystal_cluster(a, (rnd() - 0.5) * w * 0.6, d / 2 + 1.0, 0.0, 1.4 + rnd(), rnd, n=5)
     ASSETS.append(a.finish())
@@ -490,6 +492,27 @@ def build_props():
         a.boxz(cx, cy, h, w * 0.5, w * 0.4, 6 + rnd() * 6, "RConcrete", rot=Matrix.Rotation(0.5, 3, "Y"))   # 折れた上の部分
     ASSETS.append(a.finish())
     place("SM_Ruins_Skyline", -24000, 0, 0, 0, tags=["NoCollision"])
+    for i, (x, y, yaw) in enumerate(((15000, 0, 180), (2000, 15000, 90), (2000, -15000, -90))):   # 塔の北・東・西にも
+        place("SM_Ruins_Skyline", x, y, 0, yaw, tags=["NoCollision"], label="SM_Ruins_Skyline_%d" % (i + 1))
+
+    # 広場と通りの外の荒れ地（何もない空間が見えないように。少し低く置き、瓦礫を散らす）
+    rnd = lcg(81)
+    a = Asset("SM_Ruins_Wasteland")
+    a.boxz(0, 0, -0.45, 400, 400, 0.3, "RDirt")
+    for i in range(160):
+        x, y = (rnd() - 0.5) * 380, (rnd() - 0.5) * 380
+        if -175 < x < 35 and -12 < y < 12:
+            continue                                               # 通りの上には置かない
+        if abs(x) < 32 and abs(y) < 32:
+            continue                                               # 広場の上にも置かない
+        if rnd() < 0.5:
+            rubble(a, x, y, -0.15, 6.0, rnd, n=4)
+        else:
+            hh = 2 + rnd() * 9
+            a.boxz(x, y, -0.15, 2 + rnd() * 6, 0.5 + rnd(), hh, "RStoneDark" if rnd() < 0.5 else "RConcrete",
+                   rot=Matrix.Rotation(rnd() * 3, 3, "Z"))          # 崩れ残った壁
+    ASSETS.append(a.finish())
+    place("SM_Ruins_Wasteland", -6000, 0, 0, 0)
 
 
 # ------------------------------------------------------------------ main
@@ -520,7 +543,7 @@ with open(os.path.join(EXPORT_DIR, "materials.json"), "w", encoding="utf-8") as 
 
 x = 0.0
 for ob in ASSETS:
-    if ob.name in ("SM_Ruins_PlazaGround", "SM_Ruins_Street", "SM_Ruins_Skyline"):
+    if ob.name in ("SM_Ruins_PlazaGround", "SM_Ruins_Street", "SM_Ruins_Skyline", "SM_Ruins_Wasteland"):
         ob.hide_set(True)
         continue
     ob.location.x = x

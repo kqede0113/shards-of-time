@@ -17,7 +17,8 @@
   "SM_Ruins_Pole",
   "SM_Ruins_RubblePile",
   "SM_Ruins_CrystalGate",
-  "SM_Ruins_Skyline"
+  "SM_Ruins_Skyline",
+  "SM_Ruins_Wasteland"
  ],
  "placements": [
   {
@@ -659,6 +660,53 @@
    "tags": [
     "Era_Ruins",
     "NoCollision"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Skyline",
+   "label": "SM_Ruins_Skyline_1",
+   "x": 15000,
+   "y": 0,
+   "z": 0,
+   "yaw": 180,
+   "tags": [
+    "Era_Ruins",
+    "NoCollision"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Skyline",
+   "label": "SM_Ruins_Skyline_2",
+   "x": 2000,
+   "y": 15000,
+   "z": 0,
+   "yaw": 90,
+   "tags": [
+    "Era_Ruins",
+    "NoCollision"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Skyline",
+   "label": "SM_Ruins_Skyline_3",
+   "x": 2000,
+   "y": -15000,
+   "z": 0,
+   "yaw": -90,
+   "tags": [
+    "Era_Ruins",
+    "NoCollision"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Wasteland",
+   "label": "SM_Ruins_Wasteland",
+   "x": -6000,
+   "y": 0,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Ruins"
    ]
   }
  ]

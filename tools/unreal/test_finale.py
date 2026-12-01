@@ -41,6 +41,7 @@ if False:
 elif step == "finale":  # 前半を飛ばして、未来の塔広場で目覚めたところ（Stage 2）から
     sd.set_actor_tick_enabled(False)
     em.call_method("SetEra", (2,))
+    em.set_editor_property("bCanSwitchEra", True)
     pc.set_actor_location(unreal.Vector(-2600, 0, 120), False, True)
     fd.set_editor_property("Stage", 2)
     fd.set_editor_property("StageTime", 0.0)
@@ -51,6 +52,21 @@ elif step == "side":  # 時報機の間で、番人を横から見る位置へ
     pc.set_actor_location(unreal.Vector(px, py, -19900), False, True)
     yaw = math.degrees(math.atan2(bl.y - py, bl.x - px))
     unreal.GameplayStatics.get_player_controller(world, 0).set_control_rotation(unreal.Rotator(roll=0.0, pitch=-8.0, yaw=yaw + 18.0))  # 真ん中だとカエデに隠れる
+elif step == "choice":  # 番人に勝ったあとの選択の場面へ飛ぶ（finale のあとに使う）
+    fd.set_editor_property("Stage", 8)
+    fd.set_editor_property("StageTime", 0.0)
+elif step == "spare":  # 選択で E（見逃す）
+    em.call_method("TryInteract", (pc.get_actor_location(),))
+elif step == "finish":  # 選択で左クリック（とどめ）
+    pc.call_method("DoAttack")
+elif step == "voice":  # 廃墟: 結晶の大木の根元へ行き、声の結晶を E で調べる
+    pc.set_actor_location(unreal.Vector(-500, -900, 120), False, True)
+    em.call_method("TryInteract", (unreal.Vector(-500, -900, 120),))
+elif step == "q":  # Q（時代を渡る）
+    em.call_method("SwitchEra")
+elif step == "look":  # 廃墟の通りを、塔を背にして南へ見る位置
+    pc.set_actor_location(unreal.Vector(-2900, 250, 120), False, True)
+    unreal.GameplayStatics.get_player_controller(world, 0).set_control_rotation(unreal.Rotator(roll=0.0, pitch=-4.0, yaw=float(argv[1]) if len(argv) > 1 else 180.0))
 elif step == "rin":
     pc.set_actor_location(unreal.Vector(-1950, 300, 120), False, True)
 elif step == "crystal":
@@ -68,7 +84,8 @@ elif step == "die":
 out.append("slice stage=%s t=%.1f tick=%s" % (sd.get_editor_property("Stage"), sd.get_editor_property("StageTime"), sd.is_actor_tick_enabled()))
 out.append("finale stage=%s t=%.1f interact=%s/%s" % (fd.get_editor_property("Stage"), fd.get_editor_property("StageTime"),
                                                     em.get_editor_property("InteractCount"), fd.get_editor_property("LastInteract")))
-out.append("era=%s can=%s" % (em.get_editor_property("CurrentEra"), em.get_editor_property("bCanSwitchEra")))
+out.append("era=%s can=%s ruins=%s attack=%s/%s" % (em.get_editor_property("CurrentEra"), em.get_editor_property("bCanSwitchEra"),
+                                                   em.get_editor_property("RuinsUnlocked"), em.get_editor_property("AttackCount"), fd.get_editor_property("LastAttack")))
 if boss:
     out.append("boss active=%s dead=%s hp=%.0f state=%s loc=%s" % (boss.get_editor_property("Active"), boss.get_editor_property("Dead"),
                                                                  boss.get_editor_property("HP"), boss.get_editor_property("State"), boss.get_actor_location()))
