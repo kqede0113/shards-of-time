@@ -8,6 +8,7 @@
 #        Delay    … Running になってから動き出すまでの秒
 #        アクタの -X が文字盤の表。針は 12 時が +Z、ロールを足すと見る人から時計回り
 #   4. 置く
+#        過去の塔（Tripo の塔の文字盤の上に、文字盤ごと重ねる）… 動いている（昼下がりの 14時50分から）
 #        未来の塔（Tripo の塔の文字盤の上に、光る文字盤ごと重ねる）… 動いている（夜 22時10分から）
 #        時報機の間の床 … 動いている（文字盤は床のものを使う）
 #        現代の時計台 … ふだんは 5時59分59秒で止まっている。敗北エンド（段階 14）で動き出す（タグ PresentClock）
@@ -155,6 +156,12 @@ CLOCKS = [
     ("Clock_TowerHallFloor", (0.0, 0.0, -19997.0), (0, -90, 0), (2.0, 15.0, 15.0), ["TowerHall", "FutureClock"],
      22 * 3600 + 10 * 60, True, 0.0, False,
      {"ClockHand": F + "MI_FClockHand", "ClockSecond": F + "MI_FNeonCyan"}),
+    # 過去の塔（Tripo）: 壊れた針が焼き込まれた文字盤の上に、古い漆喰の文字盤ごと重ねる。昼下がりの 2時50分から動いている。秒針は出さない（古い塔時計なので）
+    ("Clock_PastTower", (-500.0, -60.0, 1977.0), (0, 0, 0), (1.0, 1.65, 1.65), ["Era_Past", "PastClock"],
+     14 * 3600 + 50 * 60, True, 0.0, True,
+     {"ClockFace": "/Game/ShardsOfTime/Materials/Surfaces/MI_Era_Past_Plaster",
+      "ClockMark": "/Game/ShardsOfTime/Materials/Surfaces/MI_Era_Past_Plaster",
+      "ClockRim": "/Game/ShardsOfTime/Materials/Blockout/MI_Brass", "hide": ["Second"]}),
     # 現代の時計台の南の文字盤。ふだんは 5時59分59秒で止まり、敗北エンドで動き出す
     ("Clock_PresentTower", (-617.0, 0.0, 2000.0), (0, 0, 0), (3.0, 3.0, 3.0), ["Era_Present", "PresentClock"],
      21599, False, 4.0, False, {}),
@@ -174,11 +181,11 @@ for label, loc, rot, scl, tags, secs, run, delay, face, mats in CLOCKS:
     a.set_editor_property("Running", run)
     a.set_editor_property("Delay", delay)
     for c in a.get_components_by_class(unreal.StaticMeshComponent):
-        if c.get_name() == "Face" and not face:
+        if (c.get_name() == "Face" and not face) or c.get_name() in mats.get("hide", []):
             c.set_editor_property("visible", False)
         for i, sm in enumerate(c.static_mesh.get_editor_property("static_materials") if c.static_mesh else []):
             p = mats.get(slot_key(sm))
-            if p:
+            if isinstance(p, str):
                 c.set_material(i, unreal.load_asset(p))
     print("placed", label)
 unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
