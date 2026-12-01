@@ -445,8 +445,7 @@ def build_props():
             a.cyl(0, 0, 0, 0.32, 0.22, "RAsphalt", segs=10, rot=Matrix.Rotation(math.radians(90), 3, "X"), center=(sx, sy, 0.3))
     a.boxz(0.8, 0, 0.95, 1.2, 1.7, 0.03, "RIvy")
     ASSETS.append(a.finish())
-    for i, (x, y, yaw) in enumerate(((-4600, -480, 12), (-7600, 560, -165), (-10400, -420, 200), (-13300, 380, -8))):
-        place("SM_Ruins_Car", x, y, 0, yaw, label="SM_Ruins_Car_%d" % i)
+    # 置くのは CC0 の覆いを掛けた車（tools/unreal/import_cc0.py、2026-12-01）。この箱の車は予備として残す
 
     # 傾いた電柱と、垂れた電線
     a = Asset("SM_Ruins_Pole")

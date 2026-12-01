@@ -399,50 +399,6 @@
    ]
   },
   {
-   "mesh": "SM_Ruins_Car",
-   "label": "SM_Ruins_Car_0",
-   "x": -4600,
-   "y": -480,
-   "z": 0,
-   "yaw": 12,
-   "tags": [
-    "Era_Ruins"
-   ]
-  },
-  {
-   "mesh": "SM_Ruins_Car",
-   "label": "SM_Ruins_Car_1",
-   "x": -7600,
-   "y": 560,
-   "z": 0,
-   "yaw": -165,
-   "tags": [
-    "Era_Ruins"
-   ]
-  },
-  {
-   "mesh": "SM_Ruins_Car",
-   "label": "SM_Ruins_Car_2",
-   "x": -10400,
-   "y": -420,
-   "z": 0,
-   "yaw": 200,
-   "tags": [
-    "Era_Ruins"
-   ]
-  },
-  {
-   "mesh": "SM_Ruins_Car",
-   "label": "SM_Ruins_Car_3",
-   "x": -13300,
-   "y": 380,
-   "z": 0,
-   "yaw": -8,
-   "tags": [
-    "Era_Ruins"
-   ]
-  },
-  {
    "mesh": "SM_Ruins_Pole",
    "label": "SM_Ruins_Pole_4800_0",
    "x": -4800,
