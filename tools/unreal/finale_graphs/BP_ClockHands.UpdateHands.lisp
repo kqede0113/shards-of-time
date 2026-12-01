@@ -1,0 +1,5 @@
+(fn UpdateHands ()
+  (bind t (演算|コンバージョン|ToFloat(Integer) (演算|Float|Floor (変数|デフォルト|Secondsを取得))))
+  (Transformation|SetRelativeRotation (変数|デフォルト|Secondを取得) (演算|ローテータ|MakeRotator (* t 6.0) 0.0 0.0) false false)
+  (Transformation|SetRelativeRotation (変数|デフォルト|Minuteを取得) (演算|ローテータ|MakeRotator (* t 0.1) 0.0 0.0) false false)
+  (Transformation|SetRelativeRotation (変数|デフォルト|Hourを取得) (演算|ローテータ|MakeRotator (/ t 120.0) 0.0 0.0) false false))

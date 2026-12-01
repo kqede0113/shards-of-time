@@ -70,7 +70,9 @@
                                 (クラス|BPEraManager|SetEra em 1)
                                 (クラス|BPEraManager|SetCanSwitchEra :self em :bCanSwitchEra false)
                                 (Transformation|SetActorLocation pl (演算|ベクター|MakeVector -2600.0 0.0 120.0) false true)
-                                (ポーン|SetControlRotation (ゲーム|GetPlayerController 0) (演算|ローテータ|MakeRotator 0.0 2.0 0.0))))))))))))))
+                                (ポーン|SetControlRotation (ゲーム|GetPlayerController 0) (演算|ローテータ|MakeRotator 0.0 24.0 0.0))
+                                (for ck (アクタ|GetAllActorsOfClasswithTag "/Game/ShardsOfTime/Blueprints/BP_ClockHands.BP_ClockHands_C" "PresentClock")
+                                  (クラス|BPClockHands|SetRunning :self ck :Running true))))))))))))))
           (:then_1
             (変数|デフォルト|SetStageTime 0.0)
             (変数|デフォルト|SetStage (演算|Integer|SelectInt (演算|Integer|SelectInt 9 13 pressed) (+ s 1) (== s 8)))))

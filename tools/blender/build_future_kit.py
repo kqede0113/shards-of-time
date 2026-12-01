@@ -200,7 +200,7 @@ def clock_hands_south(a, cz, x_front, dia, hour, minute):
 
 
 def build_tower():
-    """ガラスの高い塔。南（-X）の面に 5時59分 の文字盤、頂上に光の輪"""
+    """ガラスの高い塔。南（-X）の面に文字盤（針は UE で動かす）、頂上に光の輪"""
     a = Asset("SM_Future_ClockTower")
     a.boxz(0, 0, 0, 14, 14, 3.0, "FMetalDark")            # 基壇
     a.boxz(0, 0, 3.0, 11, 11, 59.0, "FGlassDark")         # 本体
@@ -228,10 +228,9 @@ def build_tower():
         cx, cy = 5.5 * math.cos(ang), 5.5 * math.sin(ang)
         a.box((cx, cy, 71.0), (11.2, 0.25, 0.25), "FMetalDark",
               rot=Matrix.Rotation(ang, 3, "Z") @ Matrix.Rotation(math.radians(-14), 3, "Y"))
-    # 文字盤（南 = -X）、5時59分で止まっている
+    # 文字盤（南 = -X）。未来の時計は動いているので針は焼き込まない（UE の BP_ClockHands で回す）
     a.cyl(0, 0, 0, 3.2, 0.15, "FGlowWhite", segs=40, rot=ROT_Y90, center=(-5.62, 0, 50.0))
     a.cyl(0, 0, 0, 3.5, 0.1, "FMetalDark", segs=40, rot=ROT_Y90, center=(-5.56, 0, 50.0))
-    clock_hands_south(a, 50.0, -5.75, 6.4, 5, 59)
     # 入口（南）：光る枠と閉じた扉
     a.boxz(-7.02, 0, 0, 0.1, 3.0, 3.6, "FPanel")
     a.boxz(-7.06, -1.6, 0, 0.12, 0.15, 3.8, "FNeonCyan")
@@ -422,11 +421,8 @@ def build_tower_hall():
         ln = 2.2 if k % 3 == 0 else 1.2
         a.box((13.6 * math.cos(ang), 13.6 * math.sin(ang), 0.02), (ln, 0.35, 0.04), "FGlowWhite",
               rot=Matrix.Rotation(ang, 3, "Z"))
-    # 床の針（5時59分。長針は 59 分、短針は 5 時の手前）。時計回りに見えるよう、上から見て 12 時を +X に
-    for deg, ln, w in ((59 * 6.0, 11.0, 0.35), ((5 + 59 / 60.0) * 30.0, 7.0, 0.55)):
-        r = math.radians(-deg)
-        a.box((ln / 2 * math.cos(r), ln / 2 * math.sin(r), 0.03), (ln, w, 0.05), "FClockHand",
-              rot=Matrix.Rotation(r, 3, "Z"))
+    # 床の針は焼き込まない。未来の時計は動いているので、UE の BP_ClockHands（tools/unreal/setup_clocks.py）で回す。
+    # 上から見て 12 時が +X、時計回り
     # 真ん中の台（時報機をのせる）
     a.cyl(0, 0, 0, 3.4, 0.5, "FMetalDark", segs=40)
     a.ring(0.5, 3.35, 0.12, 0.05, "FNeonCyan", segs=40)

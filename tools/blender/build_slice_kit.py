@@ -389,10 +389,10 @@ def build_present_tower():
             a.boxz(sx * 6.0, sy * 6.0, 0, 0.8, 0.8, H, "ConcreteLt")
     a.boxz(0, 0, H, 13, 13, 0.6, "Concrete")
     a.pyramid(4.6, H + 0.6, 5.0, "Metal")
-    # exterior clock on the south face, stopped at 5:59
+    # exterior clock on the south face. 針は焼き込まず UE の BP_ClockHands で付ける（ふだんは 5時59分59秒で止まり、
+    # 敗北エンドでは動き出す。tools/unreal/setup_clocks.py）
     a.cyl(0, 0, 0, 3.0, 0.15, "ClockFace", segs=32, rot=ROT_Y90, center=(-6.08, 0, 22.0 - 2.0))
     a.cyl(0, 0, 0, 3.2, 0.1, "Metal", segs=32, rot=ROT_Y90, center=(-6.02, 0, 20.0))
-    clock_hands_south(a, 0, 20.0, -6.2, 6.0, 5, 59)
     # closed entrance (south) with barrier
     a.boxz(-6.3, 0, 0, 0.3, 3.0, 3.2, "Timber")
     a.boxz(-6.6, 0, 1.0, 0.15, 4.5, 0.25, "Barrier")
