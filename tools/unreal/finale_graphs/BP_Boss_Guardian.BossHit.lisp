@@ -10,6 +10,7 @@
     (変数|デフォルト|SetDead true)
     (変数|デフォルト|SetActive false)
     (関数呼び出し|SetTelegraph :Mode 0)
+    (アニメーション|モンタージュ|MontageStop :self (コンポーネント|スケルタルメッシュ|GetAnimInstance (変数|キャラクター|Meshを取得)) :InBlendOutTime 0.25)
     (Transformation|SetActorRotation :NewRotation (演算|ローテータ|MakeRotfromX (演算|ベクター|MakeVector tx ty 0.0)) :bTeleportPhysics true)
     (else
       (キャラクター|LaunchCharacter :LaunchVelocity (* toward (演算|Float|SelectFloat -260.0 0.0 alive)) :bXYOverride false :bZOverride false)
