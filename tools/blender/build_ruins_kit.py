@@ -501,9 +501,10 @@ def build_props():
     a.boxz(0, 0, -0.45, 400, 400, 0.3, "RDirt")
     for i in range(160):
         x, y = (rnd() - 0.5) * 380, (rnd() - 0.5) * 380
-        if -175 < x < 35 and -12 < y < 12:
+        # この荒れ地は UE の x = -60m を中心に置くので、広場（UE の x ±30m）はここの x = 30〜90m、通り（UE の x -175〜-30m）は x = -115〜30m
+        if -118 < x < 33 and -13 < y < 13:
             continue                                               # 通りの上には置かない
-        if abs(x) < 32 and abs(y) < 32:
+        if 26 < x < 94 and -34 < y < 34:
             continue                                               # 広場の上にも置かない
         if rnd() < 0.5:
             rubble(a, x, y, -0.15, 6.0, rnd, n=4)
