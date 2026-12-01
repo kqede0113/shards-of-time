@@ -30,7 +30,7 @@ Unreal Engine 5 で作る、ある程度リアル寄りの 3D ゲーム。
 - `.mcp.json` はエディタで `ModelContextProtocol.GenerateClientConfig ClaudeCode` を実行して作る。コミットしない。
 - 大きな操作の前に、必ず保存してコミットしておく。
 - ロジックはまずブループリントで組み、重い処理や共通処理は C++ に移す。
-- エディタが日本語表示のとき、MCP の write_graph_dsl はノード名を日本語のカテゴリで書く（例: `ユーティリティ|オペレータ|等しい(==)`、`変数|デフォルト|Xを取得`）。実行ピンは `Content/Python/init_unreal.py` の差し替えでつながる。純粋ノードは使うたびに計算し直されるので、条件に使う変数は関数の最後で書き換える。
+- エディタが日本語表示のとき、MCP の write_graph_dsl はノード名を日本語のカテゴリで書く（例: `ユーティリティ|オペレータ|等しい(==)`、`変数|デフォルト|Xを取得`、他の BP の変数は `クラス|BPEraManager|CurrentEraを取得`）。実行ピン・`(event イベントBeginPlay ...)`・`(if ...)`・`self`・演算子の省略記法は `Content/Python/init_unreal.py` の差し替えで使える。他のアクタが対象のノードや変数への書き込みは名前付きピン（`:self em :bCanSwitchEra true`）で書く。純粋ノードは使うたびに計算し直されるので、条件に使う変数は関数の最後で書き換える。長いグラフは `tools/unreal/finale_graphs/*.lisp` に書いて `tools/unreal/write_graphs.py` で流す（エディタの Python から直接呼ぶと失敗が握りつぶされるので、読み戻して確かめる仕組み入り）。
 - 見た目は Lumen と Nanite を前提にする。重くなったら設定を下げる前に相談する。
 
 ## 守ること

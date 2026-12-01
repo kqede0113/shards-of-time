@@ -7,6 +7,7 @@ Tripo（画像から3D）にそのまま入れられる画像。1枚に1体、�
 - 横ビューは左を向いている（体の左側が見える）。Tripoのマルチビューでは left の枠に入れる。right の枠は空けておく
 - 4ビューそろっているものはマルチビュー、1〜2枚のものは斜め前の1枚で生成するのがおすすめ
 - 一覧: [contact_sheet.jpg](concept/tripo/contact_sheet.jpg)、正面・横・背面の確認用: [turnaround_check.jpg](concept/tripo/characters/protagonist/turnaround_check.jpg)、幼なじみ（現在）との比較: [compare_with_friend.jpg](concept/tripo/characters/protagonist/compare_with_friend.jpg)
+- リグを付けるときは spec を unreal にする（骨の名前がマネキンと同じになり、リターゲットの仕組みがそのまま使える。既定の tripo 仕様だと L_Thigh などの名前になって使えない）
 - UEに入れるときの共通メモ: FBXかGLBで書き出し、スケールは1単位1cm。結晶やガラスはTripoのテクスチャのままだと濁るので、UE側で半透明マテリアルに差し替える
 
 ## 人物
