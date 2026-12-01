@@ -1,0 +1,665 @@
+{
+ "assets": [
+  "SM_Ruins_PlazaGround",
+  "SM_Ruins_Street",
+  "SM_Ruins_ClockTower",
+  "SM_Ruins_Bldg_0",
+  "SM_Ruins_Bldg_1",
+  "SM_Ruins_Bldg_2",
+  "SM_Ruins_Bldg_3",
+  "SM_Ruins_Bldg_4",
+  "SM_Ruins_Crystal",
+  "SM_Ruins_FloatingRubble",
+  "SM_Ruins_CrystalTree",
+  "SM_Ruins_VoiceCrystal",
+  "SM_Ruins_StoppedClock",
+  "SM_Ruins_Car",
+  "SM_Ruins_Pole",
+  "SM_Ruins_RubblePile",
+  "SM_Ruins_CrystalGate",
+  "SM_Ruins_Skyline"
+ ],
+ "placements": [
+  {
+   "mesh": "SM_Ruins_PlazaGround",
+   "label": "SM_Ruins_PlazaGround",
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Street",
+   "label": "SM_Ruins_Street",
+   "x": -10250,
+   "y": 0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_ClockTower",
+   "label": "SM_Ruins_ClockTower",
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Bldg_1",
+   "label": "SM_Ruins_Bldg_1",
+   "x": -4050.0,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Bldg_1",
+   "label": "SM_Ruins_Bldg_1",
+   "x": -5572.7,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Bldg_2",
+   "label": "SM_Ruins_Bldg_2",
+   "x": -7307.2,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Bldg_3",
+   "label": "SM_Ruins_Bldg_3",
+   "x": -9293.8,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Bldg_1",
+   "label": "SM_Ruins_Bldg_1",
+   "x": -11106.6,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Bldg_4",
+   "label": "SM_Ruins_Bldg_4",
+   "x": -12666.7,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Bldg_1",
+   "label": "SM_Ruins_Bldg_1",
+   "x": -14131.9,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Bldg_3",
+   "label": "SM_Ruins_Bldg_3",
+   "x": -16015.3,
+   "y": -1550.0,
+   "z": 0,
+   "yaw": 180.0,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Bldg_0",
+   "label": "SM_Ruins_Bldg_0",
+   "x": -3900.0,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Bldg_4",
+   "label": "SM_Ruins_Bldg_4",
+   "x": -5320.5,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Bldg_0",
+   "label": "SM_Ruins_Bldg_0",
+   "x": -6628.1,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Bldg_3",
+   "label": "SM_Ruins_Bldg_3",
+   "x": -8344.9,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Bldg_1",
+   "label": "SM_Ruins_Bldg_1",
+   "x": -10160.3,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Bldg_4",
+   "label": "SM_Ruins_Bldg_4",
+   "x": -11637.1,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Bldg_0",
+   "label": "SM_Ruins_Bldg_0",
+   "x": -12981.0,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Bldg_3",
+   "label": "SM_Ruins_Bldg_3",
+   "x": -14671.9,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Bldg_0",
+   "label": "SM_Ruins_Bldg_0",
+   "x": -16319.0,
+   "y": 1550.0,
+   "z": 0,
+   "yaw": 0.0,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Crystal",
+   "label": "SM_Ruins_Crystal_0",
+   "x": -1800,
+   "y": -2200,
+   "z": 0,
+   "yaw": 109.80755953118205,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Crystal",
+   "label": "SM_Ruins_Crystal_1",
+   "x": 1600,
+   "y": 2100,
+   "z": 0,
+   "yaw": 38.90651531517506,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Crystal",
+   "label": "SM_Ruins_Crystal_2",
+   "x": 2400,
+   "y": -1200,
+   "z": 0,
+   "yaw": 140.12372413650155,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Crystal",
+   "label": "SM_Ruins_Crystal_3",
+   "x": -2900,
+   "y": 1800,
+   "z": 0,
+   "yaw": 210.80599162727594,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Crystal",
+   "label": "SM_Ruins_Crystal_4",
+   "x": 900,
+   "y": -2600,
+   "z": 0,
+   "yaw": 218.04343124851584,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Crystal",
+   "label": "SM_Ruins_Crystal_5",
+   "x": -5200,
+   "y": -700,
+   "z": 0,
+   "yaw": 334.84868735074997,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Crystal",
+   "label": "SM_Ruins_Crystal_6",
+   "x": -8300,
+   "y": 650,
+   "z": 0,
+   "yaw": 59.79332299903035,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Crystal",
+   "label": "SM_Ruins_Crystal_7",
+   "x": -11800,
+   "y": -500,
+   "z": 0,
+   "yaw": 118.6411827430129,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Crystal",
+   "label": "SM_Ruins_Crystal_8",
+   "x": -14900,
+   "y": 720,
+   "z": 0,
+   "yaw": 41.747727524489164,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Crystal",
+   "label": "SM_Ruins_Crystal_9",
+   "x": -16300,
+   "y": -300,
+   "z": 0,
+   "yaw": 127.38197319209576,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_FloatingRubble",
+   "label": "SM_Ruins_FloatingRubble",
+   "x": -6800,
+   "y": 0,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Ruins",
+    "NoCollision"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_CrystalTree",
+   "label": "SM_Ruins_CrystalTree",
+   "x": 0,
+   "y": -1300,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_VoiceCrystal",
+   "label": "SM_Ruins_VoiceCrystal",
+   "x": -320,
+   "y": -1020,
+   "z": 0,
+   "yaw": 30,
+   "tags": [
+    "Era_Ruins",
+    "VoiceCrystal",
+    "NoCollision"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_StoppedClock",
+   "label": "SM_Ruins_StoppedClock",
+   "x": -2600,
+   "y": -1500,
+   "z": 0,
+   "yaw": 180,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Car",
+   "label": "SM_Ruins_Car_0",
+   "x": -4600,
+   "y": -480,
+   "z": 0,
+   "yaw": 12,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Car",
+   "label": "SM_Ruins_Car_1",
+   "x": -7600,
+   "y": 560,
+   "z": 0,
+   "yaw": -165,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Car",
+   "label": "SM_Ruins_Car_2",
+   "x": -10400,
+   "y": -420,
+   "z": 0,
+   "yaw": 200,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Car",
+   "label": "SM_Ruins_Car_3",
+   "x": -13300,
+   "y": 380,
+   "z": 0,
+   "yaw": -8,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Pole",
+   "label": "SM_Ruins_Pole_4800_0",
+   "x": -4800,
+   "y": -760,
+   "z": 0,
+   "yaw": 90,
+   "tags": [
+    "Era_Ruins",
+    "NoCollision"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Pole",
+   "label": "SM_Ruins_Pole_4800_2",
+   "x": -4400,
+   "y": 760,
+   "z": 0,
+   "yaw": -90,
+   "tags": [
+    "Era_Ruins",
+    "NoCollision"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Pole",
+   "label": "SM_Ruins_Pole_7800_0",
+   "x": -7800,
+   "y": -760,
+   "z": 0,
+   "yaw": 90,
+   "tags": [
+    "Era_Ruins",
+    "NoCollision"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Pole",
+   "label": "SM_Ruins_Pole_7800_2",
+   "x": -7400,
+   "y": 760,
+   "z": 0,
+   "yaw": -90,
+   "tags": [
+    "Era_Ruins",
+    "NoCollision"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Pole",
+   "label": "SM_Ruins_Pole_10800_0",
+   "x": -10800,
+   "y": -760,
+   "z": 0,
+   "yaw": 90,
+   "tags": [
+    "Era_Ruins",
+    "NoCollision"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Pole",
+   "label": "SM_Ruins_Pole_10800_2",
+   "x": -10400,
+   "y": 760,
+   "z": 0,
+   "yaw": -90,
+   "tags": [
+    "Era_Ruins",
+    "NoCollision"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Pole",
+   "label": "SM_Ruins_Pole_13800_0",
+   "x": -13800,
+   "y": -760,
+   "z": 0,
+   "yaw": 90,
+   "tags": [
+    "Era_Ruins",
+    "NoCollision"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Pole",
+   "label": "SM_Ruins_Pole_13800_2",
+   "x": -13400,
+   "y": 760,
+   "z": 0,
+   "yaw": -90,
+   "tags": [
+    "Era_Ruins",
+    "NoCollision"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Pole",
+   "label": "SM_Ruins_Pole_16800_0",
+   "x": -16800,
+   "y": -760,
+   "z": 0,
+   "yaw": 90,
+   "tags": [
+    "Era_Ruins",
+    "NoCollision"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Pole",
+   "label": "SM_Ruins_Pole_16800_2",
+   "x": -16400,
+   "y": 760,
+   "z": 0,
+   "yaw": -90,
+   "tags": [
+    "Era_Ruins",
+    "NoCollision"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_RubblePile",
+   "label": "SM_Ruins_RubblePile_0",
+   "x": -3600,
+   "y": 820,
+   "z": 0,
+   "yaw": 259.54231867566705,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_RubblePile",
+   "label": "SM_Ruins_RubblePile_1",
+   "x": -5900,
+   "y": -790,
+   "z": 0,
+   "yaw": 261.2488669529557,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_RubblePile",
+   "label": "SM_Ruins_RubblePile_2",
+   "x": -9200,
+   "y": 900,
+   "z": 0,
+   "yaw": 181.5654074214399,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_RubblePile",
+   "label": "SM_Ruins_RubblePile_3",
+   "x": -12600,
+   "y": -860,
+   "z": 0,
+   "yaw": 134.19712364673615,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_RubblePile",
+   "label": "SM_Ruins_RubblePile_4",
+   "x": -15800,
+   "y": 820,
+   "z": 0,
+   "yaw": 299.3254000134766,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_RubblePile",
+   "label": "SM_Ruins_RubblePile_5",
+   "x": 2200,
+   "y": 1900,
+   "z": 0,
+   "yaw": 210.5967142805457,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_RubblePile",
+   "label": "SM_Ruins_RubblePile_6",
+   "x": -2000,
+   "y": 2600,
+   "z": 0,
+   "yaw": 195.4934690706432,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_CrystalGate",
+   "label": "SM_Ruins_CrystalGate",
+   "x": -17200,
+   "y": 0,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Ruins"
+   ]
+  },
+  {
+   "mesh": "SM_Ruins_Skyline",
+   "label": "SM_Ruins_Skyline",
+   "x": -24000,
+   "y": 0,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Ruins",
+    "NoCollision"
+   ]
+  }
+ ]
+}

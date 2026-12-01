@@ -1,0 +1,162 @@
+{
+ "M_RStone": {
+  "color": [
+   0.2,
+   0.19,
+   0.18
+  ],
+  "roughness": 0.85,
+  "metallic": 0.0,
+  "emissive": 0.0
+ },
+ "M_RStoneDark": {
+  "color": [
+   0.09,
+   0.085,
+   0.08
+  ],
+  "roughness": 0.9,
+  "metallic": 0.0,
+  "emissive": 0.0
+ },
+ "M_RConcrete": {
+  "color": [
+   0.24,
+   0.23,
+   0.22
+  ],
+  "roughness": 0.9,
+  "metallic": 0.0,
+  "emissive": 0.0
+ },
+ "M_RAsphalt": {
+  "color": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "roughness": 0.75,
+  "metallic": 0.0,
+  "emissive": 0.0
+ },
+ "M_RDirt": {
+  "color": [
+   0.07,
+   0.06,
+   0.045
+  ],
+  "roughness": 0.95,
+  "metallic": 0.0,
+  "emissive": 0.0
+ },
+ "M_RRust": {
+  "color": [
+   0.2,
+   0.08,
+   0.04
+  ],
+  "roughness": 0.8,
+  "metallic": 0.6,
+  "emissive": 0.0
+ },
+ "M_RIron": {
+  "color": [
+   0.06,
+   0.055,
+   0.05
+  ],
+  "roughness": 0.6,
+  "metallic": 0.8,
+  "emissive": 0.0
+ },
+ "M_RMoss": {
+  "color": [
+   0.05,
+   0.09,
+   0.03
+  ],
+  "roughness": 0.95,
+  "metallic": 0.0,
+  "emissive": 0.0
+ },
+ "M_RIvy": {
+  "color": [
+   0.04,
+   0.1,
+   0.03
+  ],
+  "roughness": 0.9,
+  "metallic": 0.0,
+  "emissive": 0.0
+ },
+ "M_RWood": {
+  "color": [
+   0.07,
+   0.05,
+   0.035
+  ],
+  "roughness": 0.9,
+  "metallic": 0.0,
+  "emissive": 0.0
+ },
+ "M_RClockFace": {
+  "color": [
+   0.55,
+   0.52,
+   0.45
+  ],
+  "roughness": 0.6,
+  "metallic": 0.0,
+  "emissive": 0.15
+ },
+ "M_RClockHand": {
+  "color": [
+   0.02,
+   0.02,
+   0.02
+  ],
+  "roughness": 0.4,
+  "metallic": 0.8,
+  "emissive": 0.0
+ },
+ "M_RCrystal": {
+  "color": [
+   0.22,
+   0.45,
+   1.0
+  ],
+  "roughness": 0.06,
+  "metallic": 0.2,
+  "emissive": 0.7
+ },
+ "M_RCrystalDeep": {
+  "color": [
+   0.1,
+   0.22,
+   0.65
+  ],
+  "roughness": 0.08,
+  "metallic": 0.2,
+  "emissive": 0.25
+ },
+ "M_RCrystalClear": {
+  "color": [
+   0.75,
+   0.88,
+   1.0
+  ],
+  "roughness": 0.03,
+  "metallic": 0.1,
+  "emissive": 1.6
+ },
+ "M_RSilver": {
+  "color": [
+   0.8,
+   0.8,
+   0.82
+  ],
+  "roughness": 0.25,
+  "metallic": 1.0,
+  "emissive": 0.4
+ }
+}

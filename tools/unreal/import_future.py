@@ -14,12 +14,15 @@ import os
 import unreal
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-SRC = os.path.join(REPO, "Art", "Export", "Future")
-DEST = "/Game/ShardsOfTime/Meshes/Future"
+# 廃墟など別の時代のキットにも使う: import_ruins.py が KIT = "Ruins" を決めてからこのファイルを流す
+KIT = globals().get("KIT", "Future")
+SRC = os.path.join(REPO, "Art", "Export", KIT)
+DEST = "/Game/ShardsOfTime/Meshes/" + KIT
 DEST_TP = "/Game/ShardsOfTime/Meshes/TripoPro"
-MAT_DIR = "/Game/ShardsOfTime/Materials/Future"
-MASTER = MAT_DIR + "/M_FutureSurface"
-LOG = os.path.join(unreal.Paths.project_saved_dir(), "future_import_log.txt")
+MAT_DIR = "/Game/ShardsOfTime/Materials/" + KIT
+MASTER = "/Game/ShardsOfTime/Materials/Future/M_FutureSurface"  # 親マテリアルは時代で共通
+LOG = os.path.join(unreal.Paths.project_saved_dir(), "%s_import_log.txt" % KIT.lower())
+FOLDER = "Slice/" + KIT
 
 at = unreal.AssetToolsHelpers.get_asset_tools()
 mel = unreal.MaterialEditingLibrary
@@ -36,7 +39,7 @@ def log(s):
 def make_master():
     if eal.does_asset_exist(MASTER):
         return unreal.load_asset(MASTER)
-    m = at.create_asset("M_FutureSurface", MAT_DIR, unreal.Material, unreal.MaterialFactoryNew())
+    m = at.create_asset("M_FutureSurface", "/Game/ShardsOfTime/Materials/Future", unreal.Material, unreal.MaterialFactoryNew())
 
     def vparam(name, x, y, default):
         p = mel.create_material_expression(m, unreal.MaterialExpressionVectorParameter, x, y)
@@ -144,7 +147,7 @@ def place_all(data):
     sub = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
     removed = 0
     for a in sub.get_all_level_actors():
-        if str(a.get_folder_path()).startswith("Slice/Future"):
+        if str(a.get_folder_path()).startswith(FOLDER):
             sub.destroy_actor(a)
             removed += 1
     log("removed previous future actors: %d" % removed)
@@ -162,7 +165,7 @@ def place_all(data):
         a.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=0.0, yaw=p["yaw"]), False)
         a.set_actor_label(p["label"])
         a.tags = [unreal.Name(t) for t in p["tags"]]
-        a.set_folder_path("Slice/Future")
+        a.set_folder_path(FOLDER)
         if "NoCollision" in p["tags"]:
             a.set_actor_enable_collision(False)
             a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
