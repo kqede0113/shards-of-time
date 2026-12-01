@@ -16,7 +16,9 @@
   "SM_Future_SecurityGate",
   "SM_Future_Skyline",
   "SM_Future_Drone",
-  "SM_Future_GreenPod"
+  "SM_Future_GreenPod",
+  "SM_Future_TowerHall",
+  "SM_Future_CrystalWall"
  ],
  "placements": [
   {
@@ -595,6 +597,143 @@
    "yaw": 0,
    "tags": [
     "Era_Future"
+   ]
+  },
+  {
+   "mesh": "SM_Future_TowerHall",
+   "label": "SM_Future_TowerHall",
+   "x": 0,
+   "y": 0,
+   "z": -20000.0,
+   "yaw": 0,
+   "tags": [
+    "Era_Future",
+    "TowerHall"
+   ]
+  },
+  {
+   "mesh": "SM_Future_CrystalWall",
+   "label": "SM_Future_CrystalWall",
+   "x": -1180.0,
+   "y": 0,
+   "z": 0,
+   "yaw": 0,
+   "tags": [
+    "Era_Future",
+    "CrystalWall"
+   ]
+  },
+  {
+   "mesh": "SM_Future_TimeSignal",
+   "label": "SM_Future_TimeSignal",
+   "x": 0,
+   "y": 0,
+   "z": -19950.0,
+   "yaw": 0,
+   "tags": [
+    "Era_Future",
+    "TowerHall"
+   ]
+  },
+  {
+   "mesh": "SM_Future_WallGear",
+   "label": "SM_Future_WallGear_0",
+   "x": -715.0,
+   "y": -1238.4,
+   "z": -19350.0,
+   "yaw": -120,
+   "tags": [
+    "Era_Future",
+    "TowerHall",
+    "NoCollision"
+   ]
+  },
+  {
+   "mesh": "SM_Future_WallGear",
+   "label": "SM_Future_WallGear_1",
+   "x": 715.0,
+   "y": -1238.4,
+   "z": -19350.0,
+   "yaw": -60,
+   "tags": [
+    "Era_Future",
+    "TowerHall",
+    "NoCollision"
+   ]
+  },
+  {
+   "mesh": "SM_Future_WallGear",
+   "label": "SM_Future_WallGear_2",
+   "x": 1430.0,
+   "y": 0.0,
+   "z": -19350.0,
+   "yaw": 0,
+   "tags": [
+    "Era_Future",
+    "TowerHall",
+    "NoCollision"
+   ]
+  },
+  {
+   "mesh": "SM_Future_WallGear",
+   "label": "SM_Future_WallGear_3",
+   "x": 715.0,
+   "y": 1238.4,
+   "z": -19350.0,
+   "yaw": 60,
+   "tags": [
+    "Era_Future",
+    "TowerHall",
+    "NoCollision"
+   ]
+  },
+  {
+   "mesh": "SM_Future_WallGear",
+   "label": "SM_Future_WallGear_4",
+   "x": -715.0,
+   "y": 1238.4,
+   "z": -19350.0,
+   "yaw": 120,
+   "tags": [
+    "Era_Future",
+    "TowerHall",
+    "NoCollision"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Console",
+   "label": "SM_Future_Console_0",
+   "x": 0.0,
+   "y": -1150.0,
+   "z": -20000.0,
+   "yaw": -90,
+   "tags": [
+    "Era_Future",
+    "TowerHall"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Console",
+   "label": "SM_Future_Console_1",
+   "x": 995.9,
+   "y": 575.0,
+   "z": -20000.0,
+   "yaw": 30,
+   "tags": [
+    "Era_Future",
+    "TowerHall"
+   ]
+  },
+  {
+   "mesh": "SM_Future_Console",
+   "label": "SM_Future_Console_2",
+   "x": -995.9,
+   "y": 575.0,
+   "z": -20000.0,
+   "yaw": 150,
+   "tags": [
+    "Era_Future",
+    "TowerHall"
    ]
   }
  ]

@@ -168,5 +168,15 @@
   "roughness": 0.4,
   "metallic": 0.0,
   "emissive": 8.0
+ },
+ "M_FCrystal": {
+  "color": [
+   0.35,
+   0.62,
+   1.0
+  ],
+  "roughness": 0.05,
+  "metallic": 0.0,
+  "emissive": 3.0
  }
 }

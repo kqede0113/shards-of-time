@@ -47,6 +47,7 @@ PALETTE = {
     "FWindowWarm": ((1.00, 0.72, 0.42), 0.4, 0.0, 4.0),
     "FWindowCool": ((0.45, 0.70, 1.00), 0.4, 0.0, 4.0),
     "FLineCyan":   ((0.10, 0.75, 1.00), 0.4, 0.0, 8.0),
+    "FCrystal":    ((0.35, 0.62, 1.00), 0.05, 0.0, 3.0),
 }
 MATS = {}
 
@@ -396,6 +397,103 @@ def build_props():
     place("SM_Future_GreenPod", 0, -1300, 0, 0)
 
 
+# ------------------------------------------------------------------ 塔の中「時報機の間」（番人戦）
+# 塔の中は街とは別の場所に作り、扉で移す（docs/マップ設計.md: 屋内は扉から入る）。
+# 試作では、街の地面の 200m 下（UE の Z = HALL_Z）に置く。部屋の床の中心が (0, 0, HALL_Z)。
+# 入口の通路は -X（塔の正面と同じ向き）。床は大きな文字盤で、真ん中の台に時報機（Tripo）が立つ。
+HALL_Z = -20000.0
+HALL_R = 16.0     # 部屋の半径 (m)
+HALL_H = 14.0     # 天井の高さ (m)
+# 塔広場の扉の前の結晶壁（UE の cm）。Tripo の塔の扉の前に合わせる
+CRYSTAL_X = -1180.0
+
+
+def build_tower_hall():
+    a = Asset("SM_Future_TowerHall")
+    R, H = HALL_R, HALL_H
+    # 床（文字盤）
+    a.cyl(0, 0, -0.4, R + 1.0, 0.4, "FPanel", segs=64)
+    a.ring(0.01, 12.0, 0.18, 0.02, "FLineCyan", segs=64)
+    a.ring(0.01, 4.6, 0.12, 0.02, "FLineCyan", segs=40)
+    for k in range(12):                                   # 時の目盛り。6時（-X、入口）は空ける
+        ang = math.radians(30 * k)
+        if k == 6:
+            continue
+        ln = 2.2 if k % 3 == 0 else 1.2
+        a.box((13.6 * math.cos(ang), 13.6 * math.sin(ang), 0.02), (ln, 0.35, 0.04), "FGlowWhite",
+              rot=Matrix.Rotation(ang, 3, "Z"))
+    # 床の針（5時59分。長針は 59 分、短針は 5 時の手前）。時計回りに見えるよう、上から見て 12 時を +X に
+    for deg, ln, w in ((59 * 6.0, 11.0, 0.35), ((5 + 59 / 60.0) * 30.0, 7.0, 0.55)):
+        r = math.radians(-deg)
+        a.box((ln / 2 * math.cos(r), ln / 2 * math.sin(r), 0.03), (ln, w, 0.05), "FClockHand",
+              rot=Matrix.Rotation(r, 3, "Z"))
+    # 真ん中の台（時報機をのせる）
+    a.cyl(0, 0, 0, 3.4, 0.5, "FMetalDark", segs=40)
+    a.ring(0.5, 3.35, 0.12, 0.05, "FNeonCyan", segs=40)
+    # 壁（入口の 6 時方向は ±11 度あける）
+    segs = 48
+    seg_len = 2 * math.pi * (R + 0.5) / segs * 1.08
+    for k in range(segs):
+        ang = 2 * math.pi * k / segs
+        d = abs(((math.degrees(ang) - 180.0) + 180.0) % 360.0 - 180.0)
+        if d < 11.0:
+            a.box(((R + 0.5) * math.cos(ang), (R + 0.5) * math.sin(ang), 5.0 + (H - 5.0) / 2), (1.0, seg_len, H - 5.0),
+                  "FMetalDark", rot=Matrix.Rotation(ang, 3, "Z"))   # 入口の上だけ
+            continue
+        a.box(((R + 0.5) * math.cos(ang), (R + 0.5) * math.sin(ang), H / 2), (1.0, seg_len, H), "FMetalDark",
+              rot=Matrix.Rotation(ang, 3, "Z"))
+    # 柱 12 本と光の筋（入口の両脇も柱）
+    for k in range(12):
+        ang = math.radians(15 + 30 * k)
+        cx, cy = (R - 0.6) * math.cos(ang), (R - 0.6) * math.sin(ang)
+        a.box((cx, cy, H / 2), (1.0, 1.0, H), "FPanel", rot=Matrix.Rotation(ang, 3, "Z"))
+        a.box(((R - 1.13) * math.cos(ang), (R - 1.13) * math.sin(ang), H / 2), (0.06, 0.18, H - 1.0), "FNeonCyan",
+              rot=Matrix.Rotation(ang, 3, "Z"))
+    a.ring(0.35, R - 0.05, 0.12, 0.08, "FNeonCyan", segs=64)
+    a.ring(H - 1.0, R - 0.05, 0.25, 0.35, "FNeonCyan", segs=64)
+    # 天井と天窓（白い光の円盤が部屋の明かり）
+    a.cyl(0, 0, H, R + 1.0, 0.6, "FMetalDark", segs=64)
+    a.cyl(0, 0, H - 0.05, 3.5, 0.05, "FGlowWhite", segs=40)
+    a.ring(H - 0.1, 6.0, 0.3, 0.2, "FNeonCyan", segs=40)
+    # 入口の通路（-X へ 8m）
+    x0, x1, w, h = -(R + 0.3), -(R + 8.5), 4.4, 5.0
+    a.boxz((x0 + x1) / 2, 0, -0.4, x0 - x1, w + 1.0, 0.4, "FPanel")
+    for sy in (-1, 1):
+        a.boxz((x0 + x1) / 2, sy * (w / 2 + 0.4), 0, x0 - x1, 0.8, h, "FMetalDark")
+        a.boxz((x0 + x1) / 2, sy * (w / 2 - 0.02), 0.3, x0 - x1, 0.04, 0.1, "FLineCyan")
+    a.boxz((x0 + x1) / 2, 0, h, x0 - x1, w + 1.6, 0.5, "FMetalDark")
+    a.boxz(x1 - 0.4, 0, 0, 0.8, w + 1.6, h + 0.5, "FMetalDark")      # 突き当たり（外への扉）
+    a.boxz(x1 + 0.02, 0, 0, 0.06, 2.6, 3.4, "FPanel")
+    for sy in (-1, 1):
+        a.boxz(x1 + 0.05, sy * 1.4, 0, 0.08, 0.14, 3.6, "FNeonCyan")
+    a.boxz(x1 + 0.05, 0, 3.5, 0.08, 2.9, 0.14, "FNeonCyan")
+    ASSETS.append(a.finish())
+    place("SM_Future_TowerHall", 0, 0, HALL_Z, 0, tags=["TowerHall"])
+
+    # 結晶壁（塔広場の扉を塞ぐ。初炎の環で壊す。試作では E）
+    a = Asset("SM_Future_CrystalWall")
+    rnd = lcg(5959)
+    for i in range(26):
+        y = (rnd() - 0.5) * 6.0
+        z = rnd() * 3.2
+        s = 0.5 + rnd() * 0.9
+        a.ico((rnd() * 0.8 - 0.4, y, z + s), s, "FCrystal", scale=(0.45, 0.6, 1.5 + rnd()), subdiv=1)
+    a.boxz(0, 0, 0, 0.6, 6.4, 0.3, "FCrystal")
+    ASSETS.append(a.finish())
+    place("SM_Future_CrystalWall", CRYSTAL_X, 0, 0, 0, tags=["CrystalWall"])
+
+    # 部屋に置く Tripo のもの（Blender のキットには無い。SM_TP_Future_* だけを置く）
+    place("SM_Future_TimeSignal", 0, 0, HALL_Z + 50, 0, tags=["TowerHall"])
+    for k, deg in enumerate((-120, -60, 0, 60, 120)):    # 壁の大歯車（柱と柱のあいだ。入口の 180 度は空ける）
+        r = math.radians(deg)
+        place("SM_Future_WallGear", (HALL_R - 1.7) * 100 * math.cos(r), (HALL_R - 1.7) * 100 * math.sin(r),
+              HALL_Z + 650, deg, tags=["TowerHall", "NoCollision"], label="SM_Future_WallGear_%d" % k)
+    for k, deg in enumerate((-120, 0, 120)):              # 制御盤（真ん中を向く）
+        r = math.radians(deg + 30)
+        place("SM_Future_Console", 1150 * math.cos(r), 1150 * math.sin(r), HALL_Z, deg + 30,
+              tags=["TowerHall"], label="SM_Future_Console_%d" % k)
+
+
 # ------------------------------------------------------------------ main
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.scene.unit_settings.system = "METRIC"
@@ -407,6 +505,7 @@ for k, (w, h) in enumerate(VARIANTS):
     build_building(k, w, h)
 lay_street()
 build_props()
+build_tower_hall()
 
 for ob in ASSETS:
     bpy.ops.object.select_all(action="DESELECT")
