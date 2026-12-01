@@ -1,0 +1,49 @@
+# tools/unreal/finale_graphs/<BP名>.<グラフ名>.lisp を、開いているエディタのブループリントに書き込んでコンパイルする
+#   MCP の BlueprintTools.write_graph_dsl と同じもの（エディタの Python から直接呼ぶ）
+# リポジトリ直下で: python tools/unreal/run_in_editor.py tools/unreal/write_graphs.py
+#   特定のファイルだけ: 環境変数ではなく、下の ONLY を書き換えるか、ファイル名を finale_graphs/only.txt に書く
+import os
+import traceback
+import unreal
+import toolset_registry
+from editor_toolset.toolsets import blueprint_dsl
+from editor_toolset.toolsets.blueprint import BlueprintTools
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DIR = os.path.join(HERE, "finale_graphs")
+BP = "/Game/ShardsOfTime/Blueprints/"
+only_file = os.path.join(DIR, "only.txt")
+only = None
+if os.path.exists(only_file):
+    only = [l.strip() for l in open(only_file, encoding="utf-8") if l.strip()]
+out = []
+done = set()
+for fn in sorted(os.listdir(DIR)):
+    if not fn.endswith(".lisp") or (only and fn not in only):
+        continue
+    bp_name, graph, _ = fn.split(".")
+    code = open(os.path.join(DIR, fn), encoding="utf-8").read()
+    gpath = "%s%s.%s:%s" % (BP, bp_name, bp_name, graph)
+    try:
+        g = unreal.load_object(None, gpath)
+        # write_graph_dsl と同じ処理を、例外がそのまま上がる形で呼ぶ（ツール呼び出しの外だと失敗が握りつぶされるため）
+        with toolset_registry.tool_raising_exceptions():
+            blueprint_dsl.Transpiler(
+                g, BlueprintTools.create_node, BlueprintTools.connect_pins, BlueprintTools._get_node_info,
+                BlueprintTools.set_pin_value, lambda gg: BlueprintTools.find_nodes(gg),
+                delete_node_fn=BlueprintTools.delete_node,
+                find_node_types_fn=lambda f, gg=g: BlueprintTools.find_node_types(gg, f),
+            ).transpile(code)
+        back = str(BlueprintTools.read_graph_dsl(g))
+        if len(back) < len(code) * 0.4:
+            raise RuntimeError("書き込み後のグラフが短すぎる（%d / %d 文字）。DSL のノード名を見直す" % (len(back), len(code)))
+        out.append("OK   %s (%d chars)" % (fn, len(back)))
+        done.add(bp_name)
+    except Exception as e:
+        out.append("FAIL %s: %s" % (fn, str(e)[:600]))
+for b in sorted(done):
+    bp = unreal.load_asset(BP + b)
+    unreal.BlueprintEditorLibrary.compile_blueprint(bp)
+    unreal.EditorAssetLibrary.save_loaded_asset(bp)
+    out.append("compiled %s status=%s" % (b, bp.get_editor_property("status")))
+print("\n".join(out))
