@@ -14,3 +14,6 @@ fit future_clocktower SM_TP_Future_ClockTower 20 20 40 -90
 fit future_timesignal SM_TP_Future_TimeSignal 5.5 5.5 8.5 -90
 fit future_wallgear SM_TP_Future_WallGear 2.4 6.0 6.0 0
 fit future_console SM_TP_Future_Console 2.5 1.6 2.6 -90
+# 番人と RIN-06（unreal 仕様のリグ）。最後の -90 は正面をマネキン（+Y）に合わせる回転
+"$B" -b --python tools/blender/convert_tripo_rigged.py -- "$T/guardian_future_rigged.glb" "Art/Export/TripoRiggedNPC/SK_Guardian_Future.fbx" 1.75 -90 2>&1 | grep -E "CONVERTED|Error" || true
+"$B" -b --python tools/blender/convert_tripo_rigged.py -- "$T/rin06_rigged.glb" "Art/Export/TripoRiggedNPC/SK_Rin06.fbx" 1.55 -90 2>&1 | grep -E "CONVERTED|Error" || true

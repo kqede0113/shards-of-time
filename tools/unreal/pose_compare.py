@@ -45,7 +45,10 @@ for t in (0.0, 0.2, 0.35, 0.5, 0.7, 0.9):
         up = sub3(head, pel)
         lean = math.degrees(math.atan2(math.hypot(up[0], up[1]), up[2]))   # 0 = まっすぐ立つ
         toe = sub3(ba, fo)
-        row.append("%s 膝L%3.0f 膝R%3.0f 傾き%3.0f 足先(%4.0f,%4.0f)" % (a.get_actor_label().replace("Lineup_", ""), knee_l, knee_r, lean, toe[0], toe[1]))
+        bar = v(c, "ball_r")
+        toe_r = sub3(bar, for_)
+        spread = math.degrees(math.atan2(toe[0], toe[1]) - math.atan2(toe_r[0], toe_r[1]))   # 左右の足先の開き（度）
+        row.append("%s 膝L%3.0f 膝R%3.0f 傾き%3.0f 足先(%4.0f,%4.0f) 開き%4.0f" % (a.get_actor_label().replace("Lineup_", ""), knee_l, knee_r, lean, toe[0], toe[1], (spread + 180) % 360 - 180))
     out.append(" | ".join(row))
 open(unreal.Paths.project_saved_dir() + "/pose_compare.txt", "w", encoding="utf-8").write("\n".join(out))
 print("\n".join(out))

@@ -14,6 +14,8 @@ from mathutils import Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 src, dst, height = argv[0], argv[1], float(argv[2])
+# 正面の向きを UE のマネキンに合わせるための回転（Z 軸まわり、度）。docs/人型の動き.md を参照
+yaw = float(argv[3]) if len(argv) > 3 else 0.0
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
@@ -33,6 +35,11 @@ def bounds():
     return mn, mx
 
 
+if yaw:
+    import math
+    arm.rotation_mode = "XYZ"
+    arm.rotation_euler = (arm.rotation_euler[0], arm.rotation_euler[1], arm.rotation_euler[2] + math.radians(yaw))
+    bpy.context.view_layer.update()
 mn, mx = bounds()
 s = height / (mx.z - mn.z)
 arm.scale = (arm.scale[0] * s, arm.scale[1] * s, arm.scale[2] * s)

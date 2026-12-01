@@ -92,6 +92,8 @@ def attach_to_npc(actor, mesh, anim):
     data.set_editor_property("saved_playing", True)
     comp.set_editor_property("animation_data", data)
     comp.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    # Tripo の人型は正面を +Y（マネキンと同じ）にして取り込んでいる。アクタの向き（+X）に合わせて -90 度回す（docs/人型の動き.md）
+    comp.set_editor_property("relative_rotation", unreal.Rotator(roll=0.0, pitch=0.0, yaw=-90.0))
     root = actor.get_component_by_class(unreal.StaticMeshComponent)
     if root:
         root.set_editor_property("visible", False)  # 元のスタティックメッシュは隠す（当たり判定と動きはそのまま）

@@ -32,8 +32,11 @@ fit sekondo_pistol SM_TP_Weapon_SekondoPistol 0.32 0.32 0.32 90
 fit stopped_umbrella SM_TP_Enemy_StoppedUmbrella 1.2 1.2 1.6 0
 
 # リンと鈴音（リグ付き）
-"$B" -b --python tools/blender/convert_tripo_rigged.py -- "$T/rin_rigged.glb" "$R/SK_Rin.fbx" 1.55 2>&1 | grep -E "CONVERTED|Error" || true
-"$B" -b --python tools/blender/convert_tripo_rigged.py -- "$T/suzune_rigged.glb" "$R/SK_Suzune.fbx" 1.58 2>&1 | grep -E "CONVERTED|Error" || true
+# 最後の -90 は正面の向きを UE のマネキン（+Y）に合わせる回転（docs/人型の動き.md）
+"$B" -b --python tools/blender/convert_tripo_rigged.py -- "$T/rin_rigged.glb" "$R/SK_Rin.fbx" 1.55 -90 2>&1 | grep -E "CONVERTED|Error" || true
+"$B" -b --python tools/blender/convert_tripo_rigged.py -- "$T/suzune_rigged.glb" "$R/SK_Suzune.fbx" 1.58 -90 2>&1 | grep -E "CONVERTED|Error" || true
+# カエデ（操作キャラ）。tools/unreal/import_tripo.py で /Game/ShardsOfTime/Characters/Kaede2 に入る
+"$B" -b --python tools/blender/convert_tripo_rigged.py -- "$T/kaede_rigged.glb" "Art/Export/TripoRigged/SK_Kaede.fbx" 1.65 -90 2>&1 | grep -E "CONVERTED|Error" || true
 
 # 看板（置き場所は build_slice_kit.py の build_signs。Blender のキットには無く、Tripo のものだけを置く）
 fit present_sign SM_TP_Present_Sign 0.9 0.9 2.4 0
