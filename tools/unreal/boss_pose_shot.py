@@ -23,7 +23,8 @@ c.play_animation(seq, False)
 c.set_position(t, False)
 c.set_play_rate(0.0)
 tel = [x for x in boss.get_components_by_class(unreal.StaticMeshComponent) if x.get_name().startswith("Telegraph")][0]
-tel.set_visibility(mode > 0)
+tel.set_visibility(mode > 0, True)
+tel.set_hidden_in_game(mode == 0, True)
 if mode:
     off, sx, sy = {1: (170.0, 4.4, 4.4), 2: (560.0, 11.0, 1.6), 3: (0.0, 13.0, 13.0)}[mode]
     tel.set_world_rotation(rot, False, True)
