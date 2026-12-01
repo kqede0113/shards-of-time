@@ -1,0 +1,54 @@
+{
+ "S0": {
+  "source": "modular_street_seating_armrests",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "transmission": 0.0,
+  "emission": 0.0,
+  "Color": true,
+  "NormalGL": true,
+  "ORM": true
+ },
+ "S1": {
+  "source": "modular_street_seating_supports",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "transmission": 0.0,
+  "emission": 0.0,
+  "Color": true,
+  "NormalGL": true,
+  "ORM": true
+ },
+ "S2": {
+  "source": "modular_street_seating_armrests.001",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "transmission": 0.0,
+  "emission": 0.0,
+  "Color": true,
+  "NormalGL": true,
+  "ORM": true
+ },
+ "S3": {
+  "source": "modular_street_seating_timber",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "transmission": 0.0,
+  "emission": 0.0,
+  "Color": true,
+  "NormalGL": true,
+  "ORM": true
+ }
+}

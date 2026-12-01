@@ -1,0 +1,41 @@
+{
+ "S0": {
+  "source": "street_lamp_01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "transmission": 0.0,
+  "emission": 0.0,
+  "Color": true,
+  "NormalGL": true,
+  "ORM": true
+ },
+ "S1": {
+  "source": "street_lamp_01_glass",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "transmission": 0.0,
+  "emission": 0.0,
+  "Color": true,
+  "NormalGL": true,
+  "ORM": true
+ },
+ "S2": {
+  "source": "street_lamp_01_bulb",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "transmission": 0.0,
+  "emission": 0.0,
+  "Color": true,
+  "NormalGL": true,
+  "ORM": true
+ }
+}

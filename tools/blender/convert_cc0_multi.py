@@ -1,0 +1,104 @@
+# CC0 の素材（Poly Haven の glTF）で、マテリアルが複数あるもの・部品の組み合わせから一つを選ぶものを、UE 用の FBX にする
+#   convert_cc0.py はテクスチャ1組だけのもの用。こちらはマテリアルの数だけ Color / NormalGL / ORM を書き出す
+#
+# 使い方（開いている Blender には触らない）:
+#   blender.exe -b --factory-startup --python tools/blender/convert_cc0_multi.py -- <in.gltf> <out.fbx> <残す部品（カンマ区切り。all ですべて）> [向き(度)]
+#
+# 出力: <out>.fbx（マテリアルのスロット名は S0, S1, ...）と <out>_tex/<名前>_S<番号>_Color|NormalGL|ORM.jpg
+#   テクスチャの無いスロット（ガラスや電球）は <out>_tex/slots.json に、元のマテリアル名と色を書く（UE 側で既存のマテリアルを当てる）
+#   原点は接地面の中心。大きさは実寸（Poly Haven はメートル）
+import bpy
+import json
+import math
+import os
+import shutil
+import sys
+from mathutils import Vector
+
+argv = sys.argv[sys.argv.index("--") + 1:]
+src, dst, keep = argv[0], argv[1], argv[2]
+yaw = float(argv[3]) if len(argv) > 3 else 0.0
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.gltf(filepath=src)
+want = None if keep == "all" else set(keep.split(","))
+meshes = []
+for o in list(bpy.context.scene.objects):
+    if o.type == "MESH" and (want is None or o.name in want):
+        meshes.append(o)
+    elif o.type == "MESH":
+        bpy.data.objects.remove(o, do_unlink=True)
+if want is not None:
+    missing = want - {o.name for o in meshes}
+    if missing:
+        raise SystemExit("部品が見つからない: %s" % sorted(missing))
+bpy.ops.object.select_all(action="DESELECT")
+for o in meshes:
+    o.select_set(True)
+bpy.context.view_layer.objects.active = meshes[0]
+bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM")
+if len(meshes) > 1:
+    bpy.ops.object.join()
+ob = bpy.context.view_layer.objects.active
+for o in list(bpy.context.scene.objects):
+    if o != ob:
+        bpy.data.objects.remove(o, do_unlink=True)
+if yaw:
+    ob.rotation_euler.z += math.radians(yaw)
+bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+pts = [v.co for v in ob.data.vertices]
+mn = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+mx = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+off = Vector((-(mn.x + mx.x) / 2, -(mn.y + mx.y) / 2, -mn.z))
+for v in ob.data.vertices:
+    v.co += off
+
+name = os.path.splitext(os.path.basename(dst))[0]
+texdir = os.path.join(os.path.dirname(dst), name + "_tex")
+if os.path.isdir(texdir):
+    shutil.rmtree(texdir)
+os.makedirs(texdir, exist_ok=True)
+slots = {}
+
+
+def image_into(node_socket):
+    """ソケットにつながる画像ノードを（法線マップや分離ノードを1段さかのぼって）探す"""
+    for link in node_socket.links:
+        n = link.from_node
+        if n.type == "TEX_IMAGE":
+            return n.image
+        for inp in n.inputs:
+            im = image_into(inp)
+            if im:
+                return im
+    return None
+
+
+for i, slot in enumerate(ob.material_slots):
+    mat = slot.material
+    rec = {"source": mat.name if mat else None}
+    if mat and mat.use_nodes:
+        bsdf = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if bsdf:
+            col = bsdf.inputs["Base Color"].default_value
+            rec["color"] = [round(c, 3) for c in col[:3]]
+            rec["transmission"] = round(bsdf.inputs["Transmission Weight"].default_value, 3) if "Transmission Weight" in bsdf.inputs else 0
+            rec["emission"] = round(bsdf.inputs["Emission Strength"].default_value, 3) if "Emission Strength" in bsdf.inputs else 0
+            for key, sock in (("Color", "Base Color"), ("NormalGL", "Normal"), ("ORM", "Roughness")):
+                im = image_into(bsdf.inputs[sock])
+                if im and im.filepath:
+                    p = bpy.path.abspath(im.filepath)
+                    if os.path.exists(p):
+                        shutil.copy(p, os.path.join(texdir, "%s_S%d_%s.jpg" % (name, i, key)))
+                        rec[key] = True
+    slots["S%d" % i] = rec
+    if mat:
+        mat.name = "S%d" % i
+json.dump(slots, open(os.path.join(texdir, "slots.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+os.makedirs(os.path.dirname(dst), exist_ok=True)
+bpy.ops.object.select_all(action="DESELECT")
+ob.select_set(True)
+ob.name = name
+bpy.ops.export_scene.fbx(filepath=dst, use_selection=True, apply_unit_scale=True, apply_scale_options="FBX_SCALE_NONE",
+                         mesh_smooth_type="FACE", add_leaf_bones=False, bake_anim=False, path_mode="STRIP")
+print("CONVERTED_MULTI", name, "size_m", tuple(round(v, 2) for v in (mx - mn)), "slots", {k: [x for x in v if x in ("Color", "NormalGL", "ORM")] for k, v in slots.items()})

@@ -1,0 +1,58 @@
+{
+ "street_lamp_02": {
+  "name": "Street Lamp 02",
+  "authors": [
+   "Josh Dean"
+  ],
+  "license": "CC0",
+  "url": "https://polyhaven.com/a/street_lamp_02"
+ },
+ "modular_street_seating": {
+  "name": "Modular Street Seating",
+  "authors": [
+   "Stuart Attenborrow"
+  ],
+  "license": "CC0",
+  "url": "https://polyhaven.com/a/modular_street_seating"
+ },
+ "metal_trash_can": {
+  "name": "Metal Trash Can",
+  "authors": [
+   "GurJas Studios"
+  ],
+  "license": "CC0",
+  "url": "https://polyhaven.com/a/metal_trash_can"
+ },
+ "trashbag": {
+  "name": "Trashbag",
+  "authors": [
+   "Benny Weimer"
+  ],
+  "license": "CC0",
+  "url": "https://polyhaven.com/a/trashbag"
+ },
+ "water_manhole_cover": {
+  "name": "Water Manhole Cover",
+  "authors": [
+   "Raunox"
+  ],
+  "license": "CC0",
+  "url": "https://polyhaven.com/a/water_manhole_cover"
+ },
+ "planter_box_01": {
+  "name": "Planter Box 01",
+  "authors": [
+   "James Ray Cock"
+  ],
+  "license": "CC0",
+  "url": "https://polyhaven.com/a/planter_box_01"
+ },
+ "street_lamp_01": {
+  "name": "Street Lamp 01",
+  "authors": [
+   "Josh Dean"
+  ],
+  "license": "CC0",
+  "url": "https://polyhaven.com/a/street_lamp_01"
+ }
+}

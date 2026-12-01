@@ -1,0 +1,15 @@
+{
+ "S0": {
+  "source": "water_manhole_cover",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "transmission": 0.0,
+  "emission": 0.0,
+  "Color": true,
+  "NormalGL": true,
+  "ORM": true
+ }
+}
