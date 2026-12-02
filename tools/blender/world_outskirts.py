@@ -56,72 +56,101 @@ def field(k, era, ctx, cx, cy, sx, sy, ang, rng):
     slot = rng.choices(names, weights)[0]
     paddy = slot == "FieldPaddy"
     n, m = max(2, int(sx / 5)), max(2, int(sy / 5))
-    verts = {}
     bm = k.bm
     idx = k.idx(slot)
-    for i in range(n + 1):
-        for j in range(m + 1):
-            lx, ly = -sx / 2 + sx * i / n, -sy / 2 + sy * j / m
-            x, y = L(cx, cy, ang, lx, ly)
-            verts[i, j] = bm.verts.new((x, -y, ctx["height"](x, y) + (0.12 if paddy else 0.18)))
-            k.uv_over[verts[i, j]] = (lx / 2.0, ly / 2.0)   # うねを畑の長い辺にそろえる
-    for i in range(n):
-        for j in range(m):
-            f = bm.faces.new((verts[i, j], verts[i, j + 1], verts[i + 1, j + 1], verts[i + 1, j]))
+    didx = k.idx(DIKE[era])
+    off = 0.12 if paddy else 0.18
+    # r20: ゆるい棚田。畑を 5m 四方のます目に分け、ます目ごとに平ら（四隅の地面のいちばん高い所 + 少し）にして、
+    #   ます目の縁から地面まで土の段を立てる（段は傾き × 5m 以下。帯で分けると横の傾きで浮いた板に見えたので、ます目に）
+    ey = L(0.0, 0.0, ang, 0.0, 1.0)
+    ex = L(0.0, 0.0, ang, 1.0, 0.0)
+    lxs = [-sx / 2 + sx * ii / n for ii in range(n + 1)]
+    lys = [-sy / 2 + sy * jj / m for jj in range(m + 1)]
+    hc = {}
+    for ii in range(n):
+        for jj in range(m):
+            zs = [ctx["height"](*L(cx, cy, ang, lx, ly)) for lx in (lxs[ii], lxs[ii + 1]) for ly in (lys[jj], lys[jj + 1])]
+            hc[ii, jj] = max(zs) + off
+    hj = [max(hc[ii, jj] for ii in range(n)) for jj in range(m)]   # 帯ごとの高さ（麦の箱など）
+
+    def H(x, y):
+        """畑の中の点の高さ（その点のあるます目の平らな面）"""
+        lx = (x - cx) * ex[0] + (y - cy) * ex[1]
+        ly = (x - cx) * ey[0] + (y - cy) * ey[1]
+        ii = min(n - 1, max(0, int((lx + sx / 2) / sx * n)))
+        jj = min(m - 1, max(0, int((ly + sy / 2) / sy * m)))
+        return hc[ii, jj] - off
+
+    def V(lx, ly, z):
+        x, y = L(cx, cy, ang, lx, ly)
+        return bm.verts.new((x, -y, z))
+
+    for ii in range(n):
+        for jj in range(m):
+            z = hc[ii, jj]
+            c = [(lxs[ii], lys[jj]), (lxs[ii + 1], lys[jj]), (lxs[ii + 1], lys[jj + 1]), (lxs[ii], lys[jj + 1])]
+            top = [V(lx, ly, z) for lx, ly in c]
+            for v, (lx, ly) in zip(top, c):
+                k.uv_over[v] = (lx / 2.0, ly / 2.0)
+            f = bm.faces.new(top)
             f.material_index = idx
-    # r16: 立体のうね・作物（斜面がゆるい畑だけ。急だと浮くので面だけ）
-    hz = [ctx["height"](*L(cx, cy, ang, lx, ly)) for lx, ly in ((-sx / 2, -sy / 2), (sx / 2, sy / 2), (sx / 2, -sy / 2), (-sx / 2, sy / 2))]
-    if max(hz) - min(hz) < 2.5:
-        z0 = ctx["height"](cx, cy)
-        if slot in ("FieldVeg", "FieldSoil", "FieldHydro"):
-            step = 0.9 if slot != "FieldHydro" else 1.6
-            hh = 0.22 if slot != "FieldHydro" else 0.5
-            n_r = int((sy - 1.2) / step)
-            for i in range(n_r):
-                x, y = L(cx, cy, ang, 0, -sy / 2 + 0.6 + (i + 0.5) * step)
-                zz = ctx["height"](x, y)
-                k.box(slot if slot != "FieldHydro" else "Metal", (x, y, zz + 0.18 + hh / 2), (sx - 1.2, step * 0.45, hh), (0, 0, ang))
-                if slot == "FieldVeg" and i % 2 == 0:   # 葉の株の盛り上がり
-                    for j in range(int((sx - 2) / 1.6)):
-                        px, py = L(x, y, ang, -sx / 2 + 1.4 + j * 1.6, 0)
-                        k.box("FieldVeg", (px, py, zz + 0.18 + hh + 0.12), (0.7, 0.6, 0.25), (0, 0, ang + 45))
-        elif slot == "FieldWheat":   # 麦は 80cm の高さの穂の面（縁は少し低く）
-            k.box("FieldWheat", (cx, cy, z0 + 0.18 + 0.4), (sx - 1.2, sy - 1.2, 0.8), (0, 0, ang))
-        elif slot == "FieldPaddy":   # 稲の株の列
-            for i in range(int((sy - 1.2) / 2.0)):
-                x, y = L(cx, cy, ang, 0, -sy / 2 + 1.0 + i * 2.0)
-                zz = ctx["height"](x, y)
-                k.box("FieldVeg", (x, y, zz + 0.12 + 0.2), (sx - 1.4, 0.25, 0.4), (0, 0, ang))
-        elif slot == "SolarPanel":   # 傾いたパネルの列
-            for i in range(int((sy - 2) / 4.0)):
-                x, y = L(cx, cy, ang, 0, -sy / 2 + 2.0 + i * 4.0)
-                zz = ctx["height"](x, y)
-                k.box("SolarPanel", (x, y, zz + 1.1), (sx - 1.5, 2.4, 0.08), (25, 0, ang))
-    # 畦（ふち）とうね
-    z = ctx["height"](cx, cy)
-    for s in (-1, 1):
-        x, y = L(cx, cy, ang, 0, s * sy / 2)
-        k.box(DIKE[era], (x, y, ctx["height"](x, y) + 0.2), (sx, 0.6, 0.45), (0, 0, ang))
-        x, y = L(cx, cy, ang, s * sx / 2, 0)
-        k.box(DIKE[era], (x, y, ctx["height"](x, y) + 0.2), (0.6, sy, 0.45), (0, 0, ang))
+            for a in range(4):   # 縁の土の段（下の地面か、隣のます目の高さまで）
+                (lx0, ly0), (lx1, ly1) = c[a], c[(a + 1) % 4]
+                lo = []
+                for lx, ly in ((lx0, ly0), (lx1, ly1)):
+                    g = ctx["height"](*L(cx, cy, ang, lx, ly)) - 0.4
+                    lo.append(V(lx, ly, min(g, z - 0.25)))
+                w = bm.faces.new((top[a], top[(a + 1) % 4], lo[1], lo[0]))
+                w.material_index = didx
+    # r16 / r20: 立体のうね・作物。棚田のます目ごとに、そのます目の高さで置く（長い箱を ます目の幅に切る）
+    cw = sx / n
+
+    def row_boxes(slot_, ly, dz, sy_, sz_, rot=(0.0, 0.0, 0.0)):
+        jj = min(m - 1, max(0, int((ly + sy / 2) / sy * m)))
+        for ii in range(n):
+            x, y = L(cx, cy, ang, (lxs[ii] + lxs[ii + 1]) / 2, ly)
+            k.box(slot_, (x, y, hc[ii, jj] - off + dz), (cw - 0.3, sy_, sz_), (rot[0], rot[1], ang + rot[2]))
+
+    if slot in ("FieldVeg", "FieldSoil", "FieldHydro"):
+        step = 0.9 if slot != "FieldHydro" else 1.6
+        hh = 0.22 if slot != "FieldHydro" else 0.5
+        for i in range(int((sy - 1.2) / step)):
+            ly = -sy / 2 + 0.6 + (i + 0.5) * step
+            row_boxes(slot if slot != "FieldHydro" else "Metal", ly, off + hh / 2, step * 0.45, hh)
+            if slot == "FieldVeg" and i % 2 == 0:   # 葉の株の盛り上がり
+                for j in range(int((sx - 2) / 1.6)):
+                    px, py = L(cx, cy, ang, -sx / 2 + 1.4 + j * 1.6, ly)
+                    k.box("FieldVeg", (px, py, H(px, py) + off + hh + 0.12), (0.7, 0.6, 0.25), (0, 0, ang + 45))
+    elif slot == "FieldWheat":   # 麦は 80cm の高さの穂の面（ます目ごと）
+        for ii in range(n):
+            for jj in range(m):
+                x, y = L(cx, cy, ang, (lxs[ii] + lxs[ii + 1]) / 2, (lys[jj] + lys[jj + 1]) / 2)
+                k.box("FieldWheat", (x, y, hc[ii, jj] + 0.4), (cw - 0.4, (sy / m) - 0.4, 0.8), (0, 0, ang))
+    elif slot == "FieldPaddy":   # 稲の株の列
+        for i in range(int((sy - 1.2) / 2.0)):
+            row_boxes("FieldVeg", -sy / 2 + 1.0 + i * 2.0, off + 0.2, 0.25, 0.4)
+    elif slot == "SolarPanel":   # 傾いたパネルの列
+        for i in range(int((sy - 2) / 4.0)):
+            row_boxes("SolarPanel", -sy / 2 + 2.0 + i * 4.0, 1.1, 2.4, 0.08, (25.0, 0.0, 0.0))
+    # あぜ: ます目の縁の土の段がそのままあぜになる（r20）
     if era == "Present" and slot in ("FieldVeg", "FieldSoil") and rng.random() < 0.5:   # ビニールハウス
         for i in range(int(sy / 9)):
             x, y = L(cx, cy, ang, 0, -sy / 2 + 5 + i * 9)
-            k.cyl("PGlass", (x, y, ctx["height"](x, y)), 3.2, 3.2, sx * 0.8, 10, (0, 90, ang))
+            k.cyl("PGlass", (x, y, H(x, y)), 3.2, 3.2, sx * 0.8, 10, (0, 90, ang))
     if era == "Future" and rng.random() < 0.4:   # 水耕のドーム
         x, y = L(cx, cy, ang, 0, 0)
-        k.cyl("Glass", (x, y, ctx["height"](x, y)), min(sx, sy) * 0.35, 1.0, min(sx, sy) * 0.3, 16)
-        k.cyl("NeonCyan", (x, y, ctx["height"](x, y) + 0.1), min(sx, sy) * 0.36, min(sx, sy) * 0.36, 0.15, 24)
+        k.cyl("Glass", (x, y, H(x, y)), min(sx, sy) * 0.35, 1.0, min(sx, sy) * 0.3, 16)
+        k.cyl("NeonCyan", (x, y, H(x, y) + 0.1), min(sx, sy) * 0.36, min(sx, sy) * 0.36, 0.15, 24)
     if era == "Future" and slot == "SolarPanel":   # 太陽光の架台
         for i in range(int(sx / 6)):
             x, y = L(cx, cy, ang, -sx / 2 + 3 + i * 6, 0)
-            k.box("MetalDark", (x, y, ctx["height"](x, y) + 0.6), (0.2, sy * 0.9, 0.2), (0, 0, ang))
+            k.box("MetalDark", (x, y, H(x, y) + 0.6), (0.2, sy * 0.9, 0.2), (0, 0, ang))
     if era == "Ruins" and rng.random() < 0.5:
         x, y = L(cx, cy, ang, rng.uniform(-sx / 3, sx / 3), rng.uniform(-sy / 3, sy / 3))
-        crystal_cluster(Frame(k, x, y, 0), 0, 0, ctx["height"](x, y), rng, rng.uniform(0.8, 1.6), out=0)
+        crystal_cluster(Frame(k, x, y, 0), 0, 0, H(x, y), rng, rng.uniform(0.8, 1.6), out=0)
     if era == "Past" and paddy is False and rng.random() < 0.4:   # 案山子
         x, y = L(cx, cy, ang, rng.uniform(-sx / 3, sx / 3), 0)
-        zz = ctx["height"](x, y)
+        zz = H(x, y)
         k.box("Wood", (x, y, zz + 0.9), (0.1, 0.1, 1.8))
         k.box("ClothCream", (x, y, zz + 1.5), (0.1, 1.2, 0.5))
     ctx["taken"].append((cx, cy, max(sx, sy) * 0.55))
@@ -205,7 +234,7 @@ def build(era, ctx, seed=97):
             ang = rng.uniform(-12, 12) + rng.choice((0, 90))
             if free(ctx, x, y, max(sx, sy) * 0.55):
                 hz = [ctx["height"](*L(x, y, ang, lx, ly)) for lx, ly in ((-sx / 2, -sy / 2), (sx / 2, sy / 2), (sx / 2, -sy / 2), (-sx / 2, sy / 2))]
-                if max(hz) - min(hz) > 9.0:
+                if max(hz) - min(hz) > 14.0:   # r20: 棚田にするので、少し急な所まで
                     continue
                 field(k, era, ctx, x, y, sx, sy, ang, rng)
                 fields += 1
@@ -254,7 +283,10 @@ def forest_points(era, ctx, rng, step=6.5):
                 continue
             near_edge = max(0.0, 1.0 - max(e - 60.0, 0.0) / 240.0)     # 山すそほど濃く
             n = 0.65 * _hash_noise(px, py, 70.0, 3) + 0.35 * _hash_noise(px, py, 23.0, 4)
-            if n < 0.56 - 0.30 * near_edge - 0.12 * (dens - 0.5):
+            h0 = ctx["height"](px, py)
+            slope = (abs(ctx["height"](px + 6.0, py) - h0) + abs(ctx["height"](px, py + 6.0) - h0)) / 12.0
+            # r20: 斜面ほど森を濃く（うねりの斜面に森が沿う）
+            if n < 0.56 - 0.30 * near_edge - 0.12 * (dens - 0.5) - 0.12 * min(1.0, slope / 0.25):
                 continue
             if rng.random() > dens:
                 continue

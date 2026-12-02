@@ -118,12 +118,20 @@ def height(x, y):
     mountain = 0.0 if edge > 200 else ((200.0 - edge) / 200.0) ** 1.7 * 160.0 * (0.75 + 0.5 * vnoise(x / 90.0, y / 90.0))
     # 東の丘（目印の塔を置く）
     hill_n = 22.0 * math.exp(-((x + 40) ** 2 + (y - 520) ** 2) / (2 * 70.0 ** 2))
-    h = base - 0.05 + hills * amp + mountain + hill_n * smooth(6.0, 30.0, road_dist(x, y) + 6)
+    # r20: 盆地の底のうねり（楓さん「もうちょい起伏があっても良さそう」）。大きな波 2 つ（260m・110m）で高さ ±13m、傾き 12 度以内。
+    #   町の芯（段々の街）と区画の広場は平らに残し、川のそばは谷になるよう小さく（川は谷の底を流れる）
+    roll = 18.0 * (vnoise(x / 260.0 + 3.1, y / 260.0 - 1.7) - 0.5) + 8.0 * (vnoise(x / 110.0 - 5.3, y / 110.0 + 2.9) - 0.5)
+    roll_amp = smooth(240.0, 330.0, math.hypot(x, y)) * smooth(30.0, 110.0, town_dist(x, y)) * smooth(10.0, 70.0, max(0.0, district_dist(x, y)))   # 段々の街の家並み（半径 232m まで、WTR.level で建つ）にはかけない * (0.15 + 0.85 * smooth(25.0, 140.0, river_dist(x, y)))
+    roll = roll * roll_amp + 6.0 * roll_amp * smooth(25.0, 140.0, river_dist(x, y))   # 川から離れるほど少し高く（谷の形）
+    h = base - 0.05 + hills * amp + mountain + hill_n * smooth(6.0, 30.0, road_dist(x, y) + 6) + roll
     # 川を掘る（土手はなだらかに）。山の中は掘らない
     if mountain < 5.0:
         rd = river_dist(x, y)
-        if rd < RIVER_W / 2 + 14.0:
-            h = min(h, base - 3.0 + 3.0 * smooth(RIVER_W / 2, RIVER_W / 2 + 14.0, rd))
+        if rd < RIVER_W / 2 + 34.0:
+            # r20: 川岸は 30m かけてなだらかに川底へ（うねりで岸が高くなった所で、崖のように切れないように）
+            bed = base - 3.0 + 3.0 * smooth(RIVER_W / 2, RIVER_W / 2 + 6.0, rd)
+            t = smooth(RIVER_W / 2 + 4.0, RIVER_W / 2 + 34.0, rd)
+            h = min(h, bed * (1.0 - t) + h * t)
     return h
 
 
