@@ -22,32 +22,69 @@ sub = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 out = []
 
 # ------------------------------------------------------------ 1. 頂点の色の両面マテリアル
-# r22: 葉が逆光で透けるように「両面の葉」の陰影（Two Sided Foliage）。頂点の色を 1.3 倍
-mat = unreal.load_asset(MAT_PATH) if eal.does_asset_exist(MAT_PATH) else     at.create_asset("M_CropVC", os.path.dirname(MAT_PATH), unreal.Material, unreal.MaterialFactoryNew())
+# r22: 色は頂点の色ではなく、マテリアルの高さのグラデーション（根もと → 先）と、株ごとの明るさの違い（PerInstanceRandom）で付ける
+#   （FBX の頂点の色が UE に入らなかったため）。M_CropGrad（両面）から、作物の種類ごとに MI_Crop_<種類>
+GRAD = "/Game/ShardsOfTime/Materials/World/M_CropGrad"
+mat = unreal.load_asset(GRAD) if eal.does_asset_exist(GRAD) else     at.create_asset("M_CropGrad", os.path.dirname(GRAD), unreal.Material, unreal.MaterialFactoryNew())
 mel.delete_all_material_expressions(mat)
 mat.set_editor_property("two_sided", True)
-mat.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE)
-vc = mel.create_material_expression(mat, unreal.MaterialExpressionVertexColor, -600, 0)
-gain = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -600, 150)
-gain.set_editor_property("r", 1.3)
-mul = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -350, 0)
-mel.connect_material_expressions(vc, "RGB", mul, "A")
-mel.connect_material_expressions(gain, "", mul, "B")
+mat.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_DEFAULT_LIT)
+E = lambda cls, x, y: mel.create_material_expression(mat, cls, x, y)
+lp = E(unreal.MaterialExpressionLocalPosition, -1200, 0)
+mask = E(unreal.MaterialExpressionComponentMask, -1000, 0)
+mask.set_editor_property("r", False); mask.set_editor_property("g", False); mask.set_editor_property("b", True); mask.set_editor_property("a", False)
+mel.connect_material_expressions(lp, "", mask, "")
+hp = E(unreal.MaterialExpressionScalarParameter, -1000, 150)
+hp.set_editor_property("parameter_name", "Height"); hp.set_editor_property("default_value", 60.0)
+dv = E(unreal.MaterialExpressionDivide, -850, 0)
+mel.connect_material_expressions(mask, "", dv, "A"); mel.connect_material_expressions(hp, "", dv, "B")
+sat = E(unreal.MaterialExpressionSaturate, -700, 0)
+mel.connect_material_expressions(dv, "", sat, "")
+c0 = E(unreal.MaterialExpressionVectorParameter, -850, 250)
+c0.set_editor_property("parameter_name", "BaseColor"); c0.set_editor_property("default_value", unreal.LinearColor(0.05, 0.15, 0.03, 1))
+c1 = E(unreal.MaterialExpressionVectorParameter, -850, 450)
+c1.set_editor_property("parameter_name", "TipColor"); c1.set_editor_property("default_value", unreal.LinearColor(0.3, 0.5, 0.12, 1))
+lr = E(unreal.MaterialExpressionLinearInterpolate, -550, 200)
+mel.connect_material_expressions(c0, "", lr, "A"); mel.connect_material_expressions(c1, "", lr, "B"); mel.connect_material_expressions(sat, "", lr, "Alpha")
+pr = E(unreal.MaterialExpressionPerInstanceRandom, -850, 650)
+v0 = E(unreal.MaterialExpressionConstant, -700, 600); v0.set_editor_property("r", 0.78)
+v1 = E(unreal.MaterialExpressionConstant, -700, 700); v1.set_editor_property("r", 1.18)
+lv = E(unreal.MaterialExpressionLinearInterpolate, -550, 600)
+mel.connect_material_expressions(v0, "", lv, "A"); mel.connect_material_expressions(v1, "", lv, "B"); mel.connect_material_expressions(pr, "", lv, "Alpha")
+mul = E(unreal.MaterialExpressionMultiply, -350, 300)
+mel.connect_material_expressions(lr, "", mul, "A"); mel.connect_material_expressions(lv, "", mul, "B")
 mel.connect_material_property(mul, "", unreal.MaterialProperty.MP_BASE_COLOR)
-sss = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -350, 250)
-half = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -600, 300)
-half.set_editor_property("r", 0.6)
-mel.connect_material_expressions(mul, "", sss, "A")
-mel.connect_material_expressions(half, "", sss, "B")
-mel.connect_material_property(sss, "", unreal.MaterialProperty.MP_SUBSURFACE_COLOR)
-rough = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -600, 400)
-rough.set_editor_property("r", 0.8)
+rough = E(unreal.MaterialExpressionConstant, -350, 500); rough.set_editor_property("r", 0.8)
 mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
-spec = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -600, 500)
-spec.set_editor_property("r", 0.3)
+spec = E(unreal.MaterialExpressionConstant, -350, 600); spec.set_editor_property("r", 0.3)
 mel.connect_material_property(spec, "", unreal.MaterialProperty.MP_SPECULAR)
 mel.recompile_material(mat)
 eal.save_loaded_asset(mat)
+# 種類ごとの色（反射率、線形）と高さ（cm）
+CROPCOL = {"Rice": ((0.035, 0.11, 0.02), (0.22, 0.42, 0.08), 70), "Wheat": ((0.30, 0.22, 0.07), (0.78, 0.60, 0.24), 100),
+           "Veg": ((0.05, 0.16, 0.04), (0.28, 0.48, 0.20), 35), "Hydro": ((0.08, 0.24, 0.05), (0.40, 0.64, 0.20), 22),
+           "Dry": ((0.18, 0.13, 0.08), (0.48, 0.42, 0.32), 60), "Grass": ((0.05, 0.14, 0.03), (0.30, 0.46, 0.12), 50),
+           "Flower": ((0.06, 0.16, 0.04), (0.85, 0.80, 0.62), 55), "TDry": ((0.22, 0.17, 0.10), (0.58, 0.50, 0.34), 50)}
+MIS = {}
+for kind, (b0, b1, hh) in CROPCOL.items():
+    pth = "/Game/ShardsOfTime/Materials/World/MI_Crop_%s" % kind
+    mi = unreal.load_asset(pth) if eal.does_asset_exist(pth) else at.create_asset(
+        "MI_Crop_%s" % kind, "/Game/ShardsOfTime/Materials/World", unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    mel.set_material_instance_parent(mi, mat)
+    mel.set_material_instance_vector_parameter_value(mi, "BaseColor", unreal.LinearColor(b0[0], b0[1], b0[2], 1))
+    mel.set_material_instance_vector_parameter_value(mi, "TipColor", unreal.LinearColor(b1[0], b1[1], b1[2], 1))
+    mel.set_material_instance_scalar_parameter_value(mi, "Height", float(hh))
+    mel.update_material_instance(mi)
+    eal.save_loaded_asset(mi)
+    MIS[kind] = mi
+
+
+def mi_for(name):
+    k = name.replace("SM_Crop_", "").replace("SM_Tuft_", "")[:-1]
+    if name.startswith("SM_Tuft_"):
+        k = {"Grass": "Grass", "Flower": "Flower", "Dry": "TDry"}[k]
+    return MIS[k]
+
 
 # ------------------------------------------------------------ 2. 作物の列のメッシュ
 NAMES = ["SM_Crop_%s%s" % (k, v) for k in ("Rice", "Wheat", "Veg", "Dry", "Hydro") for v in ("A", "B")]
@@ -70,7 +107,7 @@ for name in NAMES:
     t.options = ui
     at.import_asset_tasks([t])
     m = unreal.load_asset("%s/%s" % (DEST, name))
-    m.set_material(0, mat)
+    m.set_material(0, mi_for(name))
     m.set_editor_property("nanite_settings", unreal.MeshNaniteSettings(enabled=True))
     eal.save_loaded_asset(m)
 meshes = {n: unreal.load_asset("%s/%s" % (DEST, n)) for n in NAMES}
