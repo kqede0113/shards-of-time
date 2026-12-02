@@ -84,14 +84,14 @@ class M:
         ob.select_set(True)
         bpy.context.view_layer.objects.active = ob
         bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, name + ".fbx"), use_selection=True, object_types={"MESH"},
-                                 apply_unit_scale=True, mesh_smooth_type="FACE", colors_type="LINEAR", add_leaf_bones=False)
+                                 apply_unit_scale=True, mesh_smooth_type="FACE", colors_type="SRGB", add_leaf_bones=False)
         bpy.data.objects.remove(ob)
         print("CROP", name, len(me.polygons))
 
 
 GREEN_D, GREEN_L = (0.06, 0.16, 0.03), (0.32, 0.48, 0.10)
-GOLD_D, GOLD_L = (0.30, 0.22, 0.07), (0.78, 0.60, 0.22)
-DRY_D, DRY_L = (0.16, 0.12, 0.08), (0.45, 0.40, 0.32)
+GOLD_D, GOLD_L = (0.46, 0.38, 0.16), (0.88, 0.74, 0.36)   # r22: 逆光で黒く見えたので明るく
+DRY_D, DRY_L = (0.28, 0.22, 0.15), (0.58, 0.52, 0.42)
 
 
 def rice(seed):

@@ -394,10 +394,10 @@ def town_B(era, keep, seed=23):
                 w = r.uniform(6.0, 10.0)
                 if x1 - x - w < 5.0:
                     w = x1 - x
-                # r22: 正面の線を通りに沿ってゆるく波打たせる（下がり 0〜3m）。まっすぐな壁にせず、奥へ行くほど曲がって見えるように。
+                # r22: 正面の線を通りに沿ってゆるく波打たせる（下がり 0〜4.8m）。まっすぐな壁にせず、奥へ行くほど曲がって見えるように。
                 #   下がった所は歩道と同じ敷石の前庭にする。奥行きは尾根（|y| 22m まで）に収める
-                back = max(0.0, 1.6 + 1.6 * math.sin((x + w / 2) / 19.0 + (0.0 if s > 0 else 2.2)) + r.uniform(-0.4, 0.4))
-                back = min(back, 3.0)
+                back = max(0.0, 2.4 + 2.4 * math.sin((x + w / 2) / 16.0 + (0.0 if s > 0 else 2.2)) + r.uniform(-0.5, 0.5))
+                back = min(back, 4.8)   # r22: 1 回目の写真で弱かったので 3m → 4.8m
                 d = min(r.uniform(8, 11), 21.5 - FRONT_Y - back)
                 if back > 0.2:
                     k.box(walk, (x + w / 2, s * (FRONT_Y + back / 2), 0.04), (w, back, 0.1))

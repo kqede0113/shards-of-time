@@ -21,8 +21,11 @@ pawn.set_actor_hidden_in_game(True)
 mc = pawn.get_movement_component()
 mc.set_editor_property("gravity_scale", 0.0)
 mc.set_movement_mode(unreal.MovementMode.MOVE_FLYING)
+# 木（PCG）・作物・森の層・NPC には立たない（地面・道・建物の床だけ）
+skip = [a for a in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.Actor)
+        if a.get_actor_label().startswith(("PCG", "Crops_", "ForestLayer_", "NPC_"))] + [pawn]
 hit = unreal.SystemLibrary.line_trace_single(w, unreal.Vector(x, y, 50000), unreal.Vector(x, y, -50000),
-                                             unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [pawn],
+                                             unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, skip,
                                              unreal.DrawDebugTrace.NONE, True)
 gz = hit.to_tuple()[4].z if hit else 0.0
 # プレイヤーのカメラのアームを 0 にして、カメラを人物の目の位置に（三人称の写真の道具 cam.py は 400 に戻す）

@@ -101,30 +101,36 @@ for era, trees in spec.get("forest", {}).items():
                 for j in grid.get((gx + dx, gy + dy), []):
                     if j != i:
                         ox, oy = trees[j][0], trees[j][1]
-                        if (ox - x) ** 2 + (oy - y) ** 2 < 1500 ** 2:
+                        if (ox - x) ** 2 + (oy - y) ** 2 < 2000 ** 2:
                             nb.append((ox, oy))
         # 下草
-        for _ in range(int(q["under"] * 2.4 + r.random())):
-            px, py = around(x, y, 1.5, 5.0)
+        for _ in range(int(q["under"] * 6.0 + r.random())):   # r22 写真で疎らだったので 2.4 → 6
+            px, py = around(x, y, 1.0, 7.0)
             put(r.choice(("nettle", "nettle", "weed", "fern")) if era != "Ruins" else r.choice(("weed", "weed", "nettle")), px, py, z)
         # 中くらいの低木
-        if r.random() < 0.35 * q["shrub"] and live():
-            px, py = around(x, y, 3.0, 6.0)
+        if r.random() < 0.8 * q["shrub"] and live():
+            px, py = around(x, y, 2.5, 7.0)
             put("shrubM", px, py, z)
+        if r.random() < 0.25 * q["shrub"] and live():
+            px, py = around(x, y, 3.0, 8.0)
+            put("shrubT", px, py, z)
         # 林縁
-        if len(nb) <= 3:
-            if nb:
-                mx, my = sum(p[0] for p in nb) / len(nb), sum(p[1] for p in nb) / len(nb)
-                oa = math.atan2(y - my, x - mx)
-            else:
-                oa = r.uniform(0, 2 * math.pi)
-            for _ in range(int(q["edge"] * 2.5 + r.random())):
+        # 林縁: まわり 20m の木の重心が 6m 以上ずれている（片側にしか木がない）か、木が少ない
+        if nb:
+            mx, my = sum(p[0] for p in nb) / len(nb), sum(p[1] for p in nb) / len(nb)
+            oa = math.atan2(y - my, x - mx)
+            edge_ = math.hypot(x - mx, y - my) > 600 or len(nb) <= 4
+        else:
+            oa = r.uniform(0, 2 * math.pi)
+            edge_ = True
+        if edge_:
+            for _ in range(int(q["edge"] * 3.0 + r.random())):
                 a_ = oa + r.uniform(-0.9, 0.9)
                 d = r.uniform(4, 10) * 100
                 k = r.choice(("shrubT", "shrubW", "shrubM")) if live() else "branch"
                 put(k, x + math.cos(a_) * d, y + math.sin(a_) * d, z)
             # まばらな外れの若い木（森から外へだんだん疎らに）
-            if r.random() < 0.3 * q["out"]:
+            if r.random() < 0.45 * q["out"]:
                 a_ = oa + r.uniform(-0.6, 0.6)
                 d = r.uniform(12, 28) * 100
                 px, py = x + math.cos(a_) * d, y + math.sin(a_) * d

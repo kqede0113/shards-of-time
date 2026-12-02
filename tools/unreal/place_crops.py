@@ -22,21 +22,32 @@ sub = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 out = []
 
 # ------------------------------------------------------------ 1. 頂点の色の両面マテリアル
-if eal.does_asset_exist(MAT_PATH):
-    mat = unreal.load_asset(MAT_PATH)
-else:
-    mat = at.create_asset("M_CropVC", os.path.dirname(MAT_PATH), unreal.Material, unreal.MaterialFactoryNew())
-    mat.set_editor_property("two_sided", True)
-    vc = mel.create_material_expression(mat, unreal.MaterialExpressionVertexColor, -400, 0)
-    mel.connect_material_property(vc, "RGB", unreal.MaterialProperty.MP_BASE_COLOR)
-    rough = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -400, 200)
-    rough.set_editor_property("r", 0.85)
-    mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
-    spec = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -400, 300)
-    spec.set_editor_property("r", 0.25)
-    mel.connect_material_property(spec, "", unreal.MaterialProperty.MP_SPECULAR)
-    mel.recompile_material(mat)
-    eal.save_loaded_asset(mat)
+# r22: 葉が逆光で透けるように「両面の葉」の陰影（Two Sided Foliage）。頂点の色を 1.3 倍
+mat = unreal.load_asset(MAT_PATH) if eal.does_asset_exist(MAT_PATH) else     at.create_asset("M_CropVC", os.path.dirname(MAT_PATH), unreal.Material, unreal.MaterialFactoryNew())
+mel.delete_all_material_expressions(mat)
+mat.set_editor_property("two_sided", True)
+mat.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE)
+vc = mel.create_material_expression(mat, unreal.MaterialExpressionVertexColor, -600, 0)
+gain = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -600, 150)
+gain.set_editor_property("r", 1.3)
+mul = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -350, 0)
+mel.connect_material_expressions(vc, "RGB", mul, "A")
+mel.connect_material_expressions(gain, "", mul, "B")
+mel.connect_material_property(mul, "", unreal.MaterialProperty.MP_BASE_COLOR)
+sss = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -350, 250)
+half = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -600, 300)
+half.set_editor_property("r", 0.6)
+mel.connect_material_expressions(mul, "", sss, "A")
+mel.connect_material_expressions(half, "", sss, "B")
+mel.connect_material_property(sss, "", unreal.MaterialProperty.MP_SUBSURFACE_COLOR)
+rough = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -600, 400)
+rough.set_editor_property("r", 0.8)
+mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
+spec = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -600, 500)
+spec.set_editor_property("r", 0.3)
+mel.connect_material_property(spec, "", unreal.MaterialProperty.MP_SPECULAR)
+mel.recompile_material(mat)
+eal.save_loaded_asset(mat)
 
 # ------------------------------------------------------------ 2. 作物の列のメッシュ
 NAMES = ["SM_Crop_%s%s" % (k, v) for k in ("Rice", "Wheat", "Veg", "Dry", "Hydro") for v in ("A", "B")]
