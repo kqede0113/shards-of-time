@@ -91,3 +91,11 @@ Tripo（画像から3D）にそのまま入れられる画像。1枚に1体、�
 | 消えたものの結晶 | items/lost_crystal | 斜め前 | 斜め前の1枚 | 3k三角形 | なし | 中の時計は別メッシュにして結晶を半透明にすると見栄えがよい |
 | リンの声の結晶 | items/voice_crystal | 斜め前 | 斜め前の1枚 | 2k三角形 | なし | 中の鈴は別メッシュにして結晶を半透明にすると見栄えがよい |
 | 木箱 | items/wooden_box | 斜め前 | 斜め前の1枚 | 1k三角形 | なし | ふたは別メッシュにすると開閉できる |
+
+## これから作るモデルは Smart Mesh P2.0（2026-12-02 の方針）
+
+- 時計台・建物・小物・番人の体など、これから Tripo で作るモデルは、Smart Mesh（P シリーズ）の P2.0 で、Quad と目標ポリゴン数を指定してゲーム用メッシュで出す（公式: https://www.tripo3d.ai/product-doc/ai-3d-models/p-series-smart-mesh ）
+- 今の Tripo Studio のツール（MCP の tripo_image_to_model。新しい API キーは作らない）で指定できることを確かめた: `family: smart_mesh`、`model_version: Nexus-v2.0-20260801`（P2）、`quad: true`、`face_limit`（Nexus v2 の上限は Quad で 25,000 面、三角で 50,000 面）
+- 目安（三角形の数）: 建物・時計台 1万〜3万 → Quad の `face_limit` 5,000〜15,000、小物 2千〜8千 → Quad の `face_limit` 1,000〜4,000（Quad 1 面 ≒ 三角 2 つ）
+- テクスチャは今までどおり `texture: true`、`pbr: true`、`texture_quality: standard`（2K）
+- これまでに HD v3.1 で作ったもの（番人の剣、自動販売機）は、そのまま使う

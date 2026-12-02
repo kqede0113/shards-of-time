@@ -7,7 +7,8 @@
 #   SM_World_Terrain.fbx   地形 1.4km × 1.4km（UE の x -900〜+500m、y -700〜+700m）。マテリアルのスロット: Ground（平地・丘）/ Rock（急な斜面・外周の山）
 #   SM_World_Roads.fbx     道（地形に沿わせる）。スロット: Road
 #   SM_Land_<場所>_<時代>.fbx  目印の建物（北の丘の塔、南の給水塔、西の門）を時代ごとに。スロットは時代の色の名前
-#   placements.json        道沿いの区画（建物を置く場所と向き。UE の cm）と、目印の置き場所
+#   placements.json        道の線（UE の cm、高さ付き。UE の PCG が道沿いに建物を置くスプラインになる）、目印の置き場所、
+#                          （参考）道沿いの区画の計算（UE では使わない。PCG に置き換えた）
 #
 # 決まり:
 #   - 4つの時代は同じ土地に重なる。地形と道の形は共通で、マテリアルだけ時代ごとに替える（UE 側）
@@ -299,6 +300,7 @@ for era in PAL:
         export(ob)
         lands.append({"mesh": ob.name, "era": era, "x": lx * 100, "y": ly * 100, "z": round(height(lx, ly) * 100), "yaw": 0})
 
-json.dump({"lots": lots, "landmarks": lands, "palette": PAL, "bounds_m": [X0, X1, Y0, Y1]},
+road_lines = [{"width": w, "points": [[round(x * 100), round(y * 100), round(height(x, y) * 100 + 8)] for x, y in pts]} for pts, w in ROADS]
+json.dump({"lots": lots, "landmarks": lands, "roads": road_lines, "palette": PAL, "bounds_m": [X0, X1, Y0, Y1]},
           open(os.path.join(OUT, "placements.json"), "w", encoding="utf-8"), indent=1)
 print("WORLD lots", len(lots), "landmarks", len(lands))

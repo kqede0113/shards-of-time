@@ -1,6 +1,6 @@
 # 広げた土地（tools/blender/build_world.py の出力 Art/Export/World/）を取り込み、L_TowerStreet に時代ごとに置く（2026-12-02）
 #   地形 1.4km × 1.4km（歩ける範囲はおよそ 1.0km × 1.0km。外周 200m は山）、道、北の丘の塔・南の給水塔・西の門（時代ごと）、
-#   道沿いの区画 139 か所に時代ごとの建物（過去＝Tripo の家、現代＝Tripo のビル、未来＝未来のビル、廃墟＝廃墟の抜け殻）
+#   道沿いの建物は UE の PCG で置く（tools/unreal/setup_world_pcg.py。道のスプラインに沿って、時代ごとの PCG ボリューム）
 #   同じ土地に4つの時代が重なる: 地形と道の形は共通で、時代ごとにマテリアルを替えた4組を置き、タグ Era_* で切り替える
 #   マテリアルは質感のマスター M_SurfaceMaster の子（CC0 のテクスチャ。出典は docs/クレジット.md）
 #   置いたものはフォルダ "World/<時代>"。もう一度流すと置き直す
@@ -171,12 +171,8 @@ n = 0
 for era, mats in ERA_MATS.items():
     put(terrain, 0, 0, 0, 0, era, "World_Terrain_" + era, mats)
     put(roads, 0, 0, 0, 0, era, "World_Roads_" + era, mats)
-    meshes = [unreal.load_asset(p) for p in BLD[era]]
-    for i, l in enumerate(spec["lots"]):
-        put(meshes[l["kind"]], l["x"], l["y"], l["z"], l["yaw"] + 90.0, era, "World_%s_Lot_%03d" % (era, i))
-        n += 1
 for l in spec["landmarks"]:
     put(unreal.load_asset("%s/%s" % (DEST, l["mesh"])), l["x"], l["y"], l["z"], l["yaw"], l["era"], "World_" + l["mesh"][3:])
 unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
-out.append("placed terrain/roads x4, buildings %d, landmarks %d" % (n, len(spec["landmarks"])))
+out.append("placed terrain/roads x4, landmarks %d（道沿いの建物は PCG: tools/unreal/setup_world_pcg.py）" % len(spec["landmarks"]))
 print("\n".join(out))
