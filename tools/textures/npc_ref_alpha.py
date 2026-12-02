@@ -23,13 +23,29 @@ xs = [x for x in range(W) if cols[x] >= 8]
 ys = [y for y in range(H) if rows[y] >= 8]
 x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
 a = a.filter(ImageFilter.MinFilter(5))   # 縁の背景色を少し削る
-out = im.convert("RGBA")
-out.putalpha(a)
+# r19: 背景を近くの服の色で埋める（未来の体の方が服の幅が広い所でも、参照の色が届くように）
+fill = im.copy()
+mask = a.copy()
+for rad in (6, 12, 24, 48, 96):
+    grown = fill.filter(ImageFilter.GaussianBlur(rad))
+    mgrown = mask.filter(ImageFilter.GaussianBlur(rad)).point(lambda v: 255 if v > 8 else 0)
+    norm = mask.filter(ImageFilter.GaussianBlur(rad))
+    # 背景の色が混ざらないよう、前景だけの平均（色 × 前景 ÷ 前景）
+    prem = Image.composite(fill, Image.new("RGB", fill.size, (0, 0, 0)), mask).filter(ImageFilter.GaussianBlur(rad))
+    pp, nn, gg = prem.load(), norm.load(), grown.load()
+    for y in range(H):
+        for x in range(W):
+            k = nn[x, y]
+            if k > 3:
+                r, g, b = pp[x, y]
+                gg[x, y] = (min(255, r * 255 // k), min(255, g * 255 // k), min(255, b * 255 // k))
+    fill = Image.composite(fill, grown, mask)
+    mask = Image.composite(mask, mgrown, mask)
+out = fill.convert("RGBA")
+out.putalpha(255)
 out.save(sys.argv[2])
 # 後ろ用: 色だけ（ぼかして、顔などの細部を消す）。透明の所は周りの色で埋めてからぼかす
-fill = im.copy()
-fill.paste(im.filter(ImageFilter.BoxBlur(25)), mask=Image.eval(a, lambda v: 255 - v))
 blur = fill.filter(ImageFilter.GaussianBlur(14)).convert("RGBA")
-blur.putalpha(a.filter(ImageFilter.MinFilter(9)))
+blur.putalpha(255)
 blur.save(sys.argv[2].replace(".png", "_blur.png"))
 print(x0, y0, x1, y1, W, H)
