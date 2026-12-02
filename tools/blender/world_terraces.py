@@ -332,6 +332,7 @@ def plaza_center(k, era, rng):
             continue
         k.box("Brass" if era == "Past" else ("NeonCyan" if era == "Future" else ring), (x, y, 0.03),
               (2.4 if j % 6 == 0 else 1.2, 0.35, 0.06), (0, 0, a))
+    plaza_dial(k, era, rng)
     for a in (70.0, 110.0, 250.0, 290.0):
         x, y = L(0, 0, a, 20.5, 0)
         f = Frame(k, x, y, a + 90)
@@ -373,6 +374,53 @@ def plaza_center(k, era, rng):
             f.box("RustDark", 3.2, -1.5, 0.3, 0.15, 0.15, 4.0, 80, 0, 20)  # 倒れた街灯
 
 
+
+def plaza_dial(k, era, rng):
+    """r22: 広場の中心の目印。塔のまわり（半径 13m）に、文字盤の 12 の時の柱の環（XII は +x、通り B から塔を見ると正面）。
+    時計回り（上から見て）は角度が増える向き。VI（通り B の口）と IX（苗）とリン・井戸の近くは空ける。
+    過去 = 真鍮の冠の石の柱、現代 = 花時計（低い柱と花の箱）、未来 = 光の柱、廃墟 = 折れた柱と結晶。
+    未来と廃墟だけ、地面に 5 時 59 分で止まった大きな針（FS_001 の補強。説明の文字は置かない）"""
+    R = 13.0
+    for h in range(12):
+        a = 30.0 * h
+        x, y = L(0, 0, a, R, 0)
+        if (x < -10 and abs(y) < 8) or any(math.hypot(x - px, y - py) < 3.0 for px, py in ((-13, 11.5), (18, 0), (0, -13))):
+            continue
+        big = h == 0
+        if era == "Past":
+            k.blk("Stone", x, y, 0, 0.6 if big else 0.42, 0.6 if big else 0.42, 2.0 if big else 1.3, a)
+            k.blk("Brass", x, y, 2.0 if big else 1.3, 0.72 if big else 0.54, 0.72 if big else 0.54, 0.12, a)
+            k.blk("Stone", x, y, 0, 0.8, 0.8, 0.25, a)
+        elif era == "Present":
+            k.cyl("PConcrete", (x, y, 0), 0.26, 0.22, 1.3 if big else 0.9, 12)
+            fx, fy = L(0, 0, a + 4.0, R, 0)
+            k.blk("PConcrete", fx, fy, 0, 1.6, 0.7, 0.45, a + 90)                 # 花の箱（花時計の縁）
+            for j in range(5):
+                px, py = L(0, 0, a + 4.0 + (j - 2) * 1.2, R, 0)
+                k.cyl(("ClothRed", "ClothCream", "ClothGreen", "ClothRed", "ClothCream")[(j + h) % 5], (px, py, 0.45), 0.16, 0.08, 0.22, 6)
+        elif era == "Future":
+            hh = 3.6 if big else 2.4
+            k.cyl("Glass", (x, y, 0), 0.24, 0.24, hh, 12)
+            k.cyl("GlowWhite", (x, y, 0), 0.08, 0.08, hh, 6)
+            k.cyl("MetalDark", (x, y, 0), 0.4, 0.4, 0.2, 12)
+        else:
+            hh = rng.uniform(0.35, 1.3) * (1.4 if big else 1.0)
+            k.box("RStoneDark", (x, y, hh / 2 - 0.05), (0.45, 0.45, hh), (rng.uniform(-12, 12), rng.uniform(-12, 12), a))
+            if big or h in (4, 8):
+                crystal_cluster(_F(k, x, y), 0, 0, 0.0, random.Random(h + 7), 0.9 if big else 0.6, out=0)
+    if era in ("Future", "Ruins"):
+        # 5 時 59 分: 短い針は VI の少し手前（179.5 度）、長い針は XII の少し手前（354 度）。地面から 12cm（歩いて越えられる）
+        for ang, r0, r1, wd in ((179.5, 7.0, 16.0, 0.8), (354.0, 7.0, 19.0, 0.55)):
+            if era == "Future":
+                cx_, cy_ = L(0, 0, ang, (r0 + r1) / 2, 0)
+                k.box("MetalDark", (cx_, cy_, 0.06), (r1 - r0, wd, 0.12), (0, 0, ang))
+                k.box("NeonCyan", (cx_, cy_, 0.125), (r1 - r0 - 0.4, wd * 0.3, 0.02), (0, 0, ang))
+            else:
+                segs = ((r0, r0 + (r1 - r0) * 0.42), (r0 + (r1 - r0) * 0.5, r0 + (r1 - r0) * 0.78), (r0 + (r1 - r0) * 0.84, r1))
+                for i, (a0, a1) in enumerate(segs):   # 割れて 3 つに
+                    cx_, cy_ = L(0, 0, ang + (i - 1) * 0.8, (a0 + a1) / 2, 0)
+                    k.box("RustDark", (cx_, cy_, 0.07), (a1 - a0, wd, 0.12), (rng.uniform(-3, 3), rng.uniform(-4, 4), ang + (i - 1) * 2.5))
+
 def street_breaks(k, era):
     """通り B の見通しを切る（r15）: x -62m と -118m に通りをまたぐ門、通りの端（x -172m）に大きな門。
     階段（RIDGE_STAIRS の x -95 / -135）はさける。柱は歩道の外寄り（|y| 8.6m）"""
@@ -397,8 +445,9 @@ def street_breaks(k, era):
             for s_ in (-1, 1):
                 k.blk("SteelGray", gx, s_ * hw, 0, 0.35, 0.35, h)
             k.blk("SteelGray", gx, 0, h - 0.4, 0.3, 2 * hw + 0.4, 0.4)
-            k.blk("SignWhite", gx, 0, h - 2.2, 0.25, 8.0 if not big else 11.0, 1.6)   # 商店街のアーチの看板
-            k.blk("ClothRed", gx + 0.15, 0, h - 2.0, 0.04, 7.0 if not big else 10.0, 0.25)
+            for s_ in (-1, 1):   # r22: 商店街の看板は柱寄りに 2 枚（真ん中を空けて、奥の塔が見えるように）
+                k.blk("SignWhite", gx, s_ * (hw - 2.6), h - 2.2, 0.25, 4.2, 1.6)
+                k.blk("ClothRed", gx + 0.15, s_ * (hw - 2.6), h - 2.0, 0.04, 3.8, 0.25)
             for i in range(9):   # 吊り旗
                 yy = -hw + 1.0 + i * (2 * hw - 2.0) / 8
                 k.box(("ClothRed", "ClothBlue", "ClothCream")[i % 3], (gx + 1.5, yy, h - 3.2), (0.03, 0.6, 1.1))
@@ -410,8 +459,9 @@ def street_breaks(k, era):
                 k.blk("MetalDark", gx, s_ * hw, 0, 0.6, 0.6, h)
                 k.blk("NeonCyan", gx - 0.31, s_ * hw, 0.4, 0.04, 0.12, h - 0.8)
             k.blk("MetalDark", gx, 0, h - 0.6, 0.6, 2 * hw + 0.6, 0.6)
-            k.blk("Glass", gx, 0, h - 3.0, 0.1, 2 * hw - 2.0, 2.0)          # 光の幕（向こうが少しかすむ）
-            k.blk("NeonCyan", gx - 0.06, 0, h - 3.05, 0.04, 2 * hw - 2.0, 0.06)
+            for s_ in (-1, 1):   # r22: 光の幕は両脇だけ（真ん中を空けて、奥の塔が見えるように）
+                k.blk("Glass", gx, s_ * (hw - 2.4), h - 3.0, 0.1, 3.6, 2.0)
+                k.blk("NeonCyan", gx - 0.06, s_ * (hw - 2.4), h - 3.05, 0.04, 3.6, 0.06)
             k.blk("NeonAmber", gx - 0.06, 0, h - 1.0, 0.04, 2 * hw - 2.0, 0.06)
             if big:
                 k.blk("MetalDark", gx - 1.5, 0, h, 3.6, 2 * hw + 1.5, 1.2)

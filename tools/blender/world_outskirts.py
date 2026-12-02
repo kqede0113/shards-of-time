@@ -111,6 +111,11 @@ def field(k, era, ctx, cx, cy, sx, sy, ang, rng):
                 if w.normal.z < 0:   # r21: 寝かせた斜面は表を上に（裏返しだと当たり判定が天井になり、上れなかった）
                     w.normal_flip()
                 w.material_index = didx
+    # r22: 作物そのもの（稲の株・麦の穂・葉物の玉・枯れた茎・水耕の葉）は UE で HISM で並べる（tools/unreal/place_crops.py）。
+    #   そのために畑の場所・向き・ます目の高さ（地面の面、cm）・種類を placements.json の "fields" に書く
+    ctx.setdefault("fields_out", []).append({"era": era, "slot": slot, "c": [round(cx * 100), round(cy * 100)], "s": [round(sx * 100), round(sy * 100)],
+                                             "ang": round(ang, 2), "n": n, "m": m,
+                                             "z": [[round(hc[ii, jj] * 100) for jj in range(m)] for ii in range(n)]})
     # r16 / r20: 立体のうね・作物。棚田のます目ごとに、そのます目の高さで置く（長い箱を ます目の幅に切る）
     cw = sx / n
 
@@ -125,19 +130,9 @@ def field(k, era, ctx, cx, cy, sx, sy, ang, rng):
         hh = 0.22 if slot != "FieldHydro" else 0.5
         for i in range(int((sy - 1.2) / step)):
             ly = -sy / 2 + 0.6 + (i + 0.5) * step
-            row_boxes(slot if slot != "FieldHydro" else "Metal", ly, off + hh / 2, step * 0.45, hh)
-            if slot == "FieldVeg" and i % 2 == 0:   # 葉の株の盛り上がり
-                for j in range(int((sx - 2) / 1.6)):
-                    px, py = L(cx, cy, ang, -sx / 2 + 1.4 + j * 1.6, ly)
-                    k.box("FieldVeg", (px, py, H(px, py) + off + hh + 0.12), (0.7, 0.6, 0.25), (0, 0, ang + 45))
-    elif slot == "FieldWheat":   # 麦は 80cm の高さの穂の面（ます目ごと）
-        for ii in range(n):
-            for jj in range(m):
-                x, y = L(cx, cy, ang, (lxs[ii] + lxs[ii + 1]) / 2, (lys[jj] + lys[jj + 1]) / 2)
-                k.box("FieldWheat", (x, y, hc[ii, jj] + 0.4), (cw - 0.4, (sy / m) - 0.4, 0.8), (0, 0, ang))
-    elif slot == "FieldPaddy":   # 稲の株の列
-        for i in range(int((sy - 1.2) / 2.0)):
-            row_boxes("FieldVeg", -sy / 2 + 1.0 + i * 2.0, off + 0.2, 0.25, 0.4)
+            # うね（土の盛り上がり）。r22: 葉物の畑のうねも土の色にして、葉は UE の葉物の列（HISM）で立体に
+            row_boxes("FieldSoil" if slot != "FieldHydro" else "Metal", ly, off + hh / 2, step * 0.45, hh)
+    # r22: 麦の 80cm の板と、稲の列の箱はやめた（平板に見えた）。株は UE の HISM（place_crops.py）
     elif slot == "SolarPanel":   # 傾いたパネルの列
         for i in range(int((sy - 2) / 4.0)):
             row_boxes("SolarPanel", -sy / 2 + 2.0 + i * 4.0, 1.1, 2.4, 0.08, (25.0, 0.0, 0.0))

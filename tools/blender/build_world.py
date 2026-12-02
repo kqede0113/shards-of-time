@@ -465,6 +465,7 @@ octx = {"height": height, "road_dist": road_dist, "river_dist": river_dist, "dis
 out_exclude = []
 out_count = {}
 forest = {}
+octx["fields_out"] = []   # r22: 畑の場所とます目の高さ（world_outskirts.field が足す。UE の作物の HISM 用）
 for era in PAL:
     kit, nh, nf, ex, trees = WO.build(era, octx)
     out_count[era] = (nh, nf, len(trees))
@@ -485,7 +486,7 @@ for era in PAL:
 print("OUTSKIRTS houses/fields/trees per era", out_count)
 
 road_lines = [{"width": w, "points": [[round(x * 100), round(y * 100), round(height(x, y) * 100 + 8)] for x, y in pts]} for pts, w in ROADS]
-json.dump({"forest": forest, "outskirts_exclude": [[round(x * 100), round(y * 100), round(r * 100), round(height(x, y) * 100)] for x, y, r in out_exclude], "lots": lots, "landmarks": lands, "town_keep": town_keep, "town_houses_all": [h["key"] for h in houses], "roads": road_lines, "districts": {k: [v[0] * 100, v[1] * 100, v[2] * 100] for k, v in DISTRICTS.items()},
+json.dump({"forest": forest, "fields": octx["fields_out"], "outskirts_exclude": [[round(x * 100), round(y * 100), round(r * 100), round(height(x, y) * 100)] for x, y, r in out_exclude], "lots": lots, "landmarks": lands, "town_keep": town_keep, "town_houses_all": [h["key"] for h in houses], "roads": road_lines, "districts": {k: [v[0] * 100, v[1] * 100, v[2] * 100] for k, v in DISTRICTS.items()},
            "river": [[round(xx * 100), round(river_y(xx) * 100)] for xx in range(int(X0) + 210, int(X1) - 209, 20)], "palette": PAL, "bounds_m": [X0, X1, Y0, Y1]},
           open(os.path.join(OUT, "placements.json"), "w", encoding="utf-8"), indent=1)
 print("WORLD lots", len(lots), "landmarks", len(lands))

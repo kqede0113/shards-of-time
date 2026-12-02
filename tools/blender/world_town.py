@@ -394,9 +394,15 @@ def town_B(era, keep, seed=23):
                 w = r.uniform(6.0, 10.0)
                 if x1 - x - w < 5.0:
                     w = x1 - x
-                d = r.uniform(8, 11)   # 尾根（|y| 22m まで）に収める
+                # r22: 正面の線を通りに沿ってゆるく波打たせる（下がり 0〜3m）。まっすぐな壁にせず、奥へ行くほど曲がって見えるように。
+                #   下がった所は歩道と同じ敷石の前庭にする。奥行きは尾根（|y| 22m まで）に収める
+                back = max(0.0, 1.6 + 1.6 * math.sin((x + w / 2) / 19.0 + (0.0 if s > 0 else 2.2)) + r.uniform(-0.4, 0.4))
+                back = min(back, 3.0)
+                d = min(r.uniform(8, 11), 21.5 - FRONT_Y - back)
+                if back > 0.2:
+                    k.box(walk, (x + w / 2, s * (FRONT_Y + back / 2), 0.04), (w, back, 0.1))
                 # ローカルの -y が通り。+y 側の家は yaw 0（-y が通り）、-y 側は yaw 180
-                place(k, era, x + w / 2, s * FRONT_Y, 0 if s > 0 else 180, w - 0.1, d, r, shop=r.random() < 0.55)
+                place(k, era, x + w / 2, s * (FRONT_Y + back), 0 if s > 0 else 180, w - 0.1, d, r, shop=r.random() < 0.55)
                 x += w
     return k
 
