@@ -26,7 +26,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "Art", "Export", "World")
 os.makedirs(OUT, exist_ok=True)
 X0, X1, Y0, Y1 = -900.0, 500.0, -700.0, 700.0
-STEP = 10.0
+STEP = 5.0   # 段の崖のため 10m → 5m（r13）
 
 # ------------------------------------------------------------------ 道（UE の座標、m）: (点の列, 幅)
 # 配置は docs/map_craft_plan_20261202.png（2026-12-02）に合わせる。図の北 = UE の +X、図の東 = UE の +Y、図の南 = 時計塔の通りの向き（-X）
@@ -35,11 +35,11 @@ STEP = 10.0
 RING_R = 150.0
 RING = [(RING_R * math.cos(2 * math.pi * k / 32), RING_R * math.sin(2 * math.pi * k / 32)) for k in range(33)]
 ROADS = [
-    (RING, 9.0),                                                                       # 環状の道（半径 150m）
-    ([(-190, 0), (-300, 0), (-500, 0), (-860, 0)], 12.0),                              # 南の放射路（時計塔の通りの先、C 鐘楼と駅 → 南の峠）
-    ([(RING_R, 0), (235, 0), (300, 0), (440, 30)], 9.0),                               # 北の放射路（E 書庫と高校 → 北の見晴らし）
-    ([(0, RING_R), (0, 228), (0, 330), (-40, 520)], 9.0),                              # 東の放射路（F 石の環と公園 → 東の丘）
-    ([(0, -RING_R), (0, -215), (0, -420), (-140, -520)], 9.0),                         # 西の放射路（D 水車と川、川を橋で渡る）
+    (RING, 7.0),                                                                       # 環状の道（半径 150m）。r13 で道を細く（9 → 7m）
+    ([(-190, 0), (-300, 0), (-500, 0), (-860, 0)], 9.0),                               # 南の放射路（時計塔の通りの先、C 鐘楼と駅 → 南の峠）
+    ([(RING_R, 0), (235, 0), (300, 0), (440, 30)], 7.0),                               # 北の放射路（E 書庫と高校 → 北の見晴らし）
+    ([(0, RING_R), (0, 228), (0, 330), (-40, 520)], 7.0),                              # 東の放射路（F 石の環と公園 → 東の丘）
+    ([(0, -RING_R), (0, -215), (0, -420), (-140, -520)], 7.0),                         # 西の放射路（D 水車と川、川を橋で渡る）
 ]
 # 地区の平らな広場（中心 x, y、半径 m）。建物は置きすぎない（外は余白と寄り道）
 DISTRICTS = {"C": (-300.0, 0.0, 60.0), "D": (0.0, -215.0, 55.0), "E": (235.0, 0.0, 55.0), "F": (0.0, 228.0, 65.0)}
@@ -101,9 +101,16 @@ def smooth(e0, e1, v):
     return t * t * (3 - 2 * t)
 
 
+import sys as _sys
+_sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import world_terraces as WTR   # 段々の街（r13）: 最上段 0m、段 -7 / -14m、外は -21m の目安で区画と川の谷へ
+
+
 def height(x, y):
-    if TOWN[0] <= x <= TOWN[1] and TOWN[2] <= y <= TOWN[3]:
-        return -0.05
+    c = WTR.core_level(x, y, WTR.SHIFT)
+    if c is not None:
+        return c - 0.05
+    base = WTR.level(x, y, river_y)
     hills = 14.0 * vnoise(x / 140.0, y / 140.0) + 5.0 * vnoise(x / 45.0 + 7, y / 45.0 + 3) - 4.0
     hills = max(0.0, hills)
     amp = smooth(12.0, 70.0, road_dist(x, y)) * smooth(10.0, 80.0, town_dist(x, y)) * smooth(5.0, 50.0, max(0.0, district_dist(x, y)))
@@ -111,12 +118,12 @@ def height(x, y):
     mountain = 0.0 if edge > 200 else ((200.0 - edge) / 200.0) ** 1.7 * 160.0 * (0.75 + 0.5 * vnoise(x / 90.0, y / 90.0))
     # 東の丘（目印の塔を置く）
     hill_n = 22.0 * math.exp(-((x + 40) ** 2 + (y - 520) ** 2) / (2 * 70.0 ** 2))
-    h = -0.05 + hills * amp + mountain + hill_n * smooth(6.0, 30.0, road_dist(x, y) + 6)
+    h = base - 0.05 + hills * amp + mountain + hill_n * smooth(6.0, 30.0, road_dist(x, y) + 6)
     # 川を掘る（土手はなだらかに）。山の中は掘らない
     if mountain < 5.0:
         rd = river_dist(x, y)
         if rd < RIVER_W / 2 + 14.0:
-            h = min(h, -3.0 + 3.0 * smooth(RIVER_W / 2, RIVER_W / 2 + 14.0, rd))
+            h = min(h, base - 3.0 + 3.0 * smooth(RIVER_W / 2, RIVER_W / 2 + 14.0, rd))
     return h
 
 
@@ -124,7 +131,7 @@ def road_height(x, y):
     """道の高さ: 川の上は橋（地面が下がっても、道は 0.4m の高さを保つ）"""
     h = height(x, y)
     if river_dist(x, y) < RIVER_W / 2 + 14.0:
-        h = max(h, 0.4)
+        h = max(h, WTR.level(x, y, river_y) + 0.4)
     return h
 
 
@@ -192,7 +199,7 @@ for pts, w in ROADS:
         for k in range(n + 1):
             t = k / n
             cx, cy = ax + (bx - ax) * t, ay + (by - ay) * t
-            if TOWN[0] + 8 <= cx <= TOWN[1] - 8 and TOWN[2] + 8 <= cy <= TOWN[3] - 8:
+            if math.hypot(cx, cy) < 146.0 or WTR.on_ridge(cx, cy, -4.0):   # 段々の芯と尾根の中は作らない
                 prev = None
                 continue
             l = (cx + px * w / 2, cy + py * w / 2)
@@ -218,8 +225,9 @@ prev = None
 x = X0 + 210.0
 while x <= X1 - 210.0:
     yc = river_y(x)
-    a = bm.verts.new((x, -(yc - RIVER_W / 2 - 4), -1.2))
-    b = bm.verts.new((x, -(yc + RIVER_W / 2 + 4), -1.2))
+    wz = WTR.level(x, yc, river_y) - 1.2   # 川の谷の高さ（r13）
+    a = bm.verts.new((x, -(yc - RIVER_W / 2 - 4), wz))
+    b = bm.verts.new((x, -(yc + RIVER_W / 2 + 4), wz))
     if prev:
         f = bm.faces.new((prev[0], prev[1], b, a))
         for loop, (u, v) in zip(f.loops, ((0, prev[2]), (1, prev[2]), (1, x / 20.0), (0, x / 20.0))):
@@ -409,7 +417,11 @@ for era in PAL:
             keep.append((1 if hh["y"] > 0 else -1, hh["x"] / 100 - hh["half_w"] / 100 - 0.4, hh["x"] / 100 + hh["half_w"] / 100 + 0.4))
     for _m, side, fx, fw, _d in WT.FEATURES.get(era, []):   # 未来・廃墟の Tripo の建物の場所を空ける
         keep.append((side, fx - fw / 2 - 0.4, fx + fw / 2 + 0.4))
-    for part, kit in (("A", WT.town_A(era)), ("B", WT.town_B(era, keep))):
+    for sx in WTR.RIDGE_STAIRS:   # 尾根から段へ下りる階段の口
+        for side in (1, -1):
+            keep.append((side, sx - 2.2, sx + 2.2))
+    parts = [("B", WT.town_B(era, keep))] + [(n, kt) for n, kt in WTR.build(era, river_y, None).items()]
+    for part, kit in parts:
         ob = new_obj_kit("SM_Town_%s_%s" % (part, era), kit)
         export(ob)
         lands.append({"mesh": ob.name, "era": era, "x": 0, "y": 0, "z": 0, "yaw": 0})
@@ -419,3 +431,5 @@ json.dump({"lots": lots, "landmarks": lands, "town_keep": town_keep, "town_house
            "river": [[round(xx * 100), round(river_y(xx) * 100)] for xx in range(int(X0) + 210, int(X1) - 209, 20)], "palette": PAL, "bounds_m": [X0, X1, Y0, Y1]},
           open(os.path.join(OUT, "placements.json"), "w", encoding="utf-8"), indent=1)
 print("WORLD lots", len(lots), "landmarks", len(lands))
+import world_town as _WTc
+print("BUILDINGS generated per era", _WTc.PLACED)

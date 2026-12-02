@@ -28,7 +28,7 @@
   (レンダリング|コンポーネント|ライト|SetIntensity lc (演算|Float|SelectFloat 0.12 (演算|Float|SelectFloat 2.6 3.0 e3) e2))
   (レンダリング|コンポーネント|ライト|SetLightColor lc (演算|カラー|SelectColor "(R=0.55,G=0.66,B=1.0,A=1.0)" (演算|カラー|SelectColor "(R=1.0,G=0.91,B=0.8,A=1.0)" "(R=1.0,G=1.0,B=1.0,A=1.0)" e3) e2))
   (bind fog (クラス|ExponentialHeightFog|Componentを取得 (アクタ|GetActorOfClass "/Script/Engine.ExponentialHeightFog")))
-  (レンダー|コンポーネント|指数関数的高さフォグ|SetFogDensity fog (演算|Float|SelectFloat 0.012 (演算|Float|SelectFloat 0.03 (演算|Float|SelectFloat 0.045 0.05 e2) e1) e0))
+  (レンダー|コンポーネント|指数関数的高さフォグ|SetFogDensity fog (演算|Float|SelectFloat 0.006 (演算|Float|SelectFloat 0.012 (演算|Float|SelectFloat 0.018 0.02 e2) e1) e0))
   (レンダー|コンポーネント|指数関数的高さフォグ|SetFogHeightFalloff fog (演算|Float|SelectFloat 0.2 (演算|Float|SelectFloat 0.25 (演算|Float|SelectFloat 0.3 0.12 e2) e1) e0))
   (レンダー|コンポーネント|指数関数的高さフォグ|SetFogInscatteringColor fog (演算|カラー|SelectColor "(R=0.62,G=0.68,B=0.78,A=1.0)" (演算|カラー|SelectColor "(R=0.9,G=0.6,B=0.42,A=1.0)" (演算|カラー|SelectColor "(R=0.12,G=0.2,B=0.42,A=1.0)" "(R=0.5,G=0.47,B=0.42,A=1.0)" e2) e1) e0))
   (レンダリング|コンポーネント|スカイライト|SetIntensity (クラス|スカイライト|LightComponentを取得 (アクタ|GetActorOfClass "/Script/Engine.SkyLight")) (演算|Float|SelectFloat 1.0 (演算|Float|SelectFloat 0.8 (演算|Float|SelectFloat 0.35 1.9 e2) e1) e0)))

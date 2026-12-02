@@ -17,7 +17,7 @@ MAT = "/Game/ShardsOfTime/Materials/TripoPro"
 FOLDER = "Slice/TripoR12"
 NAMES = ["SM_TP_Present_ClockTower", "SM_TP_Ruins_ClockTower", "SM_TP_Ruins_Bldg_A", "SM_TP_Ruins_Bldg_B",
          "SM_TP_Future_Bldg_A", "SM_TP_Future_Bldg_B", "SM_TP_Present_VendingMachine"]
-FRONT_Y = 11.5
+FRONT_Y = 10.0   # r13: 道を細く
 FEATURES = {"Future": [("SM_TP_Future_Bldg_A", 1, -58.0, 11.8), ("SM_TP_Future_Bldg_B", -1, -96.0, 13.8)],
             "Ruins": [("SM_TP_Ruins_Bldg_A", 1, -82.0, 11.4), ("SM_TP_Ruins_Bldg_B", -1, -124.0, 10.5)]}
 TOWERS = {"SM_Present_ClockTower": "SM_TP_Present_ClockTower", "SM_Ruins_ClockTower": "SM_TP_Ruins_ClockTower"}

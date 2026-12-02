@@ -220,6 +220,27 @@ for era, mats in ERA_MATS.items():
         put(unreal.load_asset(DEST + "/SM_World_River"), 0, 0, 0, 0, era, "World_River_" + era, mats)
 for l in spec["landmarks"]:
     put(unreal.load_asset("%s/%s" % (DEST, l["mesh"])), l["x"], l["y"], l["z"], l["yaw"], l["era"], "World_" + l["mesh"][3:])
+# r13（段々の街）: 町の芯を高さ 0 で覆っていた平らな地面（SM_Common_Ground と CommonGround_<時代>）は、段を塞ぐので隠す。
+# 通り B の南端の先の鐘の丘（過去）と駅の正面（現代）は、坂になった地形の高さへ下ろす
+def terrain_z(era, x, y):
+    for t in sub.get_all_level_actors():
+        if t.get_actor_label() == "World_Terrain_" + era:
+            c = t.static_mesh_component
+            r = c.line_trace_component(unreal.Vector(x, y, 20000), unreal.Vector(x, y, -20000), True, False, False)
+            return r[0].z   # (位置, 法線, 骨, 当たり)
+    return 0.0
+
+
+for a in sub.get_all_level_actors():
+    lab = a.get_actor_label()
+    if lab == "SM_Common_Ground" or lab.startswith("CommonGround_"):
+        a.set_actor_hidden_in_game(True)
+        a.set_actor_enable_collision(False)
+        a.set_is_temporarily_hidden_in_editor(True)
+        a.tags = [t for t in a.tags if not str(t).startswith("Era_")]
+    elif lab in ("SM_Past_BellHill", "SM_Present_StationFacade"):
+        l = a.get_actor_location()
+        a.set_actor_location(unreal.Vector(l.x, l.y, terrain_z("Past" if "Past" in lab else "Present", l.x, l.y)), False, False)
 # 通り（B）の家: 種類ごとに一軒だけ残し（town_keep）、繰り返しの家は消す。空いた所は SM_Town_B_<時代> が埋める
 drop = set(spec.get("town_houses_all", [])) - set(spec.get("town_keep", []))
 nd = 0

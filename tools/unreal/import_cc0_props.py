@@ -143,14 +143,14 @@ PLACE = [
     ("SM_CC0_Planter", -900, -800, 0, 90, "Era_Present"),
     ("SM_CC0_Planter", -900, 800, 0, 90, "Era_Present"),
     # 現代の通り: 自動販売機の横のごみ箱とごみ袋、道のマンホール、店先の花の箱
-    ("SM_CC0_TrashCan", -8900, -980, 15, 0, "Era_Present"),
-    ("SM_CC0_TrashBag", -8800, -1020, 15, 30, "Era_Present"),
-    ("SM_CC0_TrashBag", -8700, -960, 15, -40, "Era_Present"),
+    ("SM_CC0_TrashCan", -8900, -920, 15, 0, "Era_Present"),
+    ("SM_CC0_TrashBag", -8800, -930, 15, 30, "Era_Present"),
+    ("SM_CC0_TrashBag", -8700, -910, 15, -40, "Era_Present"),
     ("SM_CC0_Manhole", -5600, -150, 15, 0, "Era_Present"),
     ("SM_CC0_Manhole", -9600, 200, 15, 0, "Era_Present"),
     ("SM_CC0_Manhole", -14200, -150, 15, 0, "Era_Present"),
-    ("SM_CC0_Planter", -6900, 980, 15, 0, "Era_Present"),
-    ("SM_CC0_Planter", -11200, -980, 15, 0, "Era_Present"),
+    ("SM_CC0_Planter", -6900, 920, 15, 0, "Era_Present"),
+    ("SM_CC0_Planter", -11200, -920, 15, 0, "Era_Present"),
     # 廃墟の大通り: 錆びたごみ箱と、置き去りのごみ袋。建物の影に沈まないよう、日の当たる側（+Y、太陽が来る側）の歩道のふちに置き、
     # 一つは倒れかけに傾ける（2026-12-02 に、影の中で見えなかったので移した）
     ("SM_CC0_TrashCanRust", -6050, 520, 0, 25, "Era_Ruins"),
@@ -197,10 +197,10 @@ for i, x in enumerate(range(-4800, -16500, -1500)):
         y = side * 1080
         for j, mesh in enumerate(B_PAST[k % len(B_PAST)]):
             z = 95 if mesh == "SM_CC0_Basket" else 0
-            PLACE.append((mesh, x + j * 110 + (k % 3) * 60, y - side * j * 40, z, (k * 37) % 360, "Era_Past"))
+            PLACE.append((mesh, x + j * 110 + (k % 3) * 60, side * 900 - side * j * 30, z, (k * 37) % 360, "Era_Past"))   # 歩道（|y| 8〜10m、r13 で家の正面を 10m に）
         if k % 3 != 2:   # 現代は少し間を空ける（店先に何もない所も残す）
             for j, mesh in enumerate(B_PRESENT[k % len(B_PRESENT)]):
-                PLACE.append((mesh, x + 300 + j * 90, side * 1000, 15 + (26 if j and mesh == "SM_CC0_PlasticCrate" else 0), 90 if side > 0 else -90, "Era_Present"))
+                PLACE.append((mesh, x + 300 + j * 90, side * 900, 15 + (26 if j and mesh == "SM_CC0_PlasticCrate" else 0), 90 if side > 0 else -90, "Era_Present"))
 # ---- 未来・廃墟の A（塔の広場）と B（時計塔通り）の飾り（2026-12-02）。"Future/..." のようにフォルダ付きの名前は Meshes/ からの道
 #   未来 = ガラスと光: 案内の立体映像の柱、緑のポッド、操作盤、時報の塔。廃墟 = 結晶と蔦: 結晶の木、枯れた幹、岩、浮いた瓦礫、錆びた車
 PLACE += [
@@ -226,24 +226,25 @@ R_B = [("SM_CC0_Boulder", 0.7), ("SM_CC0_DeadTrunk", 1.0), ("Ruins/SM_Ruins_Crys
 for i, x in enumerate(range(-5600, -16500, -1800)):
     side = 1 if i % 2 else -1
     m, sc = F_B[i % len(F_B)]
-    PLACE.append((m, x, side * 1080, 15, 90 if side > 0 else -90, "Era_Future", sc))
+    PLACE.append((m, x, side * 880, 15, 90 if side > 0 else -90, "Era_Future", sc))
     m, sc = R_B[i % len(R_B)]
-    PLACE.append((m, x - 500, -side * 1050, 0, (i * 53) % 360, "Era_Ruins", sc))
+    PLACE.append((m, x - 500, -side * 880, 0, (i * 53) % 360, "Era_Ruins", sc))
 
 # ---- 塔の広場の植え込みの木（tools/blender/world_town.py の植え込みと同じ位置: 22.5 度ごと、半径 48m と 62m を交互、入口は空ける）
 GAPS = ((0.0, 6.0), (90.0, 6.0), (270.0, 6.0), (180.0, 22.0))
 import math
 for j in range(16):
     a = 22.5 * j + (11.25 if j % 2 else 0)
-    rr = 48 if j % 2 == 0 else 62
-    if any(abs((a - g + 180) % 360 - 180) < h + 4 for g, h in GAPS):
+    rr = 30 if j % 2 == 0 else 38   # r13: 広場は半径 45m（tools/blender/world_terraces.py の plaza_dress と同じ）
+    xx, yy = rr * math.cos(math.radians(a)), rr * math.sin(math.radians(a))
+    if abs(xx - 30) < 5 and yy < -25 or (xx < -20 and abs(yy) < 12):
         continue
     x, y = rr * 100 * math.cos(math.radians(a)), rr * 100 * math.sin(math.radians(a))
     PLACE.append(("SM_CC0_Tree", x, y, 30, a * 3, "Era_Past", 0.3 + 0.04 * (j % 3)))
     PLACE.append(("SM_CC0_Tree", x, y, 50, a * 3 + 40, "Era_Present", 0.27 + 0.03 * (j % 2)))
     PLACE.append(("Future/SM_Future_GreenPod", x, y, 60, a, "Era_Future", 0.55))
     PLACE.append(("Ruins/SM_Ruins_CrystalTree", x, y, 0, a, "Era_Ruins", 0.3) if j % 2 == 0 else ("SM_CC0_DeadTrunk", x, y, 0, a, "Era_Ruins", 1.2))
-    bx, by = (rr - 4.5) * 100 * math.cos(math.radians(a)), (rr - 4.5) * 100 * math.sin(math.radians(a))
+    bx, by = (rr - 3.5) * 100 * math.cos(math.radians(a)), (rr - 4.5) * 100 * math.sin(math.radians(a))
     PLACE.append(("SM_CC0_Bench", bx, by, 0, a + 90, "Era_Present"))
     PLACE.append(("Future/SM_Future_Bench", bx, by, 0, a + 90, "Era_Future"))
 
@@ -286,8 +287,24 @@ PLACE += [("SM_CC0_Bench", -29600, 1450, 0, 180, "Era_Present"), ("SM_CC0_Bench"
 for a in sub.get_all_level_actors():
     if str(a.get_folder_path()).startswith(FOLDER):
         sub.destroy_actor(a)
+TERRAIN = {}
+for a in sub.get_all_level_actors():
+    if a.get_actor_label().startswith("World_Terrain_"):
+        TERRAIN["Era_" + a.get_actor_label()[len("World_Terrain_"):]] = a.static_mesh_component
+
+
+def ground(tag, x, y):
+    """r13: 段々の地形の高さ（その時代の地形だけに光線を当てる）。平らな広場や通り B は 0 に近い"""
+    c = TERRAIN.get(tag)
+    if c is None:
+        return 0.0
+    r = c.line_trace_component(unreal.Vector(x, y, 20000), unreal.Vector(x, y, -20000), True, False, False)
+    return r[0].z + 5.0   # (位置, 法線, 骨, 当たり)
+
+
 for i, row in enumerate(PLACE):
     mesh, x, y, z, yaw, tag = row[:6]
+    z = z + ground(tag, x, y)
     path = "/Game/ShardsOfTime/Meshes/" + mesh if "/" in mesh else "%s/%s" % (DEST, mesh)
     a = sub.spawn_actor_from_object(unreal.load_asset(path), unreal.Vector(x, y, z), unreal.Rotator(0, 0, 0))
     if len(row) > 6:

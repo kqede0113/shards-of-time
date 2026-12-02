@@ -14,7 +14,7 @@ from world_districts import Kit, L
 
 RING_R = 72.0
 STREET_X = (-172.0, -36.0)
-FRONT_Y = 11.5
+FRONT_Y = 10.0   # 道を細く（2026-12-02 r13。前は 11.5）
 GAPS = ((0.0, 6.0), (90.0, 6.0), (270.0, 6.0), (180.0, 22.0))   # 環の入口（角度, 半分の幅）
 # 未来・廃墟の通りに置く Tripo の建物（tools/unreal/import_tripo_r12.py が置く）: (メッシュ, 側, x の中心 m, 幅 m, 奥行き m)。生成の建物はここを空ける
 FEATURES = {"Future": [("SM_TP_Future_Bldg_A", 1, -58.0, 12.0, 11.8), ("SM_TP_Future_Bldg_B", -1, -96.0, 13.9, 13.8)],
@@ -275,7 +275,11 @@ def bldg_ruins(f, w, d, r):
 BUILD = {"Past": house_past, "Present": bldg_present, "Future": bldg_future, "Ruins": bldg_ruins}
 
 
+PLACED = {}   # 時代ごとに建てた家の数（build_world.py が最後に書く）
+
+
 def place(k, era, ox, oy, yaw, w, d, r, shop=False):
+    PLACED[era] = PLACED.get(era, 0) + 1
     f = Frame(k, ox, oy, yaw)
     if era == "Past":
         house_past(f, w, d, r, shop)
@@ -386,10 +390,10 @@ def town_B(era, keep, seed=23):
         for x0, x1 in spans:
             x = x0
             while x1 - x > 3.5:
-                w = r.uniform(6.5, 11.0)
+                w = r.uniform(6.0, 10.0)
                 if x1 - x - w < 5.0:
                     w = x1 - x
-                d = r.uniform(9, 12)
+                d = r.uniform(8, 11)   # 尾根（|y| 22m まで）に収める
                 # ローカルの -y が通り。+y 側の家は yaw 0（-y が通り）、-y 側は yaw 180
                 place(k, era, x + w / 2, s * FRONT_Y, 0 if s > 0 else 180, w - 0.1, d, r, shop=r.random() < 0.55)
                 x += w

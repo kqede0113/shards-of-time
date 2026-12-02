@@ -84,7 +84,7 @@ def pt(x, y, r):
     return p
 
 
-CORE = [pt(x * 100, 0, 10000) for x in (-230, -160, -90, -20, 40)] + [pt(0, 0, 12000)]          # 塔の広場と時計塔の通り
+CORE = [pt(x * 100, 0, 10000) for x in (-230, -160, -90, -20, 40)] + [pt(0, 0, 19000)]          # 塔の広場と時計塔の通り（r13: 段々の街は半径 190m まで）
 RIVER = [pt(x, y, 1800) for x, y in spec["river"]]                                                # 川（半径 18m）
 PADS = [pt(v[0], v[1], v[2] + 1000) for v in spec["districts"].values()]                          # 地区の広場（少し広めに）
 
@@ -146,8 +146,8 @@ def build_graph(era):
 
     rb_n, rb_s = node(unreal.PCGBoundsModifierSettings)
     rb_s.set_editor_property("mode", unreal.PCGBoundsModifierMode.SET)
-    rb_s.set_editor_property("bounds_min", unreal.Vector(-1400, -1400, -1400))
-    rb_s.set_editor_property("bounds_max", unreal.Vector(1400, 1400, 1400))
+    rb_s.set_editor_property("bounds_min", unreal.Vector(-2200, -2200, -2200))   # r13: 道沿いの家並みのぶん広く
+    rb_s.set_editor_property("bounds_max", unreal.Vector(2200, 2200, 2200))
     g.add_edge(spline_sampler(800.0), "Out", rb_n, "In")
 
     def create_points(points):
