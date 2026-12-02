@@ -139,11 +139,13 @@ PLACE = [
     ("SM_CC0_Manhole", -14200, -150, 15, 0, "Era_Present"),
     ("SM_CC0_Planter", -6900, 980, 15, 0, "Era_Present"),
     ("SM_CC0_Planter", -11200, -980, 15, 0, "Era_Present"),
-    # 廃墟の大通り: 錆びたごみ箱と、置き去りのごみ袋
-    ("SM_CC0_TrashCanRust", -6100, -820, 0, 25, "Era_Ruins"),
-    ("SM_CC0_TrashBag", -6000, -760, 0, 70, "Era_Ruins"),
-    ("SM_CC0_TrashCanRust", -12100, 840, 0, 160, "Era_Ruins"),
-    ("SM_CC0_TrashBag", -12000, 900, 0, -20, "Era_Ruins"),
+    # 廃墟の大通り: 錆びたごみ箱と、置き去りのごみ袋。建物の影に沈まないよう、日の当たる側（+Y、太陽が来る側）の歩道のふちに置き、
+    # 一つは倒れかけに傾ける（2026-12-02 に、影の中で見えなかったので移した）
+    ("SM_CC0_TrashCanRust", -6050, 520, 0, 25, "Era_Ruins"),
+    ("SM_CC0_TrashBag", -5940, 470, 0, 70, "Era_Ruins"),
+    ("SM_CC0_TrashBag", -6170, 600, 0, -30, "Era_Ruins"),
+    ("SM_CC0_TrashCanRust", -12100, 540, 0, 160, "Era_Ruins"),
+    ("SM_CC0_TrashBag", -12000, 600, 0, -20, "Era_Ruins"),
 ]
 for a in sub.get_all_level_actors():
     if str(a.get_folder_path()).startswith(FOLDER):
