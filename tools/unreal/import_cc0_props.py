@@ -18,7 +18,8 @@ FOLDER = "Slice/CC0Props"
 NAMES = ["SM_CC0_StreetLamp", "SM_CC0_Bench", "SM_CC0_TrashCan", "SM_CC0_TrashCanRust", "SM_CC0_TrashBag", "SM_CC0_Manhole", "SM_CC0_Planter",
          "SM_CC0_Tree", "SM_CC0_Fern", "SM_CC0_Boulder", "SM_CC0_DeadTrunk",   # 自然の4つは PCG のばらまき用（木は広場の飾りにも使う）
          "SM_CC0_Barrels", "SM_CC0_WineBarrel", "SM_CC0_Crate", "SM_CC0_Crate2", "SM_CC0_Bucket", "SM_CC0_Basket",
-         "SM_CC0_ClayPot", "SM_CC0_WoodTable", "SM_CC0_CafeSet", "SM_CC0_PlasticCrate"]   # 塔の広場（A）と通り（B）の飾り
+         "SM_CC0_ClayPot", "SM_CC0_WoodTable", "SM_CC0_CafeSet", "SM_CC0_PlasticCrate",   # 塔の広場（A）と通り（B）の飾り
+         "SM_CC0_Shrub2", "SM_CC0_Shrub2W", "SM_CC0_Shrub2B", "SM_CC0_Nettle", "SM_CC0_Weed", "SM_CC0_Stump", "SM_CC0_DryBranches"]   # r22: 森の層（forest_layers.py）
 # Saved/cc0_only.txt にカンマ区切りで名前を書くと、取り込み直すメッシュを絞る（"none" なら取り込まず、置き直しだけ）
 ONLY = None
 try:
