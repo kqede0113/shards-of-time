@@ -117,5 +117,6 @@ while x > -17000.0:
         n += 1
     x -= 1600.0
 out.append("placed %d crystal groups" % n)
+unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).save_current_level()   # r19: 外部アクタも確実に保存（再起動で戻っていた）
 unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
 print(chr(10).join(out))

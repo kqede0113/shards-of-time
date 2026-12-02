@@ -40,5 +40,6 @@ for a in sub.get_all_level_actors():
         a.static_mesh_component.set_static_mesh(m)
         a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
         n += 1
+unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).save_current_level()   # r19: 外部アクタも確実に保存（再起動で戻っていた）
 unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
 print("floating rubble swapped on %d actors" % n)

@@ -124,5 +124,6 @@ for mesh, era, (cx, cy), (lx, ly), yaw in PLACE:
     a.set_folder_path(FOLDER)
     if ("DL_Era_" + era) in layers:
         dls.add_actor_to_data_layer(a, layers["DL_Era_" + era])
+unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).save_current_level()   # r19: 外部アクタも確実に保存（再起動で戻っていた）
 unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
 print(chr(10).join(out))

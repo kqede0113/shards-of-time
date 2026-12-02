@@ -169,5 +169,6 @@ for sk, era, dk, (ox, oy), label in NPCS:
         out.append("%s FAILED %s" % (sk, traceback.format_exc()))
 
 
+unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).save_current_level()   # r19: 外部アクタも確実に保存（再起動で戻っていた）
 unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
 print(chr(10).join(out))
