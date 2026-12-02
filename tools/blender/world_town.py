@@ -394,3 +394,52 @@ def town_B(era, keep, seed=23):
                 place(k, era, x + w / 2, s * FRONT_Y, 0 if s > 0 else 180, w - 0.1, d, r, shop=r.random() < 0.55)
                 x += w
     return k
+
+
+# ------------------------------------------------------------------ 区画 C〜F のまわりの町並み・前庭・小道（2026-12-02。参照 map_overview.png / era_*_overview.png）
+#   区画の中心からのローカルの m（tools/blender/world_districts.py と同じ）。道は C・E が x 方向、D・F が y 方向に区画の真ん中を通る
+#   鐘楼・駅・水車小屋・書庫・高校・石の環・池と、区画の木（tools/unreal/import_cc0_props.py の DTREES）を避けて置く
+PAVE = {"Past": "Cobble", "Present": "PTile", "Future": "FConcrete", "Ruins": "Moss"}
+# 道沿いの家並み: (道の向き "x" | "y", 側 +1/-1, 始まり, 終わり)。正面は道から 11m
+ROWS = {"C": [("x", -1, -56, -19), ("x", -1, 5, 52), ("x", 1, -56, -18), ("x", 1, 25, 54)],
+        "D": [("y", -1, -52, -18), ("y", -1, 12, 46), ("y", 1, 4, 46)],
+        "E": [("x", -1, -56, -18), ("x", -1, 17, 54), ("x", 1, 27, 55), ("x", 1, -56, -30)],
+        "F": [("y", 1, -62, -22), ("y", 1, 22, 58)]}
+# 前庭と小道（敷石の長方形）: (中心 x, 中心 y, 幅 x, 幅 y)
+PLAZAS = {"C": [(3, 13.5, 36, 9), (-8, -16.5, 4, 11), (-8, -26, 13, 13)],
+          "D": [(-16, -88, 30, 3.5), (-32, -79, 14, 4), (11, -30, 4, 3)],
+          "E": [(0, -15.5, 10, 9), (2, 17, 12, 10), (-16, 37, 4, 8)],
+          "F": [(16, 0, 10, 3.5), (-14, 6, 18, 3.5), (-34, 18, 3, 8)]}
+
+
+def district_town(dk, era, seed=41):
+    r = random.Random(seed * 13 + sum(map(ord, dk + era)))
+    k = Kit()
+    for cx, cy, sx, sy in PLAZAS[dk]:
+        k.box(PAVE[era], (cx, cy, 0.03), (sx, sy, 0.12))
+    if dk == "F":   # 石の環を巡る小道
+        for j in range(36):
+            a = 10.0 * j
+            x, y = L(34, 0, a, 18.5, 0)
+            k.box(PAVE[era], (x, y, 0.03), (3.4, 2.6, 0.12), (0, 0, a + 90))
+    for axis, side, a0, a1 in ROWS[dk]:
+        p = a0
+        while a1 - p > 4.0:
+            w = r.uniform(6.5, 10.5)
+            if a1 - p - w < 4.5:
+                w = a1 - p
+            d = r.uniform(8.5, 11)
+            mid = p + w / 2
+            if axis == "x":
+                place(k, era, mid, side * 11.0, 0 if side > 0 else 180, w - 0.2, d, r, shop=r.random() < 0.5)
+            else:
+                place(k, era, side * 11.0, mid, -90 if side > 0 else 90, w - 0.2, d, r, shop=r.random() < 0.5)
+            p += w
+    # 道沿いの歩道
+    for axis, side, a0, a1 in ROWS[dk]:
+        c = (a0 + a1) / 2
+        if axis == "x":
+            k.box(PAVE[era], (c, side * 10.1, 0.03), (a1 - a0, 1.8, 0.1))
+        else:
+            k.box(PAVE[era], (side * 10.1, c, 0.03), (1.8, a1 - a0, 0.1))
+    return k

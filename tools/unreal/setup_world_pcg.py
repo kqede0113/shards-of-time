@@ -46,7 +46,7 @@ out = []
 n = 0
 for a in sub.get_all_level_actors():
     lab = a.get_actor_label()
-    if lab.startswith("PCG_WorldLots_") or lab.startswith("PCG_WorldNature_") or str(a.get_folder_path()).startswith("World/Roads"):
+    if lab.startswith("PCG_WorldLots_") or lab.startswith("PCG_WorldNature_") or str(a.get_folder_path()).startswith(("World/Roads", "WorldPCG/")):
         sub.destroy_actor(a)
         n += 1
 for era in ERAS:
@@ -61,7 +61,7 @@ for i, r in enumerate(spec["roads"]):
     p0 = r["points"][0]
     a = sub.spawn_actor_from_class(bp.generated_class(), unreal.Vector(p0[0], p0[1], p0[2]), unreal.Rotator(0, 0, 0))
     a.set_actor_label("WorldRoad_%d" % i)
-    a.set_folder_path("World/Roads")
+    a.set_folder_path("WorldPCG/Roads")   # "World/" は import_world.py が置き直すたびに消すので、別のフォルダにする（2026-12-02）
     a.tags = [unreal.Name("WorldRoad")]
     sp = a.get_component_by_class(unreal.SplineComponent)
     sp.set_override_construction_script(True)   # 置いたアクタの点が、BP のコンストラクションで元（2点）に戻らないように
@@ -218,7 +218,7 @@ for era in ERAS:
     g = build_graph(era)
     v = sub.spawn_actor_from_class(unreal.PCGVolume, CENTER, unreal.Rotator(0, 0, 0))
     v.set_actor_label("PCG_WorldNature_" + era)
-    v.set_folder_path("World/" + era)
+    v.set_folder_path("WorldPCG/" + era)
     v.set_actor_scale3d(unreal.Vector(500.0, 500.0, 200.0))
     v.tags = [unreal.Name("Era_" + era)]
     c = v.get_component_by_class(unreal.PCGComponent)

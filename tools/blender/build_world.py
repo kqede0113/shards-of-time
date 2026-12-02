@@ -382,6 +382,10 @@ for dk, (dcx, dcy, _r) in DISTRICTS.items():
         ob = new_obj_kit("SM_Dist_%s_%s" % (dk, era), WD.BUILDERS[dk](era, H))
         export(ob)
         lands.append({"mesh": ob.name, "era": era, "x": dcx * 100, "y": dcy * 100, "z": round(h0 * 100), "yaw": 0})
+        import world_town as WT0   # 区画のまわりの町並み・前庭・小道
+        ob = new_obj_kit("SM_DistTown_%s_%s" % (dk, era), WT0.district_town(dk, era))
+        export(ob)
+        lands.append({"mesh": ob.name, "era": era, "x": dcx * 100, "y": dcy * 100, "z": round(h0 * 100), "yaw": 0})
 
 # ------------------------------------------------------------------ 塔の広場（A）と通り（B）の町並み（tools/blender/world_town.py）
 #   通りの Tripo の家（Art/Export/World/street_houses.json。tools/unreal/dump_street_houses.py で書く）は、過去・現代で種類ごとに

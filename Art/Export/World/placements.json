@@ -534,7 +534,23 @@
    "yaw": 0
   },
   {
+   "mesh": "SM_DistTown_C_Past",
+   "era": "Past",
+   "x": -30000.0,
+   "y": 0.0,
+   "z": -5,
+   "yaw": 0
+  },
+  {
    "mesh": "SM_Dist_C_Present",
+   "era": "Present",
+   "x": -30000.0,
+   "y": 0.0,
+   "z": -5,
+   "yaw": 0
+  },
+  {
+   "mesh": "SM_DistTown_C_Present",
    "era": "Present",
    "x": -30000.0,
    "y": 0.0,
@@ -550,7 +566,23 @@
    "yaw": 0
   },
   {
+   "mesh": "SM_DistTown_C_Future",
+   "era": "Future",
+   "x": -30000.0,
+   "y": 0.0,
+   "z": -5,
+   "yaw": 0
+  },
+  {
    "mesh": "SM_Dist_C_Ruins",
+   "era": "Ruins",
+   "x": -30000.0,
+   "y": 0.0,
+   "z": -5,
+   "yaw": 0
+  },
+  {
+   "mesh": "SM_DistTown_C_Ruins",
    "era": "Ruins",
    "x": -30000.0,
    "y": 0.0,
@@ -566,7 +598,23 @@
    "yaw": 0
   },
   {
+   "mesh": "SM_DistTown_D_Past",
+   "era": "Past",
+   "x": 0.0,
+   "y": -21500.0,
+   "z": -5,
+   "yaw": 0
+  },
+  {
    "mesh": "SM_Dist_D_Present",
+   "era": "Present",
+   "x": 0.0,
+   "y": -21500.0,
+   "z": -5,
+   "yaw": 0
+  },
+  {
+   "mesh": "SM_DistTown_D_Present",
    "era": "Present",
    "x": 0.0,
    "y": -21500.0,
@@ -582,7 +630,23 @@
    "yaw": 0
   },
   {
+   "mesh": "SM_DistTown_D_Future",
+   "era": "Future",
+   "x": 0.0,
+   "y": -21500.0,
+   "z": -5,
+   "yaw": 0
+  },
+  {
    "mesh": "SM_Dist_D_Ruins",
+   "era": "Ruins",
+   "x": 0.0,
+   "y": -21500.0,
+   "z": -5,
+   "yaw": 0
+  },
+  {
+   "mesh": "SM_DistTown_D_Ruins",
    "era": "Ruins",
    "x": 0.0,
    "y": -21500.0,
@@ -598,7 +662,23 @@
    "yaw": 0
   },
   {
+   "mesh": "SM_DistTown_E_Past",
+   "era": "Past",
+   "x": 23500.0,
+   "y": 0.0,
+   "z": -5,
+   "yaw": 0
+  },
+  {
    "mesh": "SM_Dist_E_Present",
+   "era": "Present",
+   "x": 23500.0,
+   "y": 0.0,
+   "z": -5,
+   "yaw": 0
+  },
+  {
+   "mesh": "SM_DistTown_E_Present",
    "era": "Present",
    "x": 23500.0,
    "y": 0.0,
@@ -614,7 +694,23 @@
    "yaw": 0
   },
   {
+   "mesh": "SM_DistTown_E_Future",
+   "era": "Future",
+   "x": 23500.0,
+   "y": 0.0,
+   "z": -5,
+   "yaw": 0
+  },
+  {
    "mesh": "SM_Dist_E_Ruins",
+   "era": "Ruins",
+   "x": 23500.0,
+   "y": 0.0,
+   "z": -5,
+   "yaw": 0
+  },
+  {
+   "mesh": "SM_DistTown_E_Ruins",
    "era": "Ruins",
    "x": 23500.0,
    "y": 0.0,
@@ -630,7 +726,23 @@
    "yaw": 0
   },
   {
+   "mesh": "SM_DistTown_F_Past",
+   "era": "Past",
+   "x": 0.0,
+   "y": 22800.0,
+   "z": -5,
+   "yaw": 0
+  },
+  {
    "mesh": "SM_Dist_F_Present",
+   "era": "Present",
+   "x": 0.0,
+   "y": 22800.0,
+   "z": -5,
+   "yaw": 0
+  },
+  {
+   "mesh": "SM_DistTown_F_Present",
    "era": "Present",
    "x": 0.0,
    "y": 22800.0,
@@ -646,7 +758,23 @@
    "yaw": 0
   },
   {
+   "mesh": "SM_DistTown_F_Future",
+   "era": "Future",
+   "x": 0.0,
+   "y": 22800.0,
+   "z": -5,
+   "yaw": 0
+  },
+  {
    "mesh": "SM_Dist_F_Ruins",
+   "era": "Ruins",
+   "x": 0.0,
+   "y": 22800.0,
+   "z": -5,
+   "yaw": 0
+  },
+  {
+   "mesh": "SM_DistTown_F_Ruins",
    "era": "Ruins",
    "x": 0.0,
    "y": 22800.0,
