@@ -9,6 +9,10 @@ import unreal
 LOG = os.path.join(unreal.Paths.project_saved_dir(), "walk_slope.txt")
 # 南の道（半径 340m）から、東のうねりの畑を横切り、斜面を上って戻る（cm）
 WAYPOINTS = [(0, -34000), (9000, -38000), (18000, -42000), (26000, -38000), (22000, -30000), (8000, -33000)]
+# r21: Saved/walk_waypoints.txt があれば、その点（"x y" を 1 行ずつ、cm）を歩く（例: 区画 C から尾根の坂を上って町の最上段へ）
+_wp = os.path.join(unreal.Paths.project_saved_dir(), "walk_waypoints.txt")
+if os.path.exists(_wp):
+    WAYPOINTS = [tuple(float(v) for v in l.split()) for l in open(_wp) if l.strip()]
 
 world = unreal.EditorLevelLibrary.get_game_world()
 pawn = unreal.GameplayStatics.get_player_character(world, 0)
