@@ -87,6 +87,8 @@ for a in sub.get_all_level_actors():
     if isinstance(a, unreal.StaticMeshActor) and a.static_mesh_component.static_mesh and \
             a.static_mesh_component.static_mesh.get_name() == "SM_Ruins_Crystal":
         n = swap[k % len(swap)]
+        a.modify()
+        a.static_mesh_component.modify()
         a.static_mesh_component.set_static_mesh(meshes[n])
         s = 2.2 if n.endswith("Shards") else rng.uniform(0.8, 1.15)
         a.set_actor_scale3d(unreal.Vector(s, s, s))

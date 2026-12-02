@@ -37,6 +37,8 @@ n = 0
 for a in sub.get_all_level_actors():
     if isinstance(a, unreal.StaticMeshActor) and a.static_mesh_component.static_mesh and \
             a.static_mesh_component.static_mesh.get_name() == "SM_Ruins_FloatingRubble":
+        a.modify()
+        a.static_mesh_component.modify()
         a.static_mesh_component.set_static_mesh(m)
         a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
         n += 1
