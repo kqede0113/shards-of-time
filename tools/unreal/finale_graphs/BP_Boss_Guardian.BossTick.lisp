@@ -52,6 +52,9 @@
                   (elif (== nx 0)
                     (アニメーション|モンタージュ|MontageStop :self ai :InBlendOutTime 0.35)))))))
         (:then_1
+          (bind swing (or (and s1 (and (>= st 0.45) (< st 0.95))) (or (and s2 (and (>= st 0.55) (< st 1.25))) (and s3 (and (>= st 1.05) (< st 1.5))))))
+          (コンポーネント|アクティベート|SetActive :self (変数|デフォルト|TrailRを取得) :bNewActive swing :bReset false)
+          (コンポーネント|アクティベート|SetActive :self (変数|デフォルト|TrailLを取得) :bNewActive swing :bReset false)
           (変数|デフォルト|SetDidHit (演算|ブーリアン|ANDBoolean (演算|ブーリアン|NOTBoolean changed) (演算|ブーリアン|ORBoolean didhit hit2)))
           (変数|デフォルト|SetCombo (ユーティリティ|オペレータ|加算する combo (演算|Integer|SelectInt 1 0 (演算|ブーリアン|ANDBoolean s0 changed))))
           (変数|デフォルト|SetStateTime (演算|Float|SelectFloat 0.0 st changed))

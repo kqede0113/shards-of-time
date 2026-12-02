@@ -7,7 +7,7 @@ import os
 import unreal
 
 MARGIN = 2.0
-KEEP_DEG = 20.0
+KEEP_DEG = 30.0
 APE = unreal.AnimPoseExtensions
 W = unreal.AnimPoseSpaces.WORLD
 A = "/Game/ShardsOfTime/Characters/Boss/Anims/"
@@ -15,10 +15,16 @@ A = "/Game/ShardsOfTime/Characters/Boss/Anims/"
 CLIPS = [("A_Guardian_Slash", 0.85, 3.6), ("A_Guardian_Dash", 0.15, 2.0), ("A_Guardian_Ring", 0.0, 2.5)]
 BLADES = {"BladeR": ("hand_r", 105.0), "BladeL": ("hand_l", 74.0)}
 mode = ""
+extra = None
 try:
     mode = open(os.path.join(unreal.Paths.project_saved_dir(), "blade_floor_check.txt")).read().strip()
 except Exception:
     pass
+# "regrip <名前> <X 度> <Y 度> <Z cm>": 握りを直してから（手の骨に対する刃の向きを X/Y に回し、刃の軸に沿って Z ずらす）、床を確かめて直す
+if mode.startswith("regrip"):
+    _, en, ex, ey, ez = mode.split()
+    extra = (en, float(ex), float(ey), float(ez))
+    mode = "apply"
 
 bp = unreal.load_asset("/Game/ShardsOfTime/Blueprints/BP_Boss_Guardian")
 sub = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
@@ -58,6 +64,11 @@ def lowest(name, rel):
 out = []
 for name, c in comps.items():
     rel = unreal.Transform(c.get_editor_property("relative_location"), c.get_editor_property("relative_rotation"), unreal.Vector(1, 1, 1))
+    if extra and extra[0] == name:
+        rel = unreal.Transform(unreal.Vector(0, 0, extra[3]), unreal.Rotator(roll=extra[1], pitch=extra[2], yaw=0.0), unreal.Vector(1, 1, 1)).multiply(rel)
+        c.set_editor_property("relative_location", rel.translation)
+        c.set_editor_property("relative_rotation", rel.rotation.rotator())
+        out.append("%s 握りを直した: X %+g 度、Y %+g 度、刃の軸に沿って %+g cm" % (name, extra[1], extra[2], extra[3]))
     z, clip, t = lowest(name, rel)
     out.append("%s 今の握り: 一番低い %.1f cm（%s %.2f 秒）" % (name, z, clip, t))
     if mode == "apply" and z < MARGIN:
