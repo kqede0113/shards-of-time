@@ -92,7 +92,7 @@ sub = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 # (メッシュ, 時代, 区画の中心 m, 区画の中のローカルの位置 m, 向き 度)
 PLACE = [("SM_TP_Present_Station", "Present", (-300.0, 0.0), (4.0, 25.0), 0.0),
          ("SM_TP_Past_WaterMill", "Past", (0.0, -215.0), (-32.0, -88.0), 0.0),
-         ("SM_TP_Present_HighSchool", "Present", (235.0, 0.0), (2.0, 30.0), 0.0),
+         ("SM_TP_Present_HighSchool", "Present", (235.0, 0.0), (2.0, 30.0), 180.0),   # 正面（玄関と時計）を広場（-y）へ。写真で確かめた
          ("SM_TP_Past_Archive", "Past", (235.0, 0.0), (0.0, -27.0), 180.0)]
 YAW = {}
 try:
@@ -125,5 +125,4 @@ for mesh, era, (cx, cy), (lx, ly), yaw in PLACE:
     if ("DL_Era_" + era) in layers:
         dls.add_actor_to_data_layer(a, layers["DL_Era_" + era])
 unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
-print("
-".join(out))
+print(chr(10).join(out))

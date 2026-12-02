@@ -32,6 +32,7 @@ class Kit:
         self.slots = []
         self.crystal_faces = []
         self.crystal_h = {}
+        self.uv_over = {}   # 頂点 → UV（畑のうねを畑の向きにそろえる。r14-2）
 
     def idx(self, s):
         if s not in self.slots:
@@ -125,6 +126,10 @@ class Kit:
         for f in bm.faces:
             n = f.normal
             ax = max(range(3), key=lambda i: abs(n[i]))
+            if self.uv_over and all(lp.vert in self.uv_over for lp in f.loops):
+                for lp in f.loops:
+                    lp[uvl].uv = self.uv_over[lp.vert]
+                continue
             for lp in f.loops:
                 c = lp.vert.co
                 u, v = ((c.y, c.z), (c.x, c.z), (c.x, c.y))[ax]

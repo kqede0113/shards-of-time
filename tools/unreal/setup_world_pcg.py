@@ -28,16 +28,20 @@ TP = "/Game/ShardsOfTime/Meshes/TripoPro/"
 ERAS = {
     "Past": {"big": ([(CC0 + "SM_CC0_Tree", 1)], 0.0014, (0.40, 0.65)),
              "small": ([(CC0 + "SM_CC0_Fern", 3), (CC0 + "SM_CC0_Boulder", 1)], 0.0040, (0.7, 1.4)),
+             "forest": ([(CC0 + "SM_CC0_Tree", 1)], 0.0060, (0.45, 0.80)),
              "lamp": (TP + "SM_TP_Past_Lantern", 4000.0)},
     "Present": {"big": ([(CC0 + "SM_CC0_Tree", 1)], 0.0010, (0.38, 0.60)),
                 "small": ([(CC0 + "SM_CC0_Fern", 1), (CC0 + "SM_CC0_Boulder", 1)], 0.0018, (0.7, 1.2)),
+                "forest": ([(CC0 + "SM_CC0_Tree", 1)], 0.0045, (0.42, 0.72)),
                 "lamp": (TP + "SM_TP_Present_StreetLamp", 3500.0)},
     "Future": {"big": None,
                "small": ([("/Game/ShardsOfTime/Meshes/Future/SM_Future_GreenPod", 1)], 0.0007, (0.8, 1.2)),
+               "forest": ([(CC0 + "SM_CC0_Tree", 1)], 0.0025, (0.40, 0.60)),   # 未来は外周に残した緑地帯だけ
                "lamp": ("/Game/ShardsOfTime/Meshes/Future/SM_Future_StreetLamp", 3000.0)},
     "Ruins": {"big": ([(CC0 + "SM_CC0_DeadTrunk", 1)], 0.0012, (0.8, 1.6)),
               "small": ([("/Game/ShardsOfTime/Meshes/Ruins/SM_Ruins_RubblePile", 2), ("/Game/ShardsOfTime/Meshes/Ruins/SM_Ruins_Crystal", 2),
                          (CC0 + "SM_CC0_Boulder", 1)], 0.0028, (0.7, 1.3)),
+              "forest": ([(CC0 + "SM_CC0_DeadTrunk", 3), (CC0 + "SM_CC0_Tree", 1)], 0.0030, (0.8, 1.5)),   # 枯れた森に、ところどころ生き残った木
               "lamp": ("/Game/ShardsOfTime/Meshes/Ruins/SM_Ruins_Pole", 6000.0)},
 }
 out = []
@@ -162,13 +166,13 @@ def build_graph(era):
     g.add_edge(create_points(CORE + RIVER + PADS), "Out", avoid_all, "In")
     avoid_lamp = create_points(CORE + RIVER)
 
-    def keep_outside(src, target):
+    def keep_outside(src, target, pin="Out"):
         dn, ds = node(unreal.PCGDistanceSettings)
         ds.set_editor_property("source_shape", unreal.PCGDistanceShape.CENTER)
         ds.set_editor_property("target_shape", unreal.PCGDistanceShape.SPHERE_BOUNDS)
         ds.set_editor_property("output_to_attribute", True)
         ds.set_editor_property("maximum_distance", 50000.0)
-        g.add_edge(src, "Out", dn, "Source")
+        g.add_edge(src, pin, dn, "Source")
         g.add_edge(target, "Out", dn, "Target")
         fn, fs = node(unreal.PCGAttributeFilteringRangeSettings)
         sel = unreal.PCGAttributePropertyInputSelector()
@@ -202,6 +206,21 @@ def build_graph(era):
         g.add_edge(sn, "Out", tn, "In")
         spawner(keep_outside(tn, avoid_all), "InsideFilter", meshes)
 
+    # r14-2: 森（濃い塊）。位置は Blender で、山すそほど濃く、ノイズで塊にして決めた（world_outskirts.forest_points → placements.json の forest）
+    if cfg.get("forest") and spec.get("forest", {}).get(era):
+        meshes, _dens, (smin, smax) = cfg["forest"]
+        base = (smin + smax) / 2
+        fpts = []
+        for x, y, z, sc, yw in spec["forest"][era]:
+            p = unreal.PCGPoint()
+            p.set_editor_property("transform", unreal.Transform(unreal.Vector(x, y, z - 20), unreal.Rotator(roll=0.0, pitch=0.0, yaw=yw),
+                                                                unreal.Vector(base * sc, base * sc, base * sc)))
+            p.set_editor_property("density", 1.0)
+            p.set_editor_property("seed", (x * 31 + y * 17) & 0x7FFFFFFF)
+            fpts.append(p)
+        spawner(create_points(fpts), "Out", meshes)
+        out.append("forest %s %d trees" % (era, len(fpts)))
+
     lamp_mesh, lamp_step = cfg["lamp"]
     ln, ls = node(unreal.PCGTransformPointsSettings)
     ls.set_editor_property("offset_min", unreal.Vector(0, 700, 0))
@@ -220,7 +239,7 @@ for era in ERAS:
     v = sub.spawn_actor_from_class(unreal.PCGVolume, CENTER, unreal.Rotator(0, 0, 0))
     v.set_actor_label("PCG_WorldNature_" + era)
     v.set_folder_path("WorldPCG/" + era)
-    v.set_actor_scale3d(unreal.Vector(500.0, 500.0, 200.0))
+    v.set_actor_scale3d(unreal.Vector(700.0, 700.0, 300.0))   # r14-2: 山すその森まで（x -900〜+500m、y -700〜+700m）
     v.tags = [unreal.Name("Era_" + era)]
     c = v.get_component_by_class(unreal.PCGComponent)
     c.set_graph(g)

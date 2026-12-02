@@ -103,35 +103,37 @@ C(g, "", gpow, "Base")
 gp_exp = E(unreal.MaterialExpressionConstant, -1750, 950, r=1.6)
 C(gp_exp, "", gpow, "Exp")
 
-# 内部のカケラ模様（ボロノイ）と、時計の文字盤（ワールドの xz に投影）
-wp = E(unreal.MaterialExpressionWorldPosition, -2600, 1300)
-noise = E(unreal.MaterialExpressionNoise, -2300, 1300, scale=0.012, levels=1, output_min=0.0, output_max=1.0,
+# 内部のカケラ模様（ボロノイ）と、時計の文字盤。r14-4 改: 大きさに関係なく見えるよう、物の中の位置（0〜1）に投影する
+#   （ワールドの座標だと、道の小さな欠片ではセルも文字盤も大きすぎて単色に見えた）
+lrel = op(unreal.MaterialExpressionSubtract, -2400, 1250, lp, lb, bo="Min")
+lpn = op(unreal.MaterialExpressionDivide, -2250, 1250, lrel, lb, bo="Extents")
+vk = E(unreal.MaterialExpressionConstant, -2250, 1350, r=4.0)
+vpos = op(unreal.MaterialExpressionMultiply, -2150, 1300, lpn, vk)
+noise = E(unreal.MaterialExpressionNoise, -2000, 1300, scale=1.0, levels=1, output_min=0.0, output_max=1.0,
           noise_function=unreal.NoiseFunction.NOISEFUNCTION_VORONOI_ALU, turbulence=False)
-C(wp, "", noise, "Position")
-inv = E(unreal.MaterialExpressionOneMinus, -2100, 1300)
+C(vpos, "", noise, "Position")
+inv = E(unreal.MaterialExpressionOneMinus, -1900, 1300)
 C(noise, "", inv, "")
-shard = E(unreal.MaterialExpressionPower, -1950, 1300)
+shard = E(unreal.MaterialExpressionPower, -1800, 1300)
 C(inv, "", shard, "Base")
-shard_e = E(unreal.MaterialExpressionConstant, -2100, 1400, r=8.0)
+shard_e = E(unreal.MaterialExpressionConstant, -1900, 1400, r=6.0)
 C(shard_e, "", shard, "Exp")
-wxz = E(unreal.MaterialExpressionComponentMask, -2400, 1550, r=True, g=False, b=True, a=False)
-C(wp, "", wxz, "")
-dscale = E(unreal.MaterialExpressionConstant, -2400, 1650, r=0.004)
-duv = op(unreal.MaterialExpressionMultiply, -2250, 1550, wxz, dscale)
-dial_s = E(unreal.MaterialExpressionTextureSample, -2100, 1550, texture=dial)
+duv = E(unreal.MaterialExpressionComponentMask, -2100, 1550, r=True, g=False, b=True, a=False)
+C(lpn, "", duv, "")
+dial_s = E(unreal.MaterialExpressionTextureSample, -1950, 1550, texture=dial)
 C(duv, "", dial_s, "UVs")
-dial_r = E(unreal.MaterialExpressionComponentMask, -1900, 1550, r=True, g=False, b=False, a=False)
+dial_r = E(unreal.MaterialExpressionComponentMask, -1800, 1550, r=True, g=False, b=False, a=False)
 C(dial_s, "RGB", dial_r, "")
-dial_k = E(unreal.MaterialExpressionConstant, -1900, 1650, r=0.6)
-dial_w = op(unreal.MaterialExpressionMultiply, -1750, 1550, dial_r, dial_k)
+dial_k = E(unreal.MaterialExpressionConstant, -1800, 1650, r=0.9)
+dial_w = op(unreal.MaterialExpressionMultiply, -1700, 1550, dial_r, dial_k)
 pattern = op(unreal.MaterialExpressionAdd, -1600, 1400, shard, dial_w)
 
 # 根元のひび（先へ行くほど消える）
-wxy = E(unreal.MaterialExpressionComponentMask, -2400, 1800, r=True, g=True, b=False, a=False)
-C(wp, "", wxy, "")
-cscale = E(unreal.MaterialExpressionConstant, -2400, 1900, r=0.006)
-cuv = op(unreal.MaterialExpressionMultiply, -2250, 1800, wxy, cscale)
-crk = E(unreal.MaterialExpressionTextureSample, -2100, 1800, texture=cracks)
+cxy = E(unreal.MaterialExpressionComponentMask, -2100, 1800, r=True, g=True, b=False, a=False)
+C(lpn, "", cxy, "")
+cscale = E(unreal.MaterialExpressionConstant, -2100, 1900, r=1.5)
+cuv = op(unreal.MaterialExpressionMultiply, -2000, 1800, cxy, cscale)
+crk = E(unreal.MaterialExpressionTextureSample, -1950, 1800, texture=cracks)
 C(cuv, "", crk, "UVs")
 crk_r = E(unreal.MaterialExpressionComponentMask, -1900, 1800, r=True, g=False, b=False, a=False)
 C(crk, "RGB", crk_r, "")
@@ -139,7 +141,7 @@ one_g = E(unreal.MaterialExpressionOneMinus, -1900, 1950)
 C(g, "", one_g, "")
 base_band = E(unreal.MaterialExpressionPower, -1750, 1950)
 C(one_g, "", base_band, "Base")
-bb_e = E(unreal.MaterialExpressionConstant, -1900, 2050, r=4.0)
+bb_e = E(unreal.MaterialExpressionConstant, -1900, 2050, r=3.0)
 C(bb_e, "", base_band, "Exp")
 crack = op(unreal.MaterialExpressionMultiply, -1600, 1850, crk_r, base_band)
 
@@ -191,18 +193,21 @@ mel.recompile_material(m)
 eal.save_loaded_asset(m)
 
 # 今の水晶の MI の親を付け替え、時代と役ごとの色
-MIS = {"/Game/ShardsOfTime/Materials/Ruins/MI_RCrystal": ((0.35, 0.62, 0.95), (0.03, 0.1, 0.28), (0.55, 0.9, 1.0), 2.5),
-       "/Game/ShardsOfTime/Materials/Ruins/MI_RCrystalDeep": ((0.18, 0.3, 0.75), (0.02, 0.04, 0.2), (0.35, 0.55, 1.0), 2.0),
-       "/Game/ShardsOfTime/Materials/Ruins/MI_RCrystalClear": ((0.75, 0.9, 1.0), (0.06, 0.14, 0.3), (0.8, 0.97, 1.0), 2.0),
-       "/Game/ShardsOfTime/Materials/Future/MI_FCrystal": ((0.4, 0.85, 1.0), (0.02, 0.15, 0.3), (0.6, 1.0, 1.0), 3.5)}
+# r14-4 調整: 昼の廃墟で発光が強すぎて白く飛んだので、発光・ふち・模様を下げ、色を濃くした（Tint, GlowBase, GlowTip, 発光, ふち, 模様）
+MIS = {"/Game/ShardsOfTime/Materials/Ruins/MI_RCrystal": ((0.22, 0.5, 0.95), (0.02, 0.07, 0.22), (0.3, 0.72, 1.0), 0.6, 1.2, 0.9),
+       "/Game/ShardsOfTime/Materials/Ruins/MI_RCrystalDeep": ((0.1, 0.22, 0.75), (0.01, 0.03, 0.16), (0.2, 0.4, 1.0), 0.5, 1.0, 0.8),
+       "/Game/ShardsOfTime/Materials/Ruins/MI_RCrystalClear": ((0.55, 0.8, 1.0), (0.03, 0.09, 0.22), (0.5, 0.85, 1.0), 0.5, 1.0, 0.8),
+       "/Game/ShardsOfTime/Materials/Future/MI_FCrystal": ((0.25, 0.75, 1.0), (0.01, 0.1, 0.25), (0.3, 0.9, 1.0), 1.4, 1.6, 1.0)}
 out = []
-for p, (tc, gb, gt, gi) in MIS.items():
+for p, (tc, gb, gt, gi, ri, pi) in MIS.items():
     mi = unreal.load_asset(p)
     mel.set_material_instance_parent(mi, m)
     mel.set_material_instance_vector_parameter_value(mi, "Tint", unreal.LinearColor(*tc, 1))
     mel.set_material_instance_vector_parameter_value(mi, "GlowBase", unreal.LinearColor(*gb, 1))
     mel.set_material_instance_vector_parameter_value(mi, "GlowTip", unreal.LinearColor(*gt, 1))
     mel.set_material_instance_scalar_parameter_value(mi, "GlowIntensity", gi)
+    mel.set_material_instance_scalar_parameter_value(mi, "RimIntensity", ri)
+    mel.set_material_instance_scalar_parameter_value(mi, "PatternIntensity", pi)
     mel.update_material_instance(mi)
     eal.save_loaded_asset(mi)
     out.append(p.split("/")[-1])

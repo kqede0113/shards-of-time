@@ -81,9 +81,16 @@ for name in NAMES:
     mel.update_material_instance(mi)
     eal.save_loaded_asset(mi)
     m = unreal.load_asset("%s/%s" % (DEST, name))
-    for i in range(len(m.get_editor_property("static_materials"))):
-        m.set_material(i, mi)
-    m.set_editor_property("nanite_settings", unreal.MeshNaniteSettings(enabled=True))
+    crystal = False
+    for i, sm in enumerate(m.get_editor_property("static_materials")):
+        if str(sm.get_editor_property("material_slot_name")).startswith("CrystalBlue"):
+            # r14-4: 焼き込まれていた水晶を分けたスロット（tools/blender/split_tripo_crystal.py）に、新しい水晶のマテリアル
+            m.set_material(i, unreal.load_asset("/Game/ShardsOfTime/Materials/Ruins/MI_RCrystal"))
+            crystal = True
+        else:
+            m.set_material(i, mi)
+    # 半透明（水晶）のスロットがあるメッシュは Nanite にしない（Nanite は半透明を描けない）。どれも 3 万三角以下
+    m.set_editor_property("nanite_settings", unreal.MeshNaniteSettings(enabled=not crystal))
     bs = m.get_editor_property("body_setup")
     if bs:
         bs.set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)

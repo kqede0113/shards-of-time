@@ -125,3 +125,32 @@ Tripo（画像から3D）にそのまま入れられる画像。1枚に1体、�
 - `tools/blender/qa_models.py` で、UE に出した FBX 8 つを `qa_check.py --profile game` にかけた
 - 直したもの（`tools/blender/mesh_cleanup.py` を変換のときに通す）: 同じ位置の頂点、つぶれた面、重なった同じ面、はぐれた頂点、面の向きのそろえ。自販機は、はぐれた頂点が大きさの計算を狂わせていて実際は 0.6m 幅だったので、掃除を大きさ合わせの前にして 0.68×0.94×1.85m にした
 - 認めた（直していない）もの: 面の巻き方のずれ・重なった面（AI メッシュの閉じていない所。直すにはリトポと焼き直しが要る）→ その代わり、Tripo の r12 の MI と番人の MI だけ両面描画にして、穴に見えないようにした。廃墟の浮いた小さな部品は蔦・瓦礫・結晶の作り込み。「テクスチャのファイルが無い」は Blender の中の参照で、UE は _tex/ を取り込むので関係ない
+
+## 2026-12-02 r14: 目立つ建物 4 つと NPC（Tripo の使用 r14 で 17 回、r12 からの通算 26 回）
+
+### 建物（文字から 3D、4 回）
+
+設定は r12 と同じ Smart Mesh P2.0（`Nexus-v2.0-20260801`、`quad`、`texture`、`pbr`、`standard`）、`face_limit` 10,000〜15,000。
+`tools/blender/convert_tripo_fit.py` に `TRIPO_WEATHER=1` を付けて、blender-skills の smart_material（角の擦れ・汚れ・埃）を掛けてから色・ラフネス・メタリックを 2K に焼き直した（bake_maps、GPU）。
+取り込みは `tools/unreal/import_tripo_r14.py`（向きの直しは Saved/tripo_r14_yaw.txt）。Blender の手組みの同じ建物は `world_districts.TRIPO_LANDMARKS` で外した。
+
+| UE での名前 | 時代・場所 | 大きさ | 面（四角+三角） | 三角に直すと |
+|---|---|---|---|---|
+| SM_TP_Present_Station | 現代・区画 C（駅） | 12.6×13×6.9m | 11,580 | 21,155 |
+| SM_TP_Past_WaterMill | 過去・区画 D（水車小屋） | 11.9×12×14m | 13,319 | 23,746 |
+| SM_TP_Present_HighSchool | 現代・区画 E（学校） | 43.7×16.6×18m | 16,293 | 28,990 |
+| SM_TP_Past_Archive | 過去・区画 E（記録館） | 25.5×14.8×22m | 12,901 | 21,907 |
+
+### NPC（画像から 3D 8 回 + 骨入れ 5 回）
+
+参照画像は `Art/Reference/npc/tripo/`（未来の文と咲は `tripo_aged/` の白髪を強めた版。`tools/textures/age_npc_ref.py`）。`face_limit` 10,000。
+骨入れは `tripo_rig_model`（`biped`、`spec: unreal`）。モデルと骨入れのタスクの ID は `Saved/tripo_r14_npc.json`。
+
+| 人 | 3D | 骨 |
+|---|---|---|
+| 未来の咲（加齢）・透・和久・文（加齢） | できた | 入れた |
+| 過去の凪 | できた | 入れた |
+| 過去の拓・恵・灯 | できた | クレジット切れで未 |
+| 現代・廃墟の 8 人 | クレジット切れで未（画像のアップロードまで済み） | ― |
+
+- 2026-12-02 19:10 ごろ、Tripo のクレジットが足りなくなった（`insufficient_balance`）。残りは、クレジットが戻ってから `tripo_get_model_task_by_idempotency_key` で前の key（`sot-r14-npc-<名前>`、骨は `sot-r14-npc-rig-<名前>`）に何も無いことを確かめて、末尾に `-2` を付けた key で投げ直す

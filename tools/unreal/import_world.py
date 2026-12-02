@@ -17,6 +17,7 @@ SRC = os.path.join(REPO, "Art", "Export", "World")
 TEXSRC = os.path.join(REPO, "Art", "CC0", "polyhaven_tex")
 DEST = "/Game/ShardsOfTime/Meshes/World"
 TEX = "/Game/ShardsOfTime/Textures/Surfaces"
+FIELDSRC = os.path.join(REPO, "Art", "Textures", "Fields")
 MAT = "/Game/ShardsOfTime/Materials/World"
 SURF = "/Game/ShardsOfTime/Materials/Surfaces/"
 at = unreal.AssetToolsHelpers.get_asset_tools()
@@ -65,7 +66,8 @@ def tex_set(aid):
         p = "%s/T_%s_%s" % (TEX, aid, key)
         if not eal.does_asset_exist(p):
             t = unreal.AssetImportTask()
-            t.filename = os.path.join(TEXSRC, aid, "%s_%s_2k.jpg" % (aid, suffix))
+            src = FIELDSRC if os.path.isdir(os.path.join(FIELDSRC, aid)) else TEXSRC   # 自作の田畑（tools/textures/make_field_textures.py）
+            t.filename = os.path.join(src, aid, "%s_%s_2k.jpg" % (aid, suffix))
             t.destination_path = TEX
             t.destination_name = "T_%s_%s" % (aid, key)
             t.automated = True
@@ -107,16 +109,25 @@ def mi(name, parent, tex=None, color=None, tiling=None, weight=None, amount=None
 MASTER = SURF + "M_SurfaceMaster"
 ERA_MATS = {
     # 地形の平地・丘、急な斜面と山、道
-    "Past": {"Ground": mi("MI_World_Past_Ground", MASTER, "aerial_grass_rock", (0.62, 0.66, 0.45), 0.8, 1.0, 0.85),
+    # r14-2: 地面を 草（Ground）/ 乾いた草地（Meadow）/ 土（Dirt）/ 岩（Rock）に塗り分ける（build_world.py の地形）
+    "Past": {"Ground": mi("MI_World_Past_Ground", MASTER, "leafy_grass", (0.5, 0.52, 0.42), 3.0, 1.0, 0.85),
+             "Meadow": mi("MI_World_Past_Meadow", MASTER, "aerial_grass_rock", (0.6, 0.58, 0.42), 0.8, 1.0, 0.85),
+             "Dirt": mi("MI_World_Past_Dirt", MASTER, "dirt", (0.55, 0.48, 0.4), 2.0, 1.0, 0.8),
              "Rock": mi("MI_World_Past_Rock", MASTER, "aerial_rocks_02", (0.62, 0.58, 0.5), 0.15, 1.0, 0.8),
              "Road": mi("MI_World_Past_Road", MASTER, "aerial_mud_1", (0.55, 0.46, 0.36), 0.5, 1.0, 0.8)},
-    "Present": {"Ground": mi("MI_World_Present_Ground", MASTER, "aerial_grass_rock", (0.5, 0.52, 0.42), 0.8, 1.0, 0.6),
+    "Present": {"Ground": mi("MI_World_Present_Ground", MASTER, "leafy_grass", (0.46, 0.5, 0.42), 3.0, 1.0, 0.8),
+                "Meadow": mi("MI_World_Present_Meadow", MASTER, "aerial_grass_rock", (0.52, 0.52, 0.42), 0.8, 1.0, 0.8),
+                "Dirt": mi("MI_World_Present_Dirt", MASTER, "dirt", (0.5, 0.46, 0.42), 2.0, 1.0, 0.75),
                 "Rock": mi("MI_World_Present_Rock", MASTER, "aerial_rocks_02", (0.55, 0.53, 0.5), 0.15, 1.0, 0.7),
                 "Road": unreal.load_asset(SURF + "MI_Era_Present_Asphalt")},
     "Future": {"Ground": mi("MI_World_Future_Ground", MASTER, "metal_plate", (0.12, 0.16, 0.24), 1.2, 0.8, 0.3, 0.35),
+               "Meadow": mi("MI_World_Future_Meadow", MASTER, "leafy_grass", (0.36, 0.48, 0.46), 3.0, 1.0, 0.8),   # 手入れされた芝の緑地
+               "Dirt": mi("MI_World_Future_Dirt", MASTER, "asphalt_02", (0.2, 0.22, 0.26), 1.5, 1.0, 0.4),
                "Rock": mi("MI_World_Future_Rock", MASTER, "aerial_rocks_02", (0.16, 0.19, 0.28), 0.15, 1.0, 0.4),
                "Road": unreal.load_asset(SURF + "MI_Era_Future_WetAsphalt")},
     "Ruins": {"Ground": mi("MI_World_Ruins_Ground", MASTER, "dry_ground_rocks", (0.42, 0.4, 0.36), 0.8, 1.0, 0.8),
+              "Meadow": mi("MI_World_Ruins_Meadow", MASTER, "forest_ground_04", (0.45, 0.45, 0.38), 2.0, 1.0, 0.85),   # 苔と枯れ葉
+              "Dirt": mi("MI_World_Ruins_Dirt", MASTER, "aerial_mud_1", (0.45, 0.42, 0.38), 0.8, 1.0, 0.8),
               "Rock": mi("MI_World_Ruins_Rock", MASTER, "aerial_rocks_02", (0.36, 0.35, 0.33), 0.15, 1.0, 0.7),
               "Road": unreal.load_asset(SURF + "MI_Era_Ruins_Asphalt")},
 }
@@ -170,10 +181,19 @@ LAND_MATS.update({
     "Brick": mi("MI_Town_Present_Brick", MASTER, "red_brick_03", (0.8, 0.62, 0.55), 2.5, 1.0, 0.6),   # 時計台の 2 階の部屋
     "ClockFace": "/Game/ShardsOfTime/Materials/Blockout/MI_ClockFace", "ClockHand": "/Game/ShardsOfTime/Materials/Blockout/MI_ClockHand",
     # r14-2: 畑と外の地面
-    "FieldWheat": mi("MI_Out_FieldWheat", MASTER, "aerial_grass_rock", (0.86, 0.72, 0.36), 2.0, 0.7, 0.9),
-    "FieldGreen": mi("MI_Out_FieldGreen", MASTER, "aerial_grass_rock", (0.36, 0.55, 0.22), 2.0, 0.8, 0.85),
-    "SolarPanel": mi("MI_Out_SolarPanel", MASTER, "metal_plate", (0.08, 0.12, 0.26), 4.0, 0.6, 0.15),
-    "FieldDead": mi("MI_Out_FieldDead", MASTER, "dry_ground_rocks", (0.5, 0.42, 0.32), 1.5, 1.0, 0.9),
+    # 畑の UV は 2m で 1（world_outskirts.field）。自作テクスチャ 1 枚 = 8m（Tiling 0.25）。色はテクスチャのまま（M_SurfaceMaster は BaseColor × テクスチャの色 × 2 なので、ColorAmount 1・BaseColor 0.5）
+    "FieldWheat": mi("MI_Out_FieldWheat", MASTER, "field_wheat", (0.5, 0.5, 0.5), 0.25, 1.0, 1.0),
+    "FieldGreen": mi("MI_Out_FieldGreen", MASTER, "field_veg", (0.5, 0.5, 0.5), 0.25, 1.0, 1.0),
+    "FieldVeg": mi("MI_Out_FieldVeg", MASTER, "field_veg", (0.5, 0.5, 0.5), 0.25, 1.0, 1.0),
+    "FieldPaddy": mi("MI_Out_FieldPaddy", MASTER, "field_paddy", (0.5, 0.5, 0.5), 0.25, 1.0, 1.0),
+    "FieldSoil": mi("MI_Out_FieldSoil", MASTER, "field_soil", (0.5, 0.5, 0.5), 0.25, 1.0, 1.0),
+    "FieldHydro": mi("MI_Out_FieldHydro", MASTER, "field_hydro", (0.5, 0.5, 0.5), 0.25, 1.0, 1.0),
+    "SolarPanel": mi("MI_Out_SolarPanel", MASTER, "field_solar", (0.5, 0.5, 0.5), 0.25, 1.0, 1.0),
+    "FieldDead": mi("MI_Out_FieldDead", MASTER, "field_dead", (0.5, 0.5, 0.5), 0.25, 1.0, 1.0),
+    "RockPast": ERA_MATS["Past"]["Rock"], "RockPresent": ERA_MATS["Present"]["Rock"],
+    "RockFuture": ERA_MATS["Future"]["Rock"], "RockRuins": ERA_MATS["Ruins"]["Rock"],
+    "MeadowPast": ERA_MATS["Past"]["Meadow"], "MeadowPresent": ERA_MATS["Present"]["Meadow"],
+    "MeadowFuture": ERA_MATS["Future"]["Meadow"], "MeadowRuins": ERA_MATS["Ruins"]["Meadow"],
     "GroundPast": ERA_MATS["Past"]["Ground"], "GroundPresent": ERA_MATS["Present"]["Ground"],
     "GroundFuture": ERA_MATS["Future"]["Ground"], "GroundRuins": ERA_MATS["Ruins"]["Ground"],
     "WaterPast": ERA_MATS["Past"]["Water"], "WaterPresent": ERA_MATS["Present"]["Water"], "WaterFuture": ERA_MATS["Future"]["Water"]})

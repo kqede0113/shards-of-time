@@ -174,12 +174,21 @@ for i in range(nx):
         f = bm.faces.new(quad[::-1])   # y を反転したので、表を上に向けるため逆順
         zs = [v.co.z for v in quad]
         slope = (max(zs) - min(zs)) / STEP
+        cx_, cy_ = X0 + (i + 0.5) * STEP, Y0 + (j + 0.5) * STEP
         if slope > 0.55 or min(zs) > 45.0:
             f.material_index = 1
             rock_faces += 1
+        else:
+            # r14-2: 草 / 乾いた草地 / 土 に塗り分ける（道の路肩・川岸・土の斑・山すその草地）
+            dn = vnoise(cx_ / 38.0 + 11, cy_ / 38.0 - 5)
+            mn = vnoise(cx_ / 150.0 - 3, cy_ / 150.0 + 9) + 0.25 * vnoise(cx_ / 40.0, cy_ / 40.0)
+            if road_dist(cx_, cy_) < 7.0 or river_dist(cx_, cy_) < RIVER_W / 2 + 6.0 or dn > 0.78 or slope > 0.38:
+                f.material_index = 2
+            elif mn > 0.78 or min(zs) > 25.0:
+                f.material_index = 3
         for loop in f.loops:
             loop[uv].uv = (loop.vert.co.x / 8.0, loop.vert.co.y / 8.0)
-terrain = new_obj("SM_World_Terrain", bm, ["Ground", "Rock"])
+terrain = new_obj("SM_World_Terrain", bm, ["Ground", "Rock", "Dirt", "Meadow"])
 bpy.context.view_layer.objects.active = terrain
 bpy.ops.object.shade_smooth()
 export(terrain)
@@ -433,21 +442,27 @@ octx = {"height": height, "road_dist": road_dist, "river_dist": river_dist, "dis
         "taken0": [(-40.0, 560.0, 16.0), (-150.0, -540.0, 14.0), (-700.0, 0.0, 18.0)]}
 out_exclude = []
 out_count = {}
+forest = {}
 for era in PAL:
-    kit, nh, nf, ex = WO.build(era, octx)
-    out_count[era] = (nh, nf)
+    kit, nh, nf, ex, trees = WO.build(era, octx)
+    out_count[era] = (nh, nf, len(trees))
+    forest[era] = [[round(x * 100), round(y * 100), round(z * 100), round(sc, 2), round(yw)] for x, y, z, sc, yw in trees]
     if era == "Past":
         out_exclude = ex
     ob = new_obj_kit("SM_Out_%s" % era, kit)
     export(ob)
     lands.append({"mesh": ob.name, "era": era, "x": 0, "y": 0, "z": 0, "yaw": 0})
     ob = new_obj_kit("SM_FarLand_%s" % era, WO.far_land(era, X0, X1, Y0, Y1))
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = ob
+    ob.select_set(True)
+    bpy.ops.object.shade_smooth()   # 遠くの山並みを板の角で見せない
     export(ob)
     lands.append({"mesh": ob.name, "era": era, "x": 0, "y": 0, "z": 0, "yaw": 0})
-print("OUTSKIRTS houses/fields per era", out_count)
+print("OUTSKIRTS houses/fields/trees per era", out_count)
 
 road_lines = [{"width": w, "points": [[round(x * 100), round(y * 100), round(height(x, y) * 100 + 8)] for x, y in pts]} for pts, w in ROADS]
-json.dump({"outskirts_exclude": [[round(x * 100), round(y * 100), round(r * 100), round(height(x, y) * 100)] for x, y, r in out_exclude], "lots": lots, "landmarks": lands, "town_keep": town_keep, "town_houses_all": [h["key"] for h in houses], "roads": road_lines, "districts": {k: [v[0] * 100, v[1] * 100, v[2] * 100] for k, v in DISTRICTS.items()},
+json.dump({"forest": forest, "outskirts_exclude": [[round(x * 100), round(y * 100), round(r * 100), round(height(x, y) * 100)] for x, y, r in out_exclude], "lots": lots, "landmarks": lands, "town_keep": town_keep, "town_houses_all": [h["key"] for h in houses], "roads": road_lines, "districts": {k: [v[0] * 100, v[1] * 100, v[2] * 100] for k, v in DISTRICTS.items()},
            "river": [[round(xx * 100), round(river_y(xx) * 100)] for xx in range(int(X0) + 210, int(X1) - 209, 20)], "palette": PAL, "bounds_m": [X0, X1, Y0, Y1]},
           open(os.path.join(OUT, "placements.json"), "w", encoding="utf-8"), indent=1)
 print("WORLD lots", len(lots), "landmarks", len(lands))

@@ -9,8 +9,11 @@ import random
 from world_districts import Kit, L
 from world_town import place, crystal_cluster, Frame
 
-FIELD = {"Past": ("FieldWheat", "WaterPast"), "Present": ("FieldGreen", "WaterPresent"),
-         "Future": ("SolarPanel", "FieldGreen"), "Ruins": ("FieldDead", "Dirt")}
+# 時代ごとの作付け（重み）。区画ごとに選んで、田畑の模様を変える（テクスチャは tools/textures/make_field_textures.py）
+CROPS = {"Past": (("FieldWheat", 35), ("FieldPaddy", 35), ("FieldVeg", 15), ("FieldSoil", 15)),
+         "Present": (("FieldPaddy", 50), ("FieldVeg", 20), ("FieldSoil", 15), ("FieldWheat", 15)),
+         "Future": (("SolarPanel", 45), ("FieldHydro", 40), ("FieldVeg", 15)),
+         "Ruins": (("FieldDead", 70), ("FieldSoil", 30))}
 DIKE = {"Past": "Dirt", "Present": "Dirt", "Future": "Metal", "Ruins": "Dirt"}
 
 
@@ -22,7 +25,7 @@ def free(ctx, x, y, r=6.0):
         return False
     if ctx["district_dist"](x, y) < 8.0 + r:
         return False
-    if ctx["edge"](x, y) < 215.0 + r:
+    if ctx["edge"](x, y) < 190.0 + r:
         return False
     for ox, oy, orr in ctx["taken"]:
         if math.hypot(x - ox, y - oy) < orr + r:
@@ -49,10 +52,10 @@ def house(k, era, ctx, x, y, yaw, w, d, rng):
 
 def field(k, era, ctx, cx, cy, sx, sy, ang, rng):
     """畑ひとつ（地形に沿った 5m 格子の面を、うね・畦・水を時代ごとに）"""
-    top, alt = FIELD[era]
+    names, weights = zip(*CROPS[era])
+    slot = rng.choices(names, weights)[0]
+    paddy = slot == "FieldPaddy"
     n, m = max(2, int(sx / 5)), max(2, int(sy / 5))
-    paddy = rng.random() < 0.45
-    slot = alt if paddy and era in ("Past", "Present") else top
     verts = {}
     bm = k.bm
     idx = k.idx(slot)
@@ -61,6 +64,7 @@ def field(k, era, ctx, cx, cy, sx, sy, ang, rng):
             lx, ly = -sx / 2 + sx * i / n, -sy / 2 + sy * j / m
             x, y = L(cx, cy, ang, lx, ly)
             verts[i, j] = bm.verts.new((x, -y, ctx["height"](x, y) + (0.12 if paddy else 0.18)))
+            k.uv_over[verts[i, j]] = (lx / 2.0, ly / 2.0)   # うねを畑の長い辺にそろえる
     for i in range(n):
         for j in range(m):
             f = bm.faces.new((verts[i, j], verts[i, j + 1], verts[i + 1, j + 1], verts[i + 1, j]))
@@ -72,7 +76,7 @@ def field(k, era, ctx, cx, cy, sx, sy, ang, rng):
         k.box(DIKE[era], (x, y, ctx["height"](x, y) + 0.2), (sx, 0.6, 0.45), (0, 0, ang))
         x, y = L(cx, cy, ang, s * sx / 2, 0)
         k.box(DIKE[era], (x, y, ctx["height"](x, y) + 0.2), (0.6, sy, 0.45), (0, 0, ang))
-    if era == "Present" and not paddy and rng.random() < 0.5:   # ビニールハウス
+    if era == "Present" and slot in ("FieldVeg", "FieldSoil") and rng.random() < 0.5:   # ビニールハウス
         for i in range(int(sy / 9)):
             x, y = L(cx, cy, ang, 0, -sy / 2 + 5 + i * 9)
             k.cyl("PGlass", (x, y, ctx["height"](x, y)), 3.2, 3.2, sx * 0.8, 10, (0, 90, ang))
@@ -163,17 +167,17 @@ def build(era, ctx, seed=97):
             exclude.append((x, y, 10.0))
     # 5. 畑と田んぼ（330〜560m、空いている所）。ところどころに農家
     fields = 0
-    for gx in range(-660, 460, 46):
-        for gy in range(-640, 660, 40):
-            x, y = gx + rng.uniform(-8, 8), gy + rng.uniform(-8, 8)
+    for gx in range(-680, 480, 44):
+        for gy in range(-660, 680, 36):
+            x, y = gx + rng.uniform(-5, 5), gy + rng.uniform(-5, 5)
             r = math.hypot(x, y)
-            if not (300 < r < 640) or rng.random() < 0.25:
+            if not (280 < r < 680) or rng.random() < 0.1:
                 continue
-            sx, sy = rng.uniform(26, 38), rng.uniform(18, 30)
+            sx, sy = rng.uniform(32, 44), rng.uniform(24, 34)
             ang = rng.uniform(-12, 12) + rng.choice((0, 90))
             if free(ctx, x, y, max(sx, sy) * 0.55):
                 hz = [ctx["height"](*L(x, y, ang, lx, ly)) for lx, ly in ((-sx / 2, -sy / 2), (sx / 2, sy / 2), (sx / 2, -sy / 2), (-sx / 2, sy / 2))]
-                if max(hz) - min(hz) > 5.0:
+                if max(hz) - min(hz) > 9.0:
                     continue
                 field(k, era, ctx, x, y, sx, sy, ang, rng)
                 fields += 1
@@ -183,33 +187,93 @@ def build(era, ctx, seed=97):
                     if free(ctx, fx, fy, 6.0) and house(k, era, ctx, fx, fy, ang + 90, rng.uniform(8, 11), rng.uniform(7, 9), rng):
                         houses += 1
                         exclude.append((fx, fy, 10.0))
-    return k, houses, fields, exclude
+    trees = forest_points(era, ctx, rng)
+    return k, houses, fields, exclude, trees
+
+
+FOREST_DENS = {"Past": 1.0, "Present": 0.85, "Future": 0.45, "Ruins": 0.7}
+
+
+def _hash_noise(x, y, s, seed):
+    """なめらかな値ノイズ（森の塊の形）"""
+    def h(i, j):
+        n = (i * 374761393 + j * 668265263 + seed * 1274126177) & 0xFFFFFFFF
+        n = (n ^ (n >> 13)) * 1274126177 & 0xFFFFFFFF
+        return ((n ^ (n >> 16)) & 0xFFFF) / 65535.0
+    fx, fy = x / s, y / s
+    i, j = math.floor(fx), math.floor(fy)
+    tx, ty = fx - i, fy - j
+    tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
+    a = h(i, j) * (1 - tx) + h(i + 1, j) * tx
+    b = h(i, j + 1) * (1 - tx) + h(i + 1, j + 1) * tx
+    return a * (1 - ty) + b * ty
+
+
+def forest_points(era, ctx, rng, step=6.5):
+    """森: 山すそと外周（街の中心から 400m より外、縁の山の中腹まで）に、ノイズで塊にした木の位置
+    戻り値 [(x, y, z, 大きさ, 向き)]（m）。UE では PCG で木を置く（setup_world_pcg.py）"""
+    pts = []
+    dens = FOREST_DENS[era]
+    x = -900.0
+    while x < 500.0:
+        y = -700.0
+        while y < 700.0:
+            px, py = x + rng.uniform(-2.5, 2.5), y + rng.uniform(-2.5, 2.5)
+            y += step
+            e = ctx["edge"](px, py)
+            r = math.hypot(px, py)
+            if e < 25.0 or (r < 400.0 and e > 260.0):
+                continue
+            near_edge = max(0.0, 1.0 - max(e - 60.0, 0.0) / 240.0)     # 山すそほど濃く
+            n = 0.65 * _hash_noise(px, py, 70.0, 3) + 0.35 * _hash_noise(px, py, 23.0, 4)
+            if n < 0.62 - 0.30 * near_edge - 0.12 * (dens - 0.5):
+                continue
+            if rng.random() > dens:
+                continue
+            if ctx["road_dist"](px, py) < 9.0 or ctx["river_dist"](px, py) < 14.0 or ctx["district_dist"](px, py) < 10.0:
+                continue
+            if any(math.hypot(px - ox, py - oy) < orr + 3.0 for ox, oy, orr in ctx["taken"]):
+                continue
+            z = ctx["height"](px, py)
+            if abs(ctx["height"](px + 4.0, py) - z) > 3.2 or abs(ctx["height"](px, py + 4.0) - z) > 3.2:
+                continue   # 崖には生やさない
+            pts.append((px, py, z, rng.uniform(0.75, 1.25), rng.uniform(0, 360)))
+        x += step
+    return pts
 
 
 def far_land(era, X0, X1, Y0, Y1, rng_seed=5):
-    """外周の山の向こう: 遠い山並み（地形の外に 3km 四方の低い起伏）と、遠景の村の箱の並び（低い作り）"""
+    """外周の山の向こう（r14-2 改）: 縁の山より低い丘から、1〜3km 先で 400〜700m の山並みへ上がる。世界の端を見せない
+    スロット: 低い所 Ground<時代>、草地 Meadow<時代>、高い所と急な所 Rock<時代>"""
     rng = random.Random(rng_seed + sum(map(ord, era)))
     k = Kit()
-    ground = "Ground" + era
-    # 地形のまわりに、4 枚の大きな起伏（山の外側）
-    span = 1600.0
-    step = 80.0
+    span = 3600.0
+    step = 100.0
     cx, cy = (X0 + X1) / 2, (Y0 + Y1) / 2
     verts = {}
+    hgt = {}
     n = int(2 * span / step)
     for i in range(n + 1):
         for j in range(n + 1):
             x, y = cx - span + i * step, cy - span + j * step
             inside = X0 + 60 < x < X1 - 60 and Y0 + 60 < y < Y1 - 60
             edge = max(X0 - x, x - X1, Y0 - y, y - Y1, 0.0)
-            h = -300.0 if inside else 40.0 + 120.0 * math.sin(x / 210.0) * math.cos(y / 260.0) + 60.0 * rng.random() - edge * 0.02
+            ridge = 0.55 * _hash_noise(x, y, 900.0, 21) + 0.3 * _hash_noise(x, y, 380.0, 22) + 0.15 * _hash_noise(x, y, 150.0, 23)
+            near = max(-10.0, 95.0 - edge * 0.07) + 18.0 * math.sin(x / 330.0) * math.cos(y / 410.0) + 4.0 * rng.random()
+            t = min(1.0, max(0.0, (edge - 700.0) / 1500.0))
+            t = t * t * (3 - 2 * t)
+            far = 120.0 + 620.0 * ridge ** 1.3
+            h = -300.0 if inside else near * (1 - t) + far * t
+            hgt[i, j] = h
             verts[i, j] = k.bm.verts.new((x, -y, h))
-    idx = k.idx(ground)
+    slots = [k.idx("Ground" + era), k.idx("Meadow" + era), k.idx("Rock" + era)]
     for i in range(n):
         for j in range(n):
             x, y = cx - span + (i + 0.5) * step, cy - span + (j + 0.5) * step
             if X0 + 60 < x < X1 - 60 and Y0 + 60 < y < Y1 - 60:
                 continue
             f = k.bm.faces.new((verts[i, j], verts[i, j + 1], verts[i + 1, j + 1], verts[i + 1, j]))
-            f.material_index = idx
+            zs = (hgt[i, j], hgt[i, j + 1], hgt[i + 1, j + 1], hgt[i + 1, j])
+            slope = (max(zs) - min(zs)) / step
+            f.material_index = slots[2] if (slope > 0.6 or min(zs) > 380.0) else slots[1] if _hash_noise(x, y, 500.0, 24) > 0.55 else slots[0]
     return k
