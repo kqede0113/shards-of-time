@@ -167,6 +167,8 @@ LAND_MATS.update({
     "PTile": mi("MI_Town_Present_Tile", MASTER, "cobblestone_floor_001", (0.55, 0.56, 0.58), 0.6, 1.0, 0.75),
     "NeonAmber": "/Game/ShardsOfTime/Materials/Future/MI_FNeonAmber",
     "WindowWarm": "/Game/ShardsOfTime/Materials/Future/MI_FWindowWarm",
+    "Brick": mi("MI_Town_Present_Brick", MASTER, "red_brick_03", (0.8, 0.62, 0.55), 2.5, 1.0, 0.6),   # 時計台の 2 階の部屋
+    "ClockFace": "/Game/ShardsOfTime/Materials/Blockout/MI_ClockFace", "ClockHand": "/Game/ShardsOfTime/Materials/Blockout/MI_ClockHand",
     "WaterPast": ERA_MATS["Past"]["Water"], "WaterPresent": ERA_MATS["Present"]["Water"], "WaterFuture": ERA_MATS["Future"]["Water"]})
 for l in spec["landmarks"]:
     m = unreal.load_asset("%s/%s" % (DEST, l["mesh"]))

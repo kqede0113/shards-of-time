@@ -119,6 +119,44 @@ for era, rows in FEATURES.items():
 for a in sub.get_all_level_actors():
     if isinstance(a, unreal.StaticMeshActor) and a.static_mesh_component.static_mesh and             a.static_mesh_component.static_mesh.get_name() == "SM_TP_Present_VendingMachine":
         a.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=0.0, yaw=-90.0 if a.get_actor_location().y < 0 else 90.0), False)
+# 5. 物語の流れを壊さない工夫（2026-12-02）
+#   現代: Tripo の塔は中が詰まっているので当たり判定なしにし、胴の内側の 2 階の部屋 SM_Present_TowerRoom（tools/blender/world_districts.py、
+#         import_world.py が置く）を当たり判定と「大木から 2 階の窓へ入り、止まった時計を見る」流れに使う。仮の箱（SM_Present_ClockTower）は使わない。
+#         西の面の窓の所に暗い開口の目印（当たり判定なし）
+#   廃墟: Tripo の塔を 0.75 倍（約 19m 四方、前の塔と同じくらい）。声の結晶（VoiceCrystal）は塔の足もとに埋まるので、塔の前へ
+for a in sub.get_all_level_actors():
+    if not isinstance(a, unreal.StaticMeshActor) or not a.static_mesh_component.static_mesh:
+        continue
+    n = a.static_mesh_component.static_mesh.get_name()
+    if n == "SM_TP_Present_ClockTower":
+        a.set_actor_scale3d(unreal.Vector(1.0, 1.0, 1.0))
+        a.set_actor_enable_collision(False)
+        a.static_mesh_component.set_collision_profile_name("NoCollision")
+    elif n == "SM_TP_Ruins_ClockTower":
+        a.set_actor_scale3d(unreal.Vector(0.75, 0.75, 0.75))
+    if a.get_actor_label() == "SM_Ruins_VoiceCrystal":
+        a.set_actor_location(unreal.Vector(-1500, -700, 0), False, False)
+win = sub.spawn_actor_from_object(unreal.load_asset("/Engine/BasicShapes/Cube"), unreal.Vector(0, -415, 670), unreal.Rotator(0, 0, 0))
+win.set_actor_scale3d(unreal.Vector(3.2, 0.04, 3.0))
+win.static_mesh_component.set_material(0, unreal.load_asset("/Game/ShardsOfTime/Materials/Future/MI_FGlassDark"))
+win.set_actor_enable_collision(False)
+win.static_mesh_component.set_collision_profile_name("NoCollision")
+win.tags = [unreal.Name("Era_Present"), unreal.Name("NoCollision")]
+win.set_actor_label("Present_TowerWindowMark")
+win.set_folder_path(FOLDER)
+lamp = sub.spawn_actor_from_class(unreal.PointLight, unreal.Vector(-150, -100, 900), unreal.Rotator(0, 0, 0))   # 2 階の部屋の灯り（窓が小さく真っ暗だった）
+lc = lamp.get_component_by_class(unreal.PointLightComponent)
+lc.set_editor_property("intensity", 80.0)
+lc.set_editor_property("attenuation_radius", 700.0)
+lc.set_editor_property("light_color", unreal.Color(255, 196, 140, 255))
+lamp.tags = [unreal.Name("Era_Present")]
+lamp.set_actor_label("Present_TowerRoomLight")
+lamp.set_folder_path(FOLDER)
+for a in sub.get_all_level_actors():
+    if a.get_actor_label() == "Clock_PresentTower":
+        a.set_actor_location(unreal.Vector(-505, 0, 2320), False, False)
+        a.set_actor_scale3d(unreal.Vector(1.0, 2.0, 2.0))
+
 # 4. 番人の体（Tripo の Smart Mesh、tools/unreal/reimport_characters.py で取り込む）の MI も両面に
 gmi = unreal.load_asset("/Game/ShardsOfTime/Materials/TripoPro/MI_SK_Guardian_Future")
 if gmi:

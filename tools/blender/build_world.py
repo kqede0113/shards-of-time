@@ -387,6 +387,10 @@ for dk, (dcx, dcy, _r) in DISTRICTS.items():
         export(ob)
         lands.append({"mesh": ob.name, "era": era, "x": dcx * 100, "y": dcy * 100, "z": round(h0 * 100), "yaw": 0})
 
+ob = new_obj_kit("SM_Present_TowerRoom", WD.present_tower_room())   # 現代の時計台の 2 階の部屋（Tripo の塔の内側）
+export(ob)
+lands.append({"mesh": ob.name, "era": "Present", "x": 0, "y": 0, "z": 0, "yaw": 0})
+
 # ------------------------------------------------------------------ 塔の広場（A）と通り（B）の町並み（tools/blender/world_town.py）
 #   通りの Tripo の家（Art/Export/World/street_houses.json。tools/unreal/dump_street_houses.py で書く）は、過去・現代で種類ごとに
 #   広場に一番近い一軒だけ残す（UE 側で、残さない家を消す）。未来・廃墟の家（前の箱の仮）はすべて作り直す

@@ -782,6 +782,14 @@
    "yaw": 0
   },
   {
+   "mesh": "SM_Present_TowerRoom",
+   "era": "Present",
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "yaw": 0
+  },
+  {
    "mesh": "SM_Town_A_Past",
    "era": "Past",
    "x": 0,
