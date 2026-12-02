@@ -22,8 +22,8 @@ spec = json.load(open(os.path.join(REPO, "Art", "Export", "World", "placements.j
 out = []
 
 # 種類: メッシュと大きさの幅（実寸に掛ける）
-KIND = {"nettle": ("SM_CC0_Nettle", (3.0, 5.0)), "weed": ("SM_CC0_Weed", (2.5, 4.0)), "fern": ("SM_CC0_Fern", (0.7, 1.3)),
-        "shrubM": ("SM_CC0_Shrub2B", (0.7, 1.2)), "shrubT": ("SM_CC0_Shrub2", (0.8, 1.3)), "shrubW": ("SM_CC0_Shrub2W", (0.8, 1.2)),
+KIND = {"nettle": ("SM_CC0_Nettle", (4.5, 6.0)), "weed": ("SM_CC0_Weed", (2.5, 4.0)), "fern": ("SM_CC0_Fern", (0.7, 1.3)),
+        "shrubM": ("SM_CC0_Shrub2B", (1.0, 1.6)), "shrubT": ("SM_CC0_Shrub2", (0.8, 1.3)), "shrubW": ("SM_CC0_Shrub2W", (0.8, 1.2)),
         "young": ("SM_CC0_Tree", (0.22, 0.38)), "stump": ("SM_CC0_Stump", (0.7, 1.1)), "branch": ("SM_CC0_DryBranches", (0.8, 1.3)),
         "dead": ("SM_CC0_DeadTrunk", (0.5, 0.9))}
 # 時代ごとの量（倍率）。廃墟は生きた低木を減らす

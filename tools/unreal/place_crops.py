@@ -51,6 +51,7 @@ eal.save_loaded_asset(mat)
 
 # ------------------------------------------------------------ 2. 作物の列のメッシュ
 NAMES = ["SM_Crop_%s%s" % (k, v) for k in ("Rice", "Wheat", "Veg", "Dry", "Hydro") for v in ("A", "B")]
+NAMES += ["SM_Tuft_%s%s" % (k, v) for k in ("Grass", "Flower", "Dry") for v in ("A", "B")]   # r22: 草地の株（ground_cover.py が並べる）
 for name in NAMES:
     t = unreal.AssetImportTask()
     t.filename = os.path.join(SRC, name + ".fbx")
@@ -73,6 +74,7 @@ for name in NAMES:
     m.set_editor_property("nanite_settings", unreal.MeshNaniteSettings(enabled=True))
     eal.save_loaded_asset(m)
 meshes = {n: unreal.load_asset("%s/%s" % (DEST, n)) for n in NAMES}
+NAMES = [n for n in NAMES if n.startswith("SM_Crop_")]
 
 # ------------------------------------------------------------ 3. 畑ごとの並べ方
 #   種類: (メッシュの頭, 列の間隔 m, ます目の縁から空ける m, 高さの足し m（うね・槽の上）, 抜ける割合)

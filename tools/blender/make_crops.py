@@ -180,7 +180,36 @@ def dry(seed):
     return m
 
 
+def tuft(seed, kind):
+    """r22: 草地の株（1 株、原点が根もと）。grass = 青い草、flower = 草に小さな花、dry = 枯れ草（廃墟）"""
+    r = random.Random(seed)
+    m = M()
+    if kind == "dry":
+        c0, c1 = (0.30, 0.24, 0.14), (0.66, 0.58, 0.40)
+    else:
+        c0, c1 = (0.10, 0.22, 0.05), (0.42, 0.58, 0.18)
+    for k in range(r.randint(14, 22)):
+        a = r.uniform(0, 2 * math.pi)
+        h = r.uniform(0.22, 0.55)
+        t = r.uniform(-0.05, 0.05)
+        m.blade((r.uniform(-0.05, 0.05), r.uniform(-0.05, 0.05), 0.0), a, r.uniform(0.05, 0.2), h, 0.02,
+                c0, (c1[0] + t, c1[1] + t, c1[2]), bend=0.4)
+    if kind == "flower":
+        cols = [(0.95, 0.92, 0.85), (0.95, 0.80, 0.20), (0.75, 0.45, 0.85), (0.95, 0.55, 0.60)]
+        col = r.choice(cols)
+        for k in range(r.randint(4, 8)):
+            x, y = r.uniform(-0.15, 0.15), r.uniform(-0.15, 0.15)
+            h = r.uniform(0.35, 0.6)
+            m.tri(((x - 0.006, y, 0), (x + 0.006, y, 0), (x, y, h)), (c0, c0, c1))
+            m.ball((x, y, h), 0.03, 0.015, col, col, seg=5, rings=2)
+    return m
+
+
 bpy.ops.wm.read_factory_settings(use_empty=True)
+for v, sd in (("A", 1), ("B", 2)):
+    tuft(60 + sd, "grass").save("SM_Tuft_Grass" + v)
+    tuft(70 + sd, "flower").save("SM_Tuft_Flower" + v)
+    tuft(80 + sd, "dry").save("SM_Tuft_Dry" + v)
 for v, sd in (("A", 1), ("B", 2)):
     rice(10 + sd).save("SM_Crop_Rice" + v)
     wheat(20 + sd).save("SM_Crop_Wheat" + v)

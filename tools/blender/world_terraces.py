@@ -384,7 +384,8 @@ def plaza_dial(k, era, rng):
     for h in range(12):
         a = 30.0 * h
         x, y = L(0, 0, a, R, 0)
-        if (x < -10 and abs(y) < 8) or any(math.hypot(x - px, y - py) < 3.0 for px, py in ((-13, 11.5), (18, 0), (0, -13))):
+        # r22: 空けるのは通り B の真正面（VI）と、リン・井戸・苗の近くだけ（通りの口の幅 16m を空けていたら、通りから見て手前の柱がなかった）
+        if (x < -10 and abs(y) < 3) or any(math.hypot(x - px, y - py) < 3.0 for px, py in ((-13, 11.5), (18, 0), (0, -13))):
             continue
         big = h == 0
         # r22: 目の高さから目印に見えるよう、柱を大きく（1 枚目の写真で小さかった）
