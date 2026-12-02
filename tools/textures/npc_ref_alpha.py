@@ -45,7 +45,7 @@ out = fill.convert("RGBA")
 out.putalpha(255)
 out.save(sys.argv[2])
 # 後ろ用: 色だけ（ぼかして、顔などの細部を消す）。透明の所は周りの色で埋めてからぼかす
-blur = fill.filter(ImageFilter.GaussianBlur(14)).convert("RGBA")
+blur = fill.filter(ImageFilter.GaussianBlur(8)).convert("RGBA")   # r19: 服の色と大きな柄は残し、正面だけの細部（シャツの合わせ・ペンダント）は消える程度
 blur.putalpha(255)
 blur.save(sys.argv[2].replace(".png", "_blur.png"))
 print(x0, y0, x1, y1, W, H)
