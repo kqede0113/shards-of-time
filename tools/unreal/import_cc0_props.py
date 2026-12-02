@@ -229,7 +229,23 @@ for i, x in enumerate(range(-5600, -16500, -1800)):
     PLACE.append((m, x, side * 1080, 15, 90 if side > 0 else -90, "Era_Future", sc))
     m, sc = R_B[i % len(R_B)]
     PLACE.append((m, x - 500, -side * 1050, 0, (i * 53) % 360, "Era_Ruins", sc))
-PLACE.append(("Ruins/SM_Ruins_FloatingRubble", -11500, 200, 100, 140, "Era_Ruins", 0.6))
+
+# ---- 塔の広場の植え込みの木（tools/blender/world_town.py の植え込みと同じ位置: 22.5 度ごと、半径 48m と 62m を交互、入口は空ける）
+GAPS = ((0.0, 6.0), (90.0, 6.0), (270.0, 6.0), (180.0, 22.0))
+import math
+for j in range(16):
+    a = 22.5 * j + (11.25 if j % 2 else 0)
+    rr = 48 if j % 2 == 0 else 62
+    if any(abs((a - g + 180) % 360 - 180) < h + 4 for g, h in GAPS):
+        continue
+    x, y = rr * 100 * math.cos(math.radians(a)), rr * 100 * math.sin(math.radians(a))
+    PLACE.append(("SM_CC0_Tree", x, y, 30, a * 3, "Era_Past", 0.3 + 0.04 * (j % 3)))
+    PLACE.append(("SM_CC0_Tree", x, y, 50, a * 3 + 40, "Era_Present", 0.27 + 0.03 * (j % 2)))
+    PLACE.append(("Future/SM_Future_GreenPod", x, y, 60, a, "Era_Future", 0.55))
+    PLACE.append(("Ruins/SM_Ruins_CrystalTree", x, y, 0, a, "Era_Ruins", 0.3) if j % 2 == 0 else ("SM_CC0_DeadTrunk", x, y, 0, a, "Era_Ruins", 1.2))
+    bx, by = (rr - 4.5) * 100 * math.cos(math.radians(a)), (rr - 4.5) * 100 * math.sin(math.radians(a))
+    PLACE.append(("SM_CC0_Bench", bx, by, 0, a + 90, "Era_Present"))
+    PLACE.append(("Future/SM_Future_Bench", bx, by, 0, a + 90, "Era_Future"))
 
 # ---- 区画 C〜F の木と小物（建物は tools/blender/world_districts.py）。区画の中は PCG の自然を置かないので、ここで置く
 #   区画の中心（cm）と、木を置くローカルの点（m）。建物と道（区画の真ん中を通る）を避ける

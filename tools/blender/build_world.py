@@ -383,8 +383,29 @@ for dk, (dcx, dcy, _r) in DISTRICTS.items():
         export(ob)
         lands.append({"mesh": ob.name, "era": era, "x": dcx * 100, "y": dcy * 100, "z": round(h0 * 100), "yaw": 0})
 
+# ------------------------------------------------------------------ 塔の広場（A）と通り（B）の町並み（tools/blender/world_town.py）
+#   通りの Tripo の家（Art/Export/World/street_houses.json。tools/unreal/dump_street_houses.py で書く）は、過去・現代で種類ごとに
+#   広場に一番近い一軒だけ残す（UE 側で、残さない家を消す）。未来・廃墟の家（前の箱の仮）はすべて作り直す
+import world_town as WT
+houses = json.load(open(os.path.join(OUT, "street_houses.json"), encoding="utf-8"))
+town_keep = []
+for era in PAL:
+    keep = []
+    if era in ("Past", "Present"):
+        seen = set()
+        for hh in sorted((h for h in houses if h["era"] == era), key=lambda h: -h["x"]):
+            if hh["mesh"] in seen:
+                continue
+            seen.add(hh["mesh"])
+            town_keep.append(hh["key"])
+            keep.append((1 if hh["y"] > 0 else -1, hh["x"] / 100 - hh["half_w"] / 100 - 0.4, hh["x"] / 100 + hh["half_w"] / 100 + 0.4))
+    for part, kit in (("A", WT.town_A(era)), ("B", WT.town_B(era, keep))):
+        ob = new_obj_kit("SM_Town_%s_%s" % (part, era), kit)
+        export(ob)
+        lands.append({"mesh": ob.name, "era": era, "x": 0, "y": 0, "z": 0, "yaw": 0})
+
 road_lines = [{"width": w, "points": [[round(x * 100), round(y * 100), round(height(x, y) * 100 + 8)] for x, y in pts]} for pts, w in ROADS]
-json.dump({"lots": lots, "landmarks": lands, "roads": road_lines, "districts": {k: [v[0] * 100, v[1] * 100, v[2] * 100] for k, v in DISTRICTS.items()},
+json.dump({"lots": lots, "landmarks": lands, "town_keep": town_keep, "town_houses_all": [h["key"] for h in houses], "roads": road_lines, "districts": {k: [v[0] * 100, v[1] * 100, v[2] * 100] for k, v in DISTRICTS.items()},
            "river": [[round(xx * 100), round(river_y(xx) * 100)] for xx in range(int(X0) + 210, int(X1) - 209, 20)], "palette": PAL, "bounds_m": [X0, X1, Y0, Y1]},
           open(os.path.join(OUT, "placements.json"), "w", encoding="utf-8"), indent=1)
 print("WORLD lots", len(lots), "landmarks", len(lands))

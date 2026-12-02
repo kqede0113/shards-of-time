@@ -1,0 +1,112 @@
+[
+ {
+  "key": "-14608_1550",
+  "label": "SM_Past_House_0",
+  "mesh": "SM_TP_Past_House_0",
+  "era": "Past",
+  "x": -14607.6,
+  "y": 1550.0,
+  "yaw": 0.0,
+  "half_w": 500.0,
+  "depth": 512.9868774414062
+ },
+ {
+  "key": "-7767_1550",
+  "label": "SM_Past_House_1",
+  "mesh": "SM_TP_Past_House_1",
+  "era": "Past",
+  "x": -7766.9,
+  "y": 1550.0,
+  "yaw": 0.0,
+  "half_w": 600.0,
+  "depth": 550.0001220703125
+ },
+ {
+  "key": "-6159_1550",
+  "label": "SM_Past_House_2",
+  "mesh": "SM_TP_Past_House_2",
+  "era": "Past",
+  "x": -6159.3,
+  "y": 1550.0,
+  "yaw": 0.0,
+  "half_w": 555.9733276367188,
+  "depth": 550.0001220703125
+ },
+ {
+  "key": "-4250_1550",
+  "label": "SM_Past_House_4",
+  "mesh": "SM_TP_Past_House_4",
+  "era": "Past",
+  "x": -4250.0,
+  "y": 1550.0,
+  "yaw": 0.0,
+  "half_w": 541.1041870117188,
+  "depth": 535.2906494140625
+ },
+ {
+  "key": "-4100_-1550",
+  "label": "SM_Past_House_3",
+  "mesh": "SM_TP_Past_House_3",
+  "era": "Past",
+  "x": -4100.0,
+  "y": -1550.0,
+  "yaw": 180.0,
+  "half_w": 657.5865478515625,
+  "depth": 550.0001220703125
+ },
+ {
+  "key": "-7656_1550",
+  "label": "SM_Present_Bldg_3",
+  "mesh": "SM_TP_Present_Bldg_3",
+  "era": "Present",
+  "x": -7655.6,
+  "y": 1550.0,
+  "yaw": 0.0,
+  "half_w": 558.8690795898438,
+  "depth": 550.0
+ },
+ {
+  "key": "-7062_-1550",
+  "label": "SM_Present_Bldg_0",
+  "mesh": "SM_TP_Present_Bldg_0",
+  "era": "Present",
+  "x": -7062.3,
+  "y": -1550.0,
+  "yaw": 180.0,
+  "half_w": 600.0,
+  "depth": 545.9778442382812
+ },
+ {
+  "key": "-5649_1550",
+  "label": "SM_Present_Bldg_2",
+  "mesh": "SM_TP_Present_Bldg_2",
+  "era": "Present",
+  "x": -5649.4,
+  "y": 1550.0,
+  "yaw": 0.0,
+  "half_w": 627.4237670898438,
+  "depth": 467.9809875488281
+ },
+ {
+  "key": "-4050_-1550",
+  "label": "SM_Present_Bldg_1",
+  "mesh": "SM_TP_Present_Bldg_1",
+  "era": "Present",
+  "x": -4050.0,
+  "y": -1550.0,
+  "yaw": 180.0,
+  "half_w": 558.8690795898438,
+  "depth": 550.0
+ },
+ {
+  "key": "-4000_1550",
+  "label": "SM_Present_Bldg_4",
+  "mesh": "SM_TP_Present_Bldg_4",
+  "era": "Present",
+  "x": -4000.0,
+  "y": 1550.0,
+  "yaw": 0.0,
+  "half_w": 700.0,
+  "depth": 550.0000610351562
+ }
+]

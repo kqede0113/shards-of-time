@@ -139,11 +139,34 @@ LAND_MATS.update({
     "Metal": SURF + "MI_Era_Future_Metal", "FConcrete": SURF + "MI_Era_Future_Concrete",
     "WindowCool": "/Game/ShardsOfTime/Materials/Future/MI_FWindowCool", "GlowWhite": "/Game/ShardsOfTime/Materials/Future/MI_FGlowWhite",
     # 廃墟は Ruins/MI_R* が単色に近く、箱が黒く見えたので、質感のマスターの子をテクスチャ付きで作る（2026-12-02）
-    "RConcrete": mi("MI_World_Ruins_Concrete", MASTER, "concrete_moss", (0.62, 0.6, 0.56), 0.7, 1.0, 0.7),
+    "RConcrete": mi("MI_World_Ruins_Concrete", MASTER, "brushed_concrete", (0.5, 0.49, 0.47), 0.7, 1.0, 0.8),   # 苔の緑が強すぎたので灰色に
     "RStoneDark": mi("MI_World_Ruins_Stone", MASTER, "old_stone_wall", (0.5, 0.48, 0.44), 0.8, 1.0, 0.7),
     "RWood": mi("MI_World_Ruins_Wood", MASTER, "wood_planks", (0.42, 0.36, 0.3), 1.3, 1.0, 0.7),
     "Ivy": mi("MI_World_Ruins_Ivy", MASTER, "aerial_grass_rock", (0.3, 0.42, 0.2), 2.0, 1.0, 0.9),
     "Dirt": SURF + "MI_Era_Ruins_Dirt",
+    # 塔の広場と通りの町並み（tools/blender/world_town.py）: 壁や布の色違いは質感のマスターの子で、色だけ変える
+    "PlasterOchre": mi("MI_Town_Past_PlasterOchre", MASTER, "clay_plaster", (0.86, 0.72, 0.5), 1.0, 1.0, 0.8),
+    "PlasterRose": mi("MI_Town_Past_PlasterRose", MASTER, "clay_plaster", (0.84, 0.66, 0.6), 1.0, 1.0, 0.8),
+    "RoofSlate": mi("MI_Town_Past_RoofSlate", MASTER, "old_stone_wall", (0.3, 0.32, 0.36), 3.0, 1.0, 0.8),
+    "WoodDark": mi("MI_Town_Past_WoodDark", MASTER, "wood_planks", (0.36, 0.26, 0.18), 1.3, 1.0, 0.8),
+    "ClothRed": mi("MI_Town_ClothRed", MASTER, "clay_plaster", (0.62, 0.16, 0.12), 2.0, 0.5, 0.9),
+    "ClothCream": mi("MI_Town_ClothCream", MASTER, "clay_plaster", (0.86, 0.8, 0.66), 2.0, 0.5, 0.9),
+    "ClothGreen": mi("MI_Town_ClothGreen", MASTER, "clay_plaster", (0.2, 0.4, 0.26), 2.0, 0.5, 0.9),
+    "ClothBlue": mi("MI_Town_ClothBlue", MASTER, "clay_plaster", (0.2, 0.3, 0.5), 2.0, 0.5, 0.9),
+    "WallBeige": mi("MI_Town_Present_WallBeige", MASTER, "brushed_concrete", (0.8, 0.74, 0.62), 1.0, 1.0, 0.75),
+    "WallGrey": mi("MI_Town_Present_WallGrey", MASTER, "brushed_concrete", (0.62, 0.63, 0.64), 1.0, 1.0, 0.7),
+    "WallBrown": mi("MI_Town_Present_WallBrown", MASTER, "brushed_concrete", (0.55, 0.44, 0.36), 1.0, 1.0, 0.75),
+    "WallPink": mi("MI_Town_Present_WallPink", MASTER, "brushed_concrete", (0.82, 0.66, 0.62), 1.0, 1.0, 0.75),
+    "AwnGreen": mi("MI_Town_AwnGreen", MASTER, "clay_plaster", (0.12, 0.36, 0.26), 2.0, 0.4, 0.9),
+    "AwnRed": mi("MI_Town_AwnRed", MASTER, "clay_plaster", (0.6, 0.12, 0.1), 2.0, 0.4, 0.9),
+    "AwnBlue": mi("MI_Town_AwnBlue", MASTER, "clay_plaster", (0.14, 0.24, 0.48), 2.0, 0.4, 0.9),
+    "AwnCream": mi("MI_Town_AwnCream", MASTER, "clay_plaster", (0.82, 0.76, 0.6), 2.0, 0.4, 0.9),
+    "RoofTile": mi("MI_Town_Present_RoofTile", MASTER, "metal_plate", (0.2, 0.22, 0.25), 2.0, 0.8, 0.5),
+    "SignWhite": mi("MI_Town_Present_SignWhite", MASTER, "metal_plate", (0.9, 0.9, 0.86), 1.0, 0.3, 0.3),   # 光らせると夜明けに眩しすぎた
+    "StoneGrey": mi("MI_Town_Present_StoneGrey", MASTER, "old_stone_wall", (0.62, 0.6, 0.56), 0.9, 1.0, 0.7),
+    "PTile": mi("MI_Town_Present_Tile", MASTER, "cobblestone_floor_001", (0.55, 0.56, 0.58), 0.6, 1.0, 0.75),
+    "NeonAmber": "/Game/ShardsOfTime/Materials/Future/MI_FNeonAmber",
+    "WindowWarm": "/Game/ShardsOfTime/Materials/Future/MI_FWindowWarm",
     "WaterPast": ERA_MATS["Past"]["Water"], "WaterPresent": ERA_MATS["Present"]["Water"], "WaterFuture": ERA_MATS["Future"]["Water"]})
 for l in spec["landmarks"]:
     m = unreal.load_asset("%s/%s" % (DEST, l["mesh"]))
@@ -195,6 +218,20 @@ for era, mats in ERA_MATS.items():
         put(unreal.load_asset(DEST + "/SM_World_River"), 0, 0, 0, 0, era, "World_River_" + era, mats)
 for l in spec["landmarks"]:
     put(unreal.load_asset("%s/%s" % (DEST, l["mesh"])), l["x"], l["y"], l["z"], l["yaw"], l["era"], "World_" + l["mesh"][3:])
+# 現代の時計台（仮の箱）の煉瓦の面を、CC0 の赤煉瓦（red_brick_03）にする。Tripo の present_clocktower で替えるまでの間（2026-12-02）
+brick = mi("MI_Town_Present_Brick", MASTER, "red_brick_03", (0.8, 0.62, 0.55), 2.5, 1.0, 0.6)
+for a in sub.get_all_level_actors():
+    if isinstance(a, unreal.StaticMeshActor) and a.static_mesh_component.static_mesh and a.static_mesh_component.static_mesh.get_name() == "SM_Present_ClockTower":
+        a.static_mesh_component.set_material(0, brick)
+# 通り（B）の家: 種類ごとに一軒だけ残し（town_keep）、繰り返しの家は消す。空いた所は SM_Town_B_<時代> が埋める
+drop = set(spec.get("town_houses_all", [])) - set(spec.get("town_keep", []))
+nd = 0
+for a in sub.get_all_level_actors():
+    l = a.get_actor_location()
+    if isinstance(a, unreal.StaticMeshActor) and "%d_%d" % (round(l.x), round(l.y)) in drop and a.static_mesh_component.static_mesh and             any(a.static_mesh_component.static_mesh.get_name().startswith(k) for k in ("SM_TP_Past_House_", "SM_TP_Present_Bldg_", "SM_Future_Bldg_", "SM_Ruins_Bldg_")):
+        sub.destroy_actor(a)
+        nd += 1
+out.append("removed repeated street houses %d (kept %d)" % (nd, len(spec.get("town_keep", []))))
 unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
 out.append("placed terrain/roads x4, landmarks %d（道沿いの建物は PCG: tools/unreal/setup_world_pcg.py）" % len(spec["landmarks"]))
 print("\n".join(out))
