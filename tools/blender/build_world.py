@@ -426,8 +426,28 @@ for era in PAL:
         export(ob)
         lands.append({"mesh": ob.name, "era": era, "x": 0, "y": 0, "z": 0, "yaw": 0})
 
+# ------------------------------------------------------------------ マップ全体を埋める（r14-2、tools/blender/world_outskirts.py）
+import world_outskirts as WO
+octx = {"height": height, "road_dist": road_dist, "river_dist": river_dist, "district_dist": district_dist, "river_y": river_y,
+        "edge": lambda x, y: min(x - X0, X1 - x, y - Y0, Y1 - y), "roads": ROADS,
+        "taken0": [(-40.0, 560.0, 16.0), (-150.0, -540.0, 14.0), (-700.0, 0.0, 18.0)]}
+out_exclude = []
+out_count = {}
+for era in PAL:
+    kit, nh, nf, ex = WO.build(era, octx)
+    out_count[era] = (nh, nf)
+    if era == "Past":
+        out_exclude = ex
+    ob = new_obj_kit("SM_Out_%s" % era, kit)
+    export(ob)
+    lands.append({"mesh": ob.name, "era": era, "x": 0, "y": 0, "z": 0, "yaw": 0})
+    ob = new_obj_kit("SM_FarLand_%s" % era, WO.far_land(era, X0, X1, Y0, Y1))
+    export(ob)
+    lands.append({"mesh": ob.name, "era": era, "x": 0, "y": 0, "z": 0, "yaw": 0})
+print("OUTSKIRTS houses/fields per era", out_count)
+
 road_lines = [{"width": w, "points": [[round(x * 100), round(y * 100), round(height(x, y) * 100 + 8)] for x, y in pts]} for pts, w in ROADS]
-json.dump({"lots": lots, "landmarks": lands, "town_keep": town_keep, "town_houses_all": [h["key"] for h in houses], "roads": road_lines, "districts": {k: [v[0] * 100, v[1] * 100, v[2] * 100] for k, v in DISTRICTS.items()},
+json.dump({"outskirts_exclude": [[round(x * 100), round(y * 100), round(r * 100), round(height(x, y) * 100)] for x, y, r in out_exclude], "lots": lots, "landmarks": lands, "town_keep": town_keep, "town_houses_all": [h["key"] for h in houses], "roads": road_lines, "districts": {k: [v[0] * 100, v[1] * 100, v[2] * 100] for k, v in DISTRICTS.items()},
            "river": [[round(xx * 100), round(river_y(xx) * 100)] for xx in range(int(X0) + 210, int(X1) - 209, 20)], "palette": PAL, "bounds_m": [X0, X1, Y0, Y1]},
           open(os.path.join(OUT, "placements.json"), "w", encoding="utf-8"), indent=1)
 print("WORLD lots", len(lots), "landmarks", len(lands))

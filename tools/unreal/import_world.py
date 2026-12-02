@@ -169,6 +169,13 @@ LAND_MATS.update({
     "WindowWarm": "/Game/ShardsOfTime/Materials/Future/MI_FWindowWarm",
     "Brick": mi("MI_Town_Present_Brick", MASTER, "red_brick_03", (0.8, 0.62, 0.55), 2.5, 1.0, 0.6),   # 時計台の 2 階の部屋
     "ClockFace": "/Game/ShardsOfTime/Materials/Blockout/MI_ClockFace", "ClockHand": "/Game/ShardsOfTime/Materials/Blockout/MI_ClockHand",
+    # r14-2: 畑と外の地面
+    "FieldWheat": mi("MI_Out_FieldWheat", MASTER, "aerial_grass_rock", (0.86, 0.72, 0.36), 2.0, 0.7, 0.9),
+    "FieldGreen": mi("MI_Out_FieldGreen", MASTER, "aerial_grass_rock", (0.36, 0.55, 0.22), 2.0, 0.8, 0.85),
+    "SolarPanel": mi("MI_Out_SolarPanel", MASTER, "metal_plate", (0.08, 0.12, 0.26), 4.0, 0.6, 0.15),
+    "FieldDead": mi("MI_Out_FieldDead", MASTER, "dry_ground_rocks", (0.5, 0.42, 0.32), 1.5, 1.0, 0.9),
+    "GroundPast": ERA_MATS["Past"]["Ground"], "GroundPresent": ERA_MATS["Present"]["Ground"],
+    "GroundFuture": ERA_MATS["Future"]["Ground"], "GroundRuins": ERA_MATS["Ruins"]["Ground"],
     "WaterPast": ERA_MATS["Past"]["Water"], "WaterPresent": ERA_MATS["Present"]["Water"], "WaterFuture": ERA_MATS["Future"]["Water"]})
 for l in spec["landmarks"]:
     m = unreal.load_asset("%s/%s" % (DEST, l["mesh"]))

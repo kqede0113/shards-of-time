@@ -106,6 +106,29 @@ if "Roughness" in roles and "Metallic" in roles:
     oi.filepath_raw = os.path.abspath(os.path.join(texdir, ob.name + "_ORM.png"))   # 相対だと Blender の //（ファイルの場所）から見て別の所に書かれる
     oi.file_format = "PNG"
     oi.save()
+    # r14-3: 汚れと使用感（blender-skills の blender-texturing の smart_material → blender-texture-baking の bake_maps）
+    #   環境変数 TRIPO_WEATHER="擦れ,汚れ,ほこり"（例 0.25,0.4,0.2）と BLENDER_SKILLS（skills のフォルダ）があるときだけ。
+    #   角の擦れ・くぼみの汚れ・上のほこり・ラフネスのむらを重ね、色とラフネス・メタリックを 2K に焼いて _Color と _ORM を置き換える（法線は Tripo のまま）
+    W, SK = os.environ.get("TRIPO_WEATHER"), os.environ.get("BLENDER_SKILLS")
+    if W and SK:
+        import shutil
+        wear, grime, dust = [float(v) for v in W.split(",")]
+        sys.path.insert(0, os.path.join(SK, "blender-texturing", "scripts"))
+        import smart_material
+        print("WEATHER", smart_material.run(objects=[ob.name], wear=wear, grime=grime, dust=dust, breakup=0.35, scale=0.8,
+                                            edge_width=0.15, under_color=(0.45, 0.42, 0.38), under_metallic=0.0, under_roughness=0.8))
+        sys.path.insert(0, os.path.join(SK, "blender-texture-baking", "scripts"))
+        import bake_maps
+        bdir = os.path.abspath(os.path.join(texdir, "_bake"))
+        r = bake_maps.run(low=ob.name, maps=["basecolor", "roughness", "metallic"], res=2048, samples=8, out=bdir,
+                          name=ob.name, pack_orm=True, device="GPU")
+        print("BAKE", r.get("device"), sorted(r.get("maps", {})))
+        for f in os.listdir(texdir):
+            if f.split(".")[0].endswith(("_Color", "_ORM")):
+                os.remove(os.path.join(texdir, f))
+        shutil.copy(os.path.join(bdir, "T_%s_BC.png" % ob.name), os.path.join(texdir, ob.name + "_Color.png"))
+        shutil.copy(os.path.join(bdir, "T_%s_ORM.png" % ob.name), os.path.join(texdir, ob.name + "_ORM.png"))
+        shutil.rmtree(bdir, ignore_errors=True)
     for img in list(bpy.data.images):
         if img.packed_file:
             img.unpack(method="REMOVE")

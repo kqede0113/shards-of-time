@@ -75,9 +75,9 @@ out.append("road splines %d" % len(spec["roads"]))
 
 
 # ---------------------------------------------------------------- よける場所（球の点）
-def pt(x, y, r):
+def pt(x, y, r, z=0.0):
     p = unreal.PCGPoint()
-    p.set_editor_property("transform", unreal.Transform(unreal.Vector(x, y, 0), unreal.Rotator(0, 0, 0), unreal.Vector(1, 1, 1)))
+    p.set_editor_property("transform", unreal.Transform(unreal.Vector(x, y, z), unreal.Rotator(0, 0, 0), unreal.Vector(1, 1, 1)))
     p.set_editor_property("bounds_min", unreal.Vector(-r, -r, -r))
     p.set_editor_property("bounds_max", unreal.Vector(r, r, r))
     p.set_editor_property("density", 1.0)
@@ -86,7 +86,8 @@ def pt(x, y, r):
 
 CORE = [pt(x * 100, 0, 10000) for x in (-230, -160, -90, -20, 40)] + [pt(0, 0, 19000)]          # 塔の広場と時計塔の通り（r13: 段々の街は半径 190m まで）
 RIVER = [pt(x, y, 1800) for x, y in spec["river"]]                                                # 川（半径 18m）
-PADS = [pt(v[0], v[1], v[2] + 1000) for v in spec["districts"].values()]                          # 地区の広場（少し広めに）
+PADS = [pt(v[0], v[1], v[2] + 1000) for v in spec["districts"].values()]
+PADS += [pt(x, y, r, z) for x, y, r, z in spec.get("outskirts_exclude", [])]   # r14-2: 畑・郊外の家・集落（tools/blender/world_outskirts.py）                          # 地区の広場（少し広めに）
 
 
 # ---------------------------------------------------------------- 2. PCG グラフ

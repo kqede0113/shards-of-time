@@ -17,6 +17,10 @@ from mathutils import Euler, Vector
 #   廃墟: RustDark Moss CrystalBlue RConcrete Ivy RWood RStoneDark Dirt
 
 
+# r14-3: Tripo（Smart Mesh P2.0）で作り直した目立つ建物。ここでは作らず、UE で Tripo のモデルを同じ場所に置く
+TRIPO_LANDMARKS = {("C", "Present"), ("D", "Past"), ("E", "Past"), ("E", "Present")}
+
+
 def h01(i, j=0):
     v = math.sin(i * 127.1 + j * 311.7) * 43758.5453
     return v - math.floor(v)
@@ -26,6 +30,8 @@ class Kit:
     def __init__(self):
         self.bm = bmesh.new()
         self.slots = []
+        self.crystal_faces = []
+        self.crystal_h = {}
 
     def idx(self, s):
         if s not in self.slots:
@@ -50,8 +56,47 @@ class Kit:
         """底面の高さ z0 から上に伸びる箱"""
         self.box(slot, (x, y, z0 + sz / 2), (sx, sy, sz), (0, 0, yaw))
 
+    def crystal(self, slot, c, r, h, rot=(0.0, 0.0, 0.0)):
+        """水晶ひとつ（r14-4）: 5〜7 角の柱 + 尖った先。角ごとに太さを不揃いにし、先を少しずらす。
+        2 つ目の UV（CrystalGrad）の u に根元 0〜先 1 を書く（M_Crystal の発光のグラデーションとひびに使う）"""
+        import random as _r
+        rng = _r.Random(int(c[0] * 131 + c[1] * 71 + c[2] * 17 + h * 7))
+        n = rng.choice((5, 6, 6, 7))
+        body = h * rng.uniform(0.55, 0.75)
+        tip = Vector((rng.uniform(-0.15, 0.15) * r, rng.uniform(-0.15, 0.15) * r, h))
+        R = Euler([math.radians(a) for a in rot], "XYZ").to_matrix()
+        def W(p):
+            q = R @ Vector(p)
+            return Vector((c[0] + q.x, -(c[1] + q.y), c[2] + q.z))
+        rings = []
+        for z, sc in ((0.0, 1.0), (body, rng.uniform(0.85, 1.0))):
+            ring = []
+            for i in range(n):
+                a = 2 * math.pi * i / n + rng.uniform(-0.12, 0.12)
+                rr = r * sc * rng.uniform(0.8, 1.15)
+                ring.append(self.bm.verts.new(W((math.cos(a) * rr, math.sin(a) * rr, z))))
+            rings.append(ring)
+        vt = self.bm.verts.new(W(tip))
+        faces = []
+        for i in range(n):
+            j = (i + 1) % n
+            faces.append(self.bm.faces.new((rings[0][i], rings[0][j], rings[1][j], rings[1][i])))
+            faces.append(self.bm.faces.new((rings[1][i], rings[1][j], vt)))
+        faces.append(self.bm.faces.new(list(reversed(rings[0]))))
+        idx = self.idx(slot)
+        for f in faces:
+            f.material_index = idx
+        self.crystal_faces.extend(faces)
+        self.crystal_h[vt] = 1.0
+        for v in rings[1]:
+            self.crystal_h[v] = body / h
+        for v in rings[0]:
+            self.crystal_h[v] = 0.0
+
     def cyl(self, slot, c, r1, r2, h, segs=16, rot=(0.0, 0.0, 0.0)):
-        """c = 底の中心。rot で軸を傾ける"""
+        """c = 底の中心。rot で軸を傾ける。水晶（slot が Crystal で始まり、先が細い）は crystal() で作る"""
+        if slot.startswith("Crystal") and r2 < r1 * 0.5:
+            return self.crystal(slot, c, r1, h, rot)
         m = bmesh.ops.create_cone(self.bm, cap_ends=True, segments=segs, radius1=r1, radius2=r2, depth=h)
         R = Euler([math.radians(a) for a in rot], "XYZ").to_matrix()
         for v in m["verts"]:
@@ -84,6 +129,12 @@ class Kit:
                 c = lp.vert.co
                 u, v = ((c.y, c.z), (c.x, c.z), (c.x, c.y))[ax]
                 lp[uvl].uv = (u / 2.0, v / 2.0)
+        if self.crystal_faces:   # 2 つ目の UV: 水晶の根元 0〜先 1（ほかの面は 0）
+            uv2 = bm.loops.layers.uv.new("CrystalGrad")
+            for f in self.crystal_faces:
+                if f.is_valid:
+                    for lp in f.loops:
+                        lp[uv2].uv = (self.crystal_h.get(lp.vert, 0.0), 0.0)
         return bm, self.slots
 
 
@@ -179,11 +230,12 @@ def dist_C(era, H):
         k.cyl("Brass", (bx, by, zb + 20.6), 0.35, 0.8, 1.2, 14)
         # 地方の駅: 平屋の駅舎（ガラスの入口）、ホームと上屋、線路 2 本
         z = H(sx0, sy0, 18)
-        k.blk("PConcrete", sx0, sy0, z, 30, 11, 5.0)
-        k.blk("White", sx0, sy0, z + 5.0, 31, 12, 0.5)
-        k.blk("PGlass", sx0 - 4, sy0 - 5.55, z + 0.1, 8, 0.2, 3.6)
-        windows(k, "PGlass", sx0, sy0, 0, 30, 11, z + 0.8, 1, 3.4, 6, 2.2, 1.6, (-1,), skip={(0, 1), (0, 2)})
-        k.blk("Steel", sx0 - 4, sy0 - 6.5, z + 3.9, 7, 1.6, 0.8)   # 駅名の看板
+        if ("C", "Present") not in TRIPO_LANDMARKS:   # Tripo の建物に置き換える（tools/unreal/import_tripo_r14.py）
+            k.blk("PConcrete", sx0, sy0, z, 30, 11, 5.0)
+            k.blk("White", sx0, sy0, z + 5.0, 31, 12, 0.5)
+            k.blk("PGlass", sx0 - 4, sy0 - 5.55, z + 0.1, 8, 0.2, 3.6)
+            windows(k, "PGlass", sx0, sy0, 0, 30, 11, z + 0.8, 1, 3.4, 6, 2.2, 1.6, (-1,), skip={(0, 1), (0, 2)})
+            k.blk("Steel", sx0 - 4, sy0 - 6.5, z + 3.9, 7, 1.6, 0.8)   # 駅名の看板
         k.blk("PConcrete", sx0, sy0 + 9, z, 70, 4.5, 1.0)          # ホーム
         k.blk("White", sx0, sy0 + 10.9, z + 1.0, 70, 0.2, 0.06)    # 白線
         for i in range(6):
@@ -261,18 +313,19 @@ def dist_D(era, H):
     zw = zm + 0.2
     gx = 34.0                       # 水門（川をまたぐ。区画の中心から北東へ）
     if era == "Past":
-        k.blk("Stone", mx, my, zm - 1.5, 12, 10, 5.5)
-        k.blk("Wood", mx, my, zm + 4.0, 12, 10, 4.5)
-        for i in range(5):
-            k.blk("Wood", mx - 6 + i * 3, my + 5.05, zm + 4.0, 0.35, 0.3, 4.5)
-        windows(k, "GlassDark", mx, my, 0, 12, 10, zm + 0.5, 2, 4, 3, 1.0, 1.3, (1,))
-        k.roof("RoofRed", (mx, my, zm + 8.5), 12, 10, 4.5)
-        k.blk("Stone", mx + 5, my + 2, zm + 8.5, 1.4, 1.4, 6)   # 煙突
-        wheel(k, "Wood", "Wood", wx, wy, zw + 4.0, 0, 4.6, 2.2, 14)
-        for s in (-1, 1):
-            k.blk("Stone", wx + s * 5.4, wy, zw - 1.5, 0.9, 3.0, 5.0)
-        for i in range(6):          # 樋（上流から水車の上へ）
-            k.blk("Wood", wx - 7 - i * 2.4, wy, zw + 8.6 - 0.15 * i, 2.5, 1.2, 0.3)
+        if ("D", "Past") not in TRIPO_LANDMARKS:   # Tripo の建物に置き換える（tools/unreal/import_tripo_r14.py）
+            k.blk("Stone", mx, my, zm - 1.5, 12, 10, 5.5)
+            k.blk("Wood", mx, my, zm + 4.0, 12, 10, 4.5)
+            for i in range(5):
+                k.blk("Wood", mx - 6 + i * 3, my + 5.05, zm + 4.0, 0.35, 0.3, 4.5)
+            windows(k, "GlassDark", mx, my, 0, 12, 10, zm + 0.5, 2, 4, 3, 1.0, 1.3, (1,))
+            k.roof("RoofRed", (mx, my, zm + 8.5), 12, 10, 4.5)
+            k.blk("Stone", mx + 5, my + 2, zm + 8.5, 1.4, 1.4, 6)   # 煙突
+            wheel(k, "Wood", "Wood", wx, wy, zw + 4.0, 0, 4.6, 2.2, 14)
+            for s in (-1, 1):
+                k.blk("Stone", wx + s * 5.4, wy, zw - 1.5, 0.9, 3.0, 5.0)
+            for i in range(6):          # 樋（上流から水車の上へ）
+                k.blk("Wood", wx - 7 - i * 2.4, wy, zw + 8.6 - 0.15 * i, 2.5, 1.2, 0.3)
             k.blk("Wood", wx - 7 - i * 2.4, wy, zw - 1.5, 0.3, 0.3, 10.1 - 0.15 * i)
         for i in range(8):          # 川べりの木の桟橋
             k.blk("Wood", 12 + i * 1.2, -104, H(14, -104, 3) - 0.3, 1.0, 5, 0.25)
@@ -353,14 +406,15 @@ def dist_E(era, H):
     zs = H(sx, sy, 22)
     if era == "Past":
         # 石の書庫: 控え壁と細長い窓、急な屋根
-        k.blk("Stone", lx, ly, zl, 26, 15, 11)
-        for i in range(6):
-            for s in (-1, 1):
-                k.box("Stone", (lx - 11 + i * 4.4, ly + s * 8.1, zl + 4), (1.2, 1.6, 8), (s * 8, 0, 0))
-        windows(k, "GlassDark", lx, ly, 0, 26, 15, zl + 2.0, 1, 7, 5, 1.0, 4.5)
-        k.roof("RoofRed", (lx, ly, zl + 11), 26, 15, 7.5)
-        k.blk("Stone", lx + 13.5, ly, zl, 3, 15, 15)   # 正面の切妻の壁
-        k.blk("Wood", lx + 15.05, ly, zl, 0.2, 3, 4.5)  # 扉
+        if ("E", "Past") not in TRIPO_LANDMARKS:   # Tripo の建物に置き換える（tools/unreal/import_tripo_r14.py）
+            k.blk("Stone", lx, ly, zl, 26, 15, 11)
+            for i in range(6):
+                for s in (-1, 1):
+                    k.box("Stone", (lx - 11 + i * 4.4, ly + s * 8.1, zl + 4), (1.2, 1.6, 8), (s * 8, 0, 0))
+            windows(k, "GlassDark", lx, ly, 0, 26, 15, zl + 2.0, 1, 7, 5, 1.0, 4.5)
+            k.roof("RoofRed", (lx, ly, zl + 11), 26, 15, 7.5)
+            k.blk("Stone", lx + 13.5, ly, zl, 3, 15, 15)   # 正面の切妻の壁
+            k.blk("Wood", lx + 15.05, ly, zl, 0.2, 3, 4.5)  # 扉
         # 学び舎: 漆喰と木の長い校舎、小さな鐘の屋根
         k.blk("Stone", sx, sy, zs, 44, 12, 0.8)
         k.blk("Plaster", sx, sy, zs + 0.8, 42, 11, 7)
@@ -383,15 +437,16 @@ def dist_E(era, H):
         k.blk("White", lx, ly, zl + 9, 29, 18, 0.5)
         windows(k, "PGlass", lx, ly, 0, 28, 17, zl + 1.0, 2, 4.0, 6, 3.0, 1.4, (1, -1))
         # 高校: 3 階建ての校舎、真ん中に時計、階段の塔、体育館の屋根
-        k.blk("PConcrete", sx, sy, zs, 56, 12, 12)
-        k.blk("White", sx, sy, zs + 12, 57, 13, 0.4)
-        windows(k, "PGlass", sx, sy, 0, 56, 12, zs + 0.6, 3, 4.0, 14, 2.8, 1.6, (-1, 1))
-        for f in range(3):
-            k.blk("White", sx, sy - 6.1, zs + 1.4 + f * 4.0, 56, 0.3, 0.12)
-        k.blk("PConcrete", sx + 6, sy - 6.6, zs, 6, 2, 15)
-        k.cyl("White", (sx + 6, sy - 7.6, zs + 12.2), 1.6, 1.6, 0.25, 24, (90, 0, 0))
-        k.blk("Steel", sx + 6, sy - 7.9, zs + 13.1, 0.12, 0.1, 1.2)
-        k.blk("Steel", sx + 6.4, sy - 7.9, zs + 13.7, 0.9, 0.1, 0.12)
+        if ("E", "Present") not in TRIPO_LANDMARKS:   # Tripo の建物に置き換える（tools/unreal/import_tripo_r14.py）
+            k.blk("PConcrete", sx, sy, zs, 56, 12, 12)
+            k.blk("White", sx, sy, zs + 12, 57, 13, 0.4)
+            windows(k, "PGlass", sx, sy, 0, 56, 12, zs + 0.6, 3, 4.0, 14, 2.8, 1.6, (-1, 1))
+            for f in range(3):
+                k.blk("White", sx, sy - 6.1, zs + 1.4 + f * 4.0, 56, 0.3, 0.12)
+            k.blk("PConcrete", sx + 6, sy - 6.6, zs, 6, 2, 15)
+            k.cyl("White", (sx + 6, sy - 7.6, zs + 12.2), 1.6, 1.6, 0.25, 24, (90, 0, 0))
+            k.blk("Steel", sx + 6, sy - 7.9, zs + 13.1, 0.12, 0.1, 1.2)
+            k.blk("Steel", sx + 6.4, sy - 7.9, zs + 13.7, 0.9, 0.1, 0.12)
         k.blk("PConcrete", sx - 18, sy + 18, zs, 24, 16, 8)
         k.cyl("SteelGray", (sx - 18, sy + 18, zs + 8), 12, 12, 2.0, 24, (0, 90, 0))
         for i in range(15):          # 金網の柵の柱
