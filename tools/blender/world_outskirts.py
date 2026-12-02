@@ -94,12 +94,18 @@ def field(k, era, ctx, cx, cy, sx, sy, ang, rng):
                 k.uv_over[v] = (lx / 2.0, ly / 2.0)
             f = bm.faces.new(top)
             f.material_index = idx
-            for a in range(4):   # 縁の土の段（下の地面か、隣のます目の高さまで）
+            out_dir = ((0.0, -1.0), (1.0, 0.0), (0.0, 1.0), (-1.0, 0.0))   # 辺 a の外向き（畑のローカル）
+            for a in range(4):   # 縁の土の段（畑岸）。r21: 垂直の壁ではなく外へ寝かせた斜面にして、歩いて上り下りできるように（44.77 度未満）
                 (lx0, ly0), (lx1, ly1) = c[a], c[(a + 1) % 4]
+                ox, oy = out_dir[a]
                 lo = []
                 for lx, ly in ((lx0, ly0), (lx1, ly1)):
-                    g = ctx["height"](*L(cx, cy, ang, lx, ly)) - 0.4
-                    lo.append(V(lx, ly, min(g, z - 0.25)))
+                    g0 = ctx["height"](*L(cx, cy, ang, lx, ly))
+                    drop = max(0.3, z - (g0 + off * 0.5))
+                    run = max(1.5, drop * 1.25)   # 傾きは atan(1/1.25) = 38.7 度まで
+                    px_, py_ = lx + ox * run, ly + oy * run
+                    g = ctx["height"](*L(cx, cy, ang, px_, py_))
+                    lo.append(V(px_, py_, min(g + off * 0.5, z - 0.25)))
                 w = bm.faces.new((top[a], top[(a + 1) % 4], lo[1], lo[0]))
                 w.material_index = didx
     # r16 / r20: 立体のうね・作物。棚田のます目ごとに、そのます目の高さで置く（長い箱を ます目の幅に切る）
