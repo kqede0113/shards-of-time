@@ -269,6 +269,32 @@ if abs(off) > 0.3:
         bpy.context.view_layer.update()
         pel0.keyframe_insert("location", frame=f)
 print("GROUNDED by %.1f cm" % off)
+
+# floor: どのコマでも体（足先・ひざ）が床にめり込まないよう、めり込むコマだけ腰を持ち上げる（下げはしない）。
+# 前後のコマとならして、急に跳ねないようにする（突進の深い踏み込みで 6cm 沈んでいたのを直す。2026-12-02）
+if "floor" in flags:
+    lifts = {}
+    for f in all_frames:
+        sc.frame_set(f)
+        lifts[f] = max(0.0, -lowest())
+    fl = list(all_frames)
+    smooth = {f: max(lifts[g] for g in fl[max(0, i - 2):i + 3]) for i, f in enumerate(fl)}
+    keep = {}
+    for f in fl:
+        sc.frame_set(f)
+        keep[f] = pel0.matrix.copy()
+    n = 0
+    for f in fl:
+        if smooth[f] <= 0.0:
+            continue
+        sc.frame_set(f)
+        m = keep[f]
+        m.translation.z += smooth[f]
+        pel0.matrix = m
+        bpy.context.view_layer.update()
+        pel0.keyframe_insert("location", frame=f)
+        n += 1
+    print("FLOOR lifted %d frames, max %.1f cm" % (n, max(smooth.values()) if smooth else 0.0))
 os.makedirs(os.path.dirname(dst), exist_ok=True)
 bpy.ops.export_scene.fbx(filepath=dst, use_selection=False, object_types={"ARMATURE", "MESH"},
                          apply_unit_scale=True, apply_scale_options="FBX_SCALE_NONE",

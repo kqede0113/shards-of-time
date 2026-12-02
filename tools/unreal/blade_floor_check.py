@@ -12,7 +12,8 @@ APE = unreal.AnimPoseExtensions
 W = unreal.AnimPoseSpaces.WORLD
 A = "/Game/ShardsOfTime/Characters/Boss/Anims/"
 # 技で流す区間（BossTick のモンタージュの始める位置〜アニメの終わり）
-CLIPS = [("A_Guardian_Slash", 0.85, 3.6), ("A_Guardian_Dash", 0.15, 2.0), ("A_Guardian_Ring", 0.0, 2.5)]
+CLIPS = [("A_Guardian_Slash", 0.85, 3.6), ("A_Guardian_Dash", 0.15, 2.0), ("A_Guardian_Ring", 0.0, 2.5),
+         ("MF_Unarmed_Walk_Fwd_Guardian", 0.0, 9.0), ("MF_Unarmed_Jog_Fwd_Guardian", 0.0, 9.0), ("MM_Idle_Guardian", 0.0, 9.0)]  # 歩き・走り・待ちも
 BLADES = {"BladeR": ("hand_r", 105.0), "BladeL": ("hand_l", 74.0)}
 mode = ""
 extra = None
