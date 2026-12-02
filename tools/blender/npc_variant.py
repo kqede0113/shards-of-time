@@ -56,6 +56,8 @@ for m in meshes:
                 r, g, b = color_at(sum(u.x for u in us) / len(us), sum(u.y for u in us) / len(us))
                 mx, mn = max(r, g, b), min(r, g, b)
                 sel = mx > 0.45 and (mx - mn) < 0.12        # 白〜灰色（肌は赤みがあるので外れる）
+                n = (Mw.to_3x3() @ p.normal).normalized()
+                sel = sel or n.y > 0.1   # r19: 後ろ向きの頭（正面は -Y）も髪に。参照の焼き込みで顔の模様が後ろに出るのを隠す
         else:
             sel = t < 0.42 or (t < 0.85 and hnoise(c) > 0.35)
         if sel:
