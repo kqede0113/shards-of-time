@@ -18,13 +18,26 @@ DEST = "/Game/ShardsOfTime/Characters/NPC"
 TEX = "/Game/ShardsOfTime/Textures/TripoPro"
 MAT = "/Game/ShardsOfTime/Materials/TripoPro"
 FOLDER = "Slice/NPC"
-D = {"A": (0, 0), "C": (-30000, 0), "D": (0, -21500), "E": (23500, 0), "F": (0, 22800)}
+D = {"A": (0, 0), "B": (-6000, 0), "C": (-30000, 0), "D": (0, -21500), "E": (23500, 0), "F": (0, 22800)}
 # (SK の名前, 時代, 地区, 地区の中心からのずれ cm, ラベル)。向きは地区の中心を見る
 NPCS = [("SK_NPC_PastHagiNagi", "Past", "F", (700, -600), "NPC_Past_HagiNagi"),
+        ("SK_NPC_PastKaneshiroTaku", "Past", "C", (900, 700), "NPC_Past_KaneshiroTaku"),        # r16: 骨は rig_by_transfer.py（透から写した）
+        ("SK_NPC_PastMinanashiMegumu", "Past", "D", (-700, 600), "NPC_Past_MinanashiMegumu"),    # r16: 湧から写した
+        ("SK_NPC_PastTsuzuriAkari", "Past", "E", (-700, -700), "NPC_Past_TsuzuriAkari"),         # r16: 文から写した
         ("SK_NPC_FutureHagiSaki", "Future", "F", (-700, -600), "NPC_Future_HagiSaki"),
         ("SK_NPC_FutureMinanashiWaku", "Future", "D", (700, 600), "NPC_Future_MinanashiWaku"),
         ("SK_NPC_FutureTsuzuriAya", "Future", "E", (-700, -700), "NPC_Future_TsuzuriAya"),
-        ("SK_NPC_FutureKaneshiroTooru", "Future", "A", (900, -1600), "NPC_Future_KaneshiroTooru")]
+        ("SK_NPC_FutureKaneshiroTooru", "Future", "A", (900, -1600), "NPC_Future_KaneshiroTooru"),
+        # r16 仮置き: 現代の 4 人は、Tripo のクレジットが戻るまで未来の同じ人の体を使う（文と咲は白髪のまま）
+        ("SK_NPC_FutureKaneshiroTooru", "Present", "B", (0, 650), "NPC_Present_KaneshiroTooru"),
+        ("SK_NPC_FutureMinanashiWaku", "Present", "D", (700, 600), "NPC_Present_MinanashiWaku"),
+        ("SK_NPC_FutureTsuzuriAya", "Present", "E", (-700, -700), "NPC_Present_TsuzuriAya"),
+        ("SK_NPC_FutureHagiSaki", "Present", "F", (-700, -600), "NPC_Present_HagiSaki"),
+        # r16 仮置き: 廃墟の 4 人の残響は、未来の体を全身の結晶（MI_RCrystalClear）にして同じ座標に立たせる
+        ("SK_NPC_FutureKaneshiroTooru", "Ruins", "A", (900, -1600), "NPC_Ruins_KaneshiroTooruEcho"),
+        ("SK_NPC_FutureMinanashiWaku", "Ruins", "D", (700, 600), "NPC_Ruins_MinanashiWakuEcho"),
+        ("SK_NPC_FutureTsuzuriAya", "Ruins", "E", (-700, -700), "NPC_Ruins_TsuzuriAyaEcho"),
+        ("SK_NPC_FutureHagiSaki", "Ruins", "F", (-700, -600), "NPC_Ruins_HagiSakiEcho")]
 out = []
 
 # setup_npc_anim.py のリターゲットの関数を借りる（下の実行部分は読まない）
@@ -61,8 +74,45 @@ for a in sub.get_all_level_actors():
         sub.destroy_actor(a)
 dls = unreal.get_editor_subsystem(unreal.DataLayerEditorSubsystem)
 layers = {d.get_data_layer_short_name(): d for d in dls.get_all_data_layers()}
+CRYSTAL_ECHO = "/Game/ShardsOfTime/Materials/Ruins/MI_RCrystalClear"
+
+
+def place(sk, era, dk, ox, oy, label, mesh, anim):
+    import math
+    cx, cy = D[dk]
+    x, y = cx + ox, cy + oy
+    a = sub.spawn_actor_from_class(unreal.SkeletalMeshActor, unreal.Vector(x, y, ground(era, x, y) + 2), unreal.Rotator(0, 0, 0))
+    yaw = math.degrees(math.atan2(cy - y, cx - x)) if (ox or oy) else 0.0
+    a.root_component.set_mobility(unreal.ComponentMobility.MOVABLE)   # 静的のままだと向きが変わらなかった
+    # 体の正面は +Y（convert_tripo_rigged.py）。スケルタルメッシュがアクタの根なので、アクタの向きに -90 度を足して正面を相手へ
+    a.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw - 90.0), True)
+    c = a.skeletal_mesh_component
+    c.set_skeletal_mesh_asset(mesh)
+    c.set_editor_property("animation_mode", unreal.AnimationMode.ANIMATION_SINGLE_NODE)
+    data = unreal.SingleAnimationPlayData()
+    data.set_editor_property("anim_to_play", anim)
+    data.set_editor_property("saved_looping", True)
+    data.set_editor_property("saved_playing", era != "Ruins")   # 残響は止まったまま
+    c.set_editor_property("animation_data", data)
+    if era == "Ruins":
+        echo = unreal.load_asset(CRYSTAL_ECHO)
+        for i in range(len(mesh.get_editor_property("materials"))):
+            c.set_material(i, echo)
+    a.set_actor_label(label)
+    a.set_folder_path(FOLDER)
+    a.tags = [unreal.Name("Era_" + era), unreal.Name("NPC")]
+    if ("DL_Era_" + era) in layers:
+        dls.add_actor_to_data_layer(a, layers["DL_Era_" + era])
+    out.append("%s %s/%s at (%d, %d) anim %s" % (label, era, dk, x, y, anim.get_name() if anim else None))
+
+
+done = {}
 for sk, era, dk, (ox, oy), label in NPCS:
     try:
+        if sk in done:
+            mesh, anim = done[sk]
+            place(sk, era, dk, ox, oy, label, mesh, anim)
+            continue
         fbx = os.path.join(REPO, "Art", "Export", "TripoRiggedNPC", sk + ".fbx")
         ui = unreal.FbxImportUI()
         ui.import_mesh = True
@@ -105,29 +155,11 @@ for sk, era, dk, (ox, oy), label in NPCS:
         mesh.set_editor_property("materials", ms)
         eal.save_loaded_asset(mesh)
         mesh, anim = retarget_idle(sk)
-        cx, cy = D[dk]
-        x, y = cx + ox, cy + oy
-        a = sub.spawn_actor_from_class(unreal.SkeletalMeshActor, unreal.Vector(x, y, ground(era, x, y) + 2), unreal.Rotator(0, 0, 0))
-        import math
-        yaw = math.degrees(math.atan2(cy - y, cx - x))
-        a.root_component.set_mobility(unreal.ComponentMobility.MOVABLE)   # 静的のままだと向きが変わらなかった
-        a.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw), True)
-        c = a.skeletal_mesh_component
-        c.set_skeletal_mesh_asset(mesh)
-        c.set_editor_property("animation_mode", unreal.AnimationMode.ANIMATION_SINGLE_NODE)
-        data = unreal.SingleAnimationPlayData()
-        data.set_editor_property("anim_to_play", anim)
-        data.set_editor_property("saved_looping", True)
-        data.set_editor_property("saved_playing", True)
-        c.set_editor_property("animation_data", data)
-        c.set_editor_property("relative_rotation", unreal.Rotator(roll=0.0, pitch=0.0, yaw=-90.0))   # 正面 +Y をアクタの +X へ
-        a.set_actor_label(label)
-        a.set_folder_path(FOLDER)
-        a.tags = [unreal.Name("Era_" + era), unreal.Name("NPC")]
-        if ("DL_Era_" + era) in layers:
-            dls.add_actor_to_data_layer(a, layers["DL_Era_" + era])
-        out.append("%s %s/%s at (%d, %d) anim %s" % (label, era, dk, x, y, anim.get_name() if anim else None))
+        done[sk] = (mesh, anim)
+        place(sk, era, dk, ox, oy, label, mesh, anim)
     except Exception:
         out.append("%s FAILED %s" % (sk, traceback.format_exc()))
+
+
 unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
 print(chr(10).join(out))

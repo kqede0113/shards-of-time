@@ -69,6 +69,34 @@ def field(k, era, ctx, cx, cy, sx, sy, ang, rng):
         for j in range(m):
             f = bm.faces.new((verts[i, j], verts[i, j + 1], verts[i + 1, j + 1], verts[i + 1, j]))
             f.material_index = idx
+    # r16: 立体のうね・作物（斜面がゆるい畑だけ。急だと浮くので面だけ）
+    hz = [ctx["height"](*L(cx, cy, ang, lx, ly)) for lx, ly in ((-sx / 2, -sy / 2), (sx / 2, sy / 2), (sx / 2, -sy / 2), (-sx / 2, sy / 2))]
+    if max(hz) - min(hz) < 2.5:
+        z0 = ctx["height"](cx, cy)
+        if slot in ("FieldVeg", "FieldSoil", "FieldHydro"):
+            step = 0.9 if slot != "FieldHydro" else 1.6
+            hh = 0.22 if slot != "FieldHydro" else 0.5
+            n_r = int((sy - 1.2) / step)
+            for i in range(n_r):
+                x, y = L(cx, cy, ang, 0, -sy / 2 + 0.6 + (i + 0.5) * step)
+                zz = ctx["height"](x, y)
+                k.box(slot if slot != "FieldHydro" else "Metal", (x, y, zz + 0.18 + hh / 2), (sx - 1.2, step * 0.45, hh), (0, 0, ang))
+                if slot == "FieldVeg" and i % 2 == 0:   # 葉の株の盛り上がり
+                    for j in range(int((sx - 2) / 1.6)):
+                        px, py = L(x, y, ang, -sx / 2 + 1.4 + j * 1.6, 0)
+                        k.box("FieldVeg", (px, py, zz + 0.18 + hh + 0.12), (0.7, 0.6, 0.25), (0, 0, ang + 45))
+        elif slot == "FieldWheat":   # 麦は 80cm の高さの穂の面（縁は少し低く）
+            k.box("FieldWheat", (cx, cy, z0 + 0.18 + 0.4), (sx - 1.2, sy - 1.2, 0.8), (0, 0, ang))
+        elif slot == "FieldPaddy":   # 稲の株の列
+            for i in range(int((sy - 1.2) / 2.0)):
+                x, y = L(cx, cy, ang, 0, -sy / 2 + 1.0 + i * 2.0)
+                zz = ctx["height"](x, y)
+                k.box("FieldVeg", (x, y, zz + 0.12 + 0.2), (sx - 1.4, 0.25, 0.4), (0, 0, ang))
+        elif slot == "SolarPanel":   # 傾いたパネルの列
+            for i in range(int((sy - 2) / 4.0)):
+                x, y = L(cx, cy, ang, 0, -sy / 2 + 2.0 + i * 4.0)
+                zz = ctx["height"](x, y)
+                k.box("SolarPanel", (x, y, zz + 1.1), (sx - 1.5, 2.4, 0.08), (25, 0, ang))
     # 畦（ふち）とうね
     z = ctx["height"](cx, cy)
     for s in (-1, 1):
@@ -222,11 +250,11 @@ def forest_points(era, ctx, rng, step=6.5):
             y += step
             e = ctx["edge"](px, py)
             r = math.hypot(px, py)
-            if e < 25.0 or (r < 400.0 and e > 260.0):
+            if e < 25.0 or (r < 330.0 and e > 260.0):   # r16: 森を増やす（郊外の外 330m から）
                 continue
             near_edge = max(0.0, 1.0 - max(e - 60.0, 0.0) / 240.0)     # 山すそほど濃く
             n = 0.65 * _hash_noise(px, py, 70.0, 3) + 0.35 * _hash_noise(px, py, 23.0, 4)
-            if n < 0.62 - 0.30 * near_edge - 0.12 * (dens - 0.5):
+            if n < 0.56 - 0.30 * near_edge - 0.12 * (dens - 0.5):
                 continue
             if rng.random() > dens:
                 continue
@@ -242,13 +270,13 @@ def forest_points(era, ctx, rng, step=6.5):
     return pts
 
 
-def far_land(era, X0, X1, Y0, Y1, rng_seed=5):
+def far_land(era, X0, X1, Y0, Y1, rng_seed=5, edge_h=None):
     """外周の山の向こう（r14-2 改）: 縁の山より低い丘から、1〜3km 先で 400〜700m の山並みへ上がる。世界の端を見せない
     スロット: 低い所 Ground<時代>、草地 Meadow<時代>、高い所と急な所 Rock<時代>"""
     rng = random.Random(rng_seed + sum(map(ord, era)))
     k = Kit()
     span = 3600.0
-    step = 100.0
+    step = 50.0   # r16: 地形の縁とつながるよう細かく
     cx, cy = (X0 + X1) / 2, (Y0 + Y1) / 2
     verts = {}
     hgt = {}
@@ -259,7 +287,16 @@ def far_land(era, X0, X1, Y0, Y1, rng_seed=5):
             inside = X0 < x < X1 and Y0 < y < Y1   # 地形の外だけに面を張る。内側の頂点は下げて、縁の山（地形の端で 99m 以上）の下に隠す
             edge = max(X0 - x, x - X1, Y0 - y, y - Y1, 0.0)
             ridge = 0.55 * _hash_noise(x, y, 900.0, 21) + 0.3 * _hash_noise(x, y, 380.0, 22) + 0.15 * _hash_noise(x, y, 150.0, 23)
-            near = max(-10.0, 88.0 - edge * 0.07) + 18.0 * math.sin(x / 330.0) * math.cos(y / 410.0) + 4.0 * rng.random()
+            roll = 18.0 * math.sin(x / 330.0) * math.cos(y / 410.0) + 4.0 * rng.random()
+            if edge_h is not None and not inside:
+                # r16: 地形の縁の山の高さから始めて、外へ 300〜550m かけてなだらかに下りる（四角い盆地に見せない）
+                hb = edge_h(min(max(x, X0), X1), min(max(y, Y0), Y1)) - 0.6
+                w = 300.0 + 250.0 * _hash_noise(x, y, 420.0, 25)
+                s_ = min(1.0, edge / w)
+                s_ = s_ * s_ * (3 - 2 * s_)
+                near = hb * (1 - s_) + (12.0 + roll) * s_
+            else:
+                near = max(-10.0, 88.0 - edge * 0.07) + roll
             t = min(1.0, max(0.0, (edge - 700.0) / 1500.0))
             t = t * t * (3 - 2 * t)
             far = 120.0 + 620.0 * ridge ** 1.3

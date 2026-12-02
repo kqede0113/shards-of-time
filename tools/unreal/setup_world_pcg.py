@@ -39,7 +39,7 @@ ERAS = {
                "forest": ([(CC0 + "SM_CC0_Tree", 1)], 0.0025, (0.40, 0.60)),   # 未来は外周に残した緑地帯だけ
                "lamp": ("/Game/ShardsOfTime/Meshes/Future/SM_Future_StreetLamp", 3000.0)},
     "Ruins": {"big": ([(CC0 + "SM_CC0_DeadTrunk", 1)], 0.0012, (0.8, 1.6)),
-              "small": ([("/Game/ShardsOfTime/Meshes/Ruins/SM_Ruins_RubblePile", 2), ("/Game/ShardsOfTime/Meshes/Ruins/SM_Ruins_Crystal", 2),
+              "small": ([("/Game/ShardsOfTime/Meshes/Ruins/SM_Ruins_RubblePile", 2), ("/Game/ShardsOfTime/Meshes/CrystalSet/SM_CrystalSet_Shards", 2), ("/Game/ShardsOfTime/Meshes/CrystalSet/SM_CrystalSet_Cluster", 1),
                          (CC0 + "SM_CC0_Boulder", 1)], 0.0028, (0.7, 1.3)),
               "forest": ([(CC0 + "SM_CC0_DeadTrunk", 3), (CC0 + "SM_CC0_Tree", 1)], 0.0030, (0.8, 1.5)),   # 枯れた森に、ところどころ生き残った木
               "lamp": ("/Game/ShardsOfTime/Meshes/Ruins/SM_Ruins_Pole", 6000.0)},
@@ -95,11 +95,19 @@ PADS += [pt(x, y, r, z) for x, y, r, z in spec.get("outskirts_exclude", [])]   #
 
 
 # ---------------------------------------------------------------- 2. PCG グラフ
-def selector_entries(meshes):
+def selector_entries(meshes, light=False):
+    """light=True: 影を落とさず、距離場の光（Lumen の遠くの GI）に入れない（小物と森。r15 の fps 対策、見た目はほぼ同じ）"""
     entries = []
     for mp, w in meshes:
         d = unreal.PCGSoftISMComponentDescriptor()
         d.set_editor_property("static_mesh", unreal.load_asset(mp))
+        if light:
+            for prop, val in (("cast_shadow", light == "small" and False or True), ("affect_distance_field_lighting", False),
+                              ("affect_dynamic_indirect_lighting", light != "small")):
+                try:
+                    d.set_editor_property(prop, val)
+                except Exception:
+                    pass
         e = unreal.PCGMeshSelectorWeightedEntry()
         e.set_editor_property("descriptor", d)
         e.set_editor_property("weight", w)
@@ -183,10 +191,10 @@ def build_graph(era):
         g.add_edge(dn, "Out", fn, "In")
         return fn
 
-    def spawner(src, pin, meshes):
+    def spawner(src, pin, meshes, light=False):
         sn, ss = node(unreal.PCGStaticMeshSpawnerSettings)
         ss.set_editor_property("mesh_selector_type", unreal.PCGMeshSelectorWeighted)
-        ss.get_editor_property("mesh_selector_parameters").set_editor_property("mesh_entries", selector_entries(meshes))
+        ss.get_editor_property("mesh_selector_parameters").set_editor_property("mesh_entries", selector_entries(meshes, light))
         g.add_edge(src, pin, sn, "In")
 
     for key, seed in (("big", 11), ("small", 23)):
@@ -204,7 +212,7 @@ def build_graph(era):
         ts.set_editor_property("scale_min", unreal.Vector(smin, smin, smin))
         ts.set_editor_property("scale_max", unreal.Vector(smax, smax, smax))
         g.add_edge(sn, "Out", tn, "In")
-        spawner(keep_outside(tn, avoid_all), "InsideFilter", meshes)
+        spawner(keep_outside(tn, avoid_all), "InsideFilter", meshes, "small" if key == "small" else False)
 
     # r14-2: 森（濃い塊）。位置は Blender で、山すそほど濃く、ノイズで塊にして決めた（world_outskirts.forest_points → placements.json の forest）
     if cfg.get("forest") and spec.get("forest", {}).get(era):
@@ -218,7 +226,7 @@ def build_graph(era):
             p.set_editor_property("density", 1.0)
             p.set_editor_property("seed", (x * 31 + y * 17) & 0x7FFFFFFF)
             fpts.append(p)
-        spawner(create_points(fpts), "Out", meshes)
+        spawner(create_points(fpts), "Out", meshes, "forest")
         out.append("forest %s %d trees" % (era, len(fpts)))
 
     lamp_mesh, lamp_step = cfg["lamp"]

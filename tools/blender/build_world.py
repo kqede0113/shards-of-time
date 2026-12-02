@@ -466,7 +466,7 @@ for era in PAL:
     ob = new_obj_kit("SM_Out_%s" % era, kit)
     export(ob)
     lands.append({"mesh": ob.name, "era": era, "x": 0, "y": 0, "z": 0, "yaw": 0})
-    ob = new_obj_kit("SM_FarLand_%s" % era, WO.far_land(era, X0, X1, Y0, Y1))
+    ob = new_obj_kit("SM_FarLand_%s" % era, WO.far_land(era, X0, X1, Y0, Y1, edge_h=height))
     bpy.ops.object.select_all(action="DESELECT")
     bpy.context.view_layer.objects.active = ob
     ob.select_set(True)

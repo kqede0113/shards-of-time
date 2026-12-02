@@ -241,6 +241,7 @@ def dist_C(era, H):
             k.blk("PGlass", sx0 - 4, sy0 - 5.55, z + 0.1, 8, 0.2, 3.6)
             windows(k, "PGlass", sx0, sy0, 0, 30, 11, z + 0.8, 1, 3.4, 6, 2.2, 1.6, (-1,), skip={(0, 1), (0, 2)})
             k.blk("Steel", sx0 - 4, sy0 - 6.5, z + 3.9, 7, 1.6, 0.8)   # 駅名の看板
+        station_life(k, sx0, sy0, z)                                # r16: 駅前の人の気配と小物
         k.blk("PConcrete", sx0, sy0 + 9, z, 70, 4.5, 1.0)          # ホーム
         k.blk("White", sx0, sy0 + 10.9, z + 1.0, 70, 0.2, 0.06)    # 白線
         for i in range(6):
@@ -568,6 +569,56 @@ def dist_F(era, H):
         k.blk("NeonCyan", gx, gy, zg + 3.3, 7.2, 0.1, 0.1)
         k.blk("NeonCyan", gx, gy, zg + 3.3, 0.1, 7.2, 0.1)
     return k
+
+
+def station_life(k, sx0, sy0, z):
+    """駅前（現代、駅舎の正面 = -y 側）の人の気配: ベンチと置いた鞄、自販機 2 台、自転車置き場と自転車、バス停、
+    植え込みと花、掲示板のポスター、ごみ箱と傘立て、スーツケース、新聞の台（r16。先生の感想「駅は撮れたが寂しい」）"""
+    fy = sy0 - 7.0                       # 駅舎の正面の少し前
+    k.blk("PTile", sx0, fy - 7.0, z, 34, 14, 0.06)                 # 駅前の敷石
+    for bx in (-8.0, 8.0):                                          # ベンチ（背もたれ付き）
+        k.blk("Wood", sx0 + bx, fy - 4.0, z + 0.42, 2.0, 0.5, 0.08)
+        k.blk("Wood", sx0 + bx, fy - 3.78, z + 0.5, 2.0, 0.06, 0.45)
+        for lx in (-0.8, 0.8):
+            k.blk("SteelGray", sx0 + bx + lx, fy - 4.0, z, 0.08, 0.45, 0.42)
+    k.blk("ClothBlue", sx0 - 8.6, fy - 4.0, z + 0.5, 0.45, 0.25, 0.32)      # ベンチに置いた鞄
+    k.blk("ClothCream", sx0 + 7.4, fy - 4.05, z + 0.5, 0.35, 0.2, 0.22)     # 紙袋
+    for i, col in enumerate(("ClothRed", "White")):                 # 自販機 2 台（駅舎の壁ぎわ）
+        vx = sx0 + 6.0 + i * 1.1
+        k.blk(col, vx, fy + 0.2, z, 1.0, 0.8, 1.85)
+        k.blk("PGlass", vx, fy - 0.21, z + 0.95, 0.85, 0.02, 0.75)
+        k.blk("SteelGray", vx + 0.3, fy - 0.22, z + 0.35, 0.2, 0.02, 0.3)
+    k.cyl("SteelGray", (sx0 + 7.8, fy - 0.5, z), 0.28, 0.28, 0.8, 10)     # ごみ箱
+    k.cyl("SteelGray", (sx0 - 3.2, fy - 0.4, z), 0.22, 0.22, 0.6, 8)     # 傘立て
+    for j in range(3):
+        k.cyl(("ClothBlue", "ClothRed", "ClothCream")[j], (sx0 - 3.25 + j * 0.06, fy - 0.4, z + 0.5), 0.02, 0.02, 0.4, 5)
+    for i in range(7):                                              # 自転車置き場
+        bx = sx0 - 16.0 + i * 0.75
+        k.blk("SteelGray", bx, fy - 2.0, z, 0.05, 1.2, 0.35)
+        if i % 3 != 2:                                              # 自転車（輪 2 つと車体）
+            for wy in (-0.5, 0.5):
+                k.cyl("Asphalt", (bx + 0.12, fy - 2.0 + wy, z + 0.33), 0.33, 0.33, 0.05, 12, (0, 90, 0))
+            k.box(("ClothBlue", "White", "ClothRed")[i % 3], (bx + 0.12, fy - 2.0, z + 0.55), (0.04, 0.9, 0.05), (20, 0, 0))
+            k.blk("Asphalt", bx + 0.12, fy - 2.35, z + 0.75, 0.15, 0.25, 0.05)   # サドル
+    k.blk("SteelGray", sx0 + 15.0, fy - 12.0, z, 0.1, 0.1, 2.6)     # バス停
+    k.cyl("SignWhite", (sx0 + 15.0, fy - 12.0, z + 2.3), 0.35, 0.35, 0.06, 16, (90, 0, 0))
+    k.blk("SignWhite", sx0 + 15.0, fy - 11.95, z + 1.3, 0.5, 0.04, 0.7)    # 時刻表
+    k.blk("Wood", sx0 + 13.2, fy - 12.0, z + 0.42, 1.8, 0.45, 0.08)
+    for lx in (-0.7, 0.7):
+        k.blk("SteelGray", sx0 + 13.2 + lx, fy - 12.0, z, 0.08, 0.4, 0.42)
+    for px in (-12.0, 12.0):                                        # 植え込みと花
+        k.blk("PConcrete", sx0 + px, fy - 7.5, z, 3.0, 1.2, 0.5)
+        k.blk("Dirt", sx0 + px, fy - 7.5, z + 0.45, 2.8, 1.0, 0.08)
+        for j in range(5):
+            k.cyl("ClothGreen", (sx0 + px - 1.1 + j * 0.55, fy - 7.5, z + 0.5), 0.25, 0.08, 0.45, 6)
+            k.cyl(("ClothRed", "ClothCream")[j % 2], (sx0 + px - 1.1 + j * 0.55, fy - 7.5, z + 0.9), 0.12, 0.12, 0.1, 6)
+    k.blk("SteelGray", sx0 - 6.0, fy + 0.1, z + 0.9, 2.4, 0.06, 1.2)      # 掲示板とポスター
+    for j, col in enumerate(("ClothRed", "SignWhite", "ClothBlue")):
+        k.blk(col, sx0 - 6.8 + j * 0.8, fy + 0.06, z + 1.05, 0.6, 0.02, 0.85)
+    k.blk("ClothRed", sx0 - 1.5, fy - 2.6, z, 0.45, 0.3, 0.65)     # スーツケース（取っ手が伸びたまま）
+    k.blk("SteelGray", sx0 - 1.5, fy - 2.55, z + 0.65, 0.3, 0.03, 0.45)
+    k.blk("SteelGray", sx0 + 2.6, fy - 0.6, z, 0.8, 0.5, 1.0)      # 新聞の台
+    k.blk("SignWhite", sx0 + 2.6, fy - 0.86, z + 0.7, 0.7, 0.02, 0.25)
 
 
 BUILDERS = {"C": dist_C, "D": dist_D, "E": dist_E, "F": dist_F}

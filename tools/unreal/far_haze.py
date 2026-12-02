@@ -9,7 +9,7 @@ for a in sub.get_all_level_actors():
     if isinstance(a, unreal.ExponentialHeightFog):
         c = a.get_component_by_class(unreal.ExponentialHeightFogComponent)
         d = c.get_editor_property("second_fog_data")
-        d.set_editor_property("fog_density", 0.0008)
+        d.set_editor_property("fog_density", 0.0004)
         d.set_editor_property("fog_height_falloff", 0.05)
         d.set_editor_property("fog_height_offset", 0.0)
         c.set_editor_property("second_fog_data", d)

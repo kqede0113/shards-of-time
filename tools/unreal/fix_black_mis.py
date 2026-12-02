@@ -21,4 +21,15 @@ for d in ar.get_assets(f):
     mel.update_material_instance(m)
     eal.save_loaded_asset(m)
     done.append(m.get_name())
+# r16: 親が苔の石（緑）の MI は、継ぐと緑に見えた（宙の瓦礫）。石とコンクリートの色を決めて付ける
+FIX = {"MI_RConcrete": (0.42, 0.41, 0.39), "MI_RStone": (0.46, 0.43, 0.39), "MI_RStoneDark": (0.27, 0.26, 0.25),
+       "MI_RAsphalt": (0.25, 0.25, 0.26), "MI_RDirt": (0.4, 0.34, 0.27)}
+for n, c in FIX.items():
+    m = unreal.load_asset("/Game/ShardsOfTime/Materials/Ruins/" + n)
+    if m:
+        mel.set_material_instance_vector_parameter_value(m, "BaseColor", unreal.LinearColor(*c, 1.0))
+        mel.set_material_instance_scalar_parameter_value(m, "ColorAmount", 0.2)   # 苔のテクスチャの緑を抜いて、明暗だけ使う
+        mel.update_material_instance(m)
+        eal.save_loaded_asset(m)
+        done.append(n + "(color)")
 print("fixed %d: %s" % (len(done), done))

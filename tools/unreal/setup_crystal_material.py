@@ -38,6 +38,7 @@ if eal.does_asset_exist(path):
 m = at.create_asset("M_Crystal", DIR, unreal.Material, unreal.MaterialFactoryNew())
 m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
 m.set_editor_property("two_sided", True)
+m.set_editor_property("used_with_skeletal_mesh", True)   # r16: 廃墟の残響（骨入りの人）にも使う
 m.set_editor_property("translucency_lighting_mode", unreal.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING)
 try:
     m.set_editor_property("refraction_method", unreal.RefractionMode.RM_INDEX_OF_REFRACTION)
