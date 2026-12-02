@@ -334,6 +334,7 @@ def build(era, river_y, roads_fn, seed=71):
     plaza_features(k, era)
     plaza_dress(k, era, rng)
     row_ring(k, era, 46.5, True, 0.0, None, rng)
+    lane_life(k, era, 58.0, 0.0, rng)
     out["T0"] = k
     # 段 1・2: 内側の路地（擁壁の下）、内向きの列、外向きの列、外の路地、内向きの列
     for name, (b_in, z, b_out) in (("T1", (66.0, -7.0, 104.0)), ("T2", (104.0, -14.0, 142.0))):
@@ -342,6 +343,8 @@ def build(era, river_y, roads_fn, seed=71):
         row_ring(k, era, b_in + 4.0, True, z, None, rng)
         row_ring(k, era, b_in + 21.5, False, z, None, rng)
         row_ring(k, era, b_in + 25.5, True, z, None, rng)
+        lane_life(k, era, b_in + 2.0, z, rng)
+        lane_life(k, era, b_in + 23.5, z, rng)
         out[name] = k
     # 段 3: 環状の道（半径 150m）の外に内向きの列、その外に路地と外向きの列。放射の道沿いの家並み
     k = Kit()
@@ -399,3 +402,60 @@ def build(era, river_y, roads_fn, seed=71):
     shrine(k, era, x, y, lvl0(x, y), 90)
     out["Cliff"] = k
     return out
+
+
+# ------------------------------------------------------------------ 路地の生活感（r13 の追加）
+#   現代 = 電柱と電線、路地をまたぐ電線／過去 = 路地をまたぐ旗の綱とランタン／未来 = 光のアーチ／廃墟 = 傾いた電柱と垂れる蔦
+#   どの時代も家の前に鉢植え（鉢と緑のかたまり。廃墟は枯れた鉢）
+def lane_life(k, era, r, z, rng, half=2.0):
+    n = int(2 * math.pi * r / 11.0)
+    poles = []
+    for i in range(n):
+        a = 360.0 * (i + rng.uniform(-0.2, 0.2)) / n
+        x, y = L(0, 0, a, r, 0)
+        if blocked(x, y, 1.0):
+            poles.append(None)
+            continue
+        if era == "Present":
+            px, py = L(0, 0, a, r - half + 0.3, 0)
+            k.cyl("PConcrete", (px, py, z), 0.15, 0.11, 8.5, 8)
+            k.box("SteelGray", (px, py, z + 7.8), (0.1, 1.3, 0.1), (0, 0, a))
+            poles.append((px, py))
+            if i % 3 == 0:   # 路地をまたぐ電線
+                qx, qy = L(0, 0, a, r + half + 0.5, 0)
+                k.box("SteelGray", ((px + qx) / 2, (py + qy) / 2, z + 6.8), (0.025, half * 2 + 0.8, 0.025), (0, 0, a))
+        elif era == "Past" and i % 2 == 0:   # 旗の綱とランタン
+            for j in range(5):
+                fx, fy = L(0, 0, a, r - half + j * half / 2, 0)
+                k.box(rng.choice(("ClothRed", "ClothCream", "ClothGreen", "ClothBlue")), (fx, fy, z + 4.9 - abs(j - 2) * 0.12), (0.03, 0.45, 0.5), (0, 0, a))
+            mx, my = L(0, 0, a, r, 0)
+            k.box("Wood", (mx, my, z + 5.2), (0.03, half * 2 + 1.0, 0.03), (0, 0, a))
+            k.cyl("Brass", (mx, my, z + 4.4), 0.18, 0.18, 0.5, 8)
+        elif era == "Future" and i % 3 == 0:   # 光のアーチ
+            for s in (-1, 1):
+                px, py = L(0, 0, a, r + s * (half - 0.2), 0)
+                k.box("MetalDark", (px, py, z + 2.5), (0.15, 0.15, 5.0))
+            mx, my = L(0, 0, a, r, 0)
+            k.box("NeonCyan" if i % 2 else "NeonAmber", (mx, my, z + 5.0), (0.12, half * 2, 0.12), (0, 0, a))
+        elif era == "Ruins" and i % 3 == 0:   # 傾いた電柱と垂れる蔦
+            px, py = L(0, 0, a, r - half + 0.3, 0)
+            k.box("RustDark", (px, py, z + 3.5), (0.22, 0.22, 7.0), (rng.uniform(-14, 14), rng.uniform(-14, 14), a))
+            k.box("Ivy", (px, py, z + 4.0), (0.3, 0.06, 3.0), (0, 0, a))
+        # 鉢植え（家の前）
+        if rng.random() < 0.45:
+            side = rng.choice((-1, 1))
+            px, py = L(0, 0, a + rng.uniform(-8, 8) / r * 57.3, r + side * (half - 0.4), 0)
+            pot = {"Past": "Stone", "Present": "PConcrete", "Future": "MetalDark", "Ruins": "RStoneDark"}[era]
+            k.cyl(pot, (px, py, z), 0.32, 0.4, 0.55, 8)
+            if era == "Ruins":
+                k.cyl("RWood", (px, py, z + 0.5), 0.05, 0.02, 0.8, 4)
+            else:
+                k.cyl("Ivy", (px, py, z + 0.5), 0.45, 0.1, 0.9, 7)
+    if era == "Present":   # 電柱どうしの電線
+        for p0, p1 in zip(poles, poles[1:]):
+            if p0 and p1:
+                mx, my = (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2
+                ln = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
+                ang = math.degrees(math.atan2(p1[1] - p0[1], p1[0] - p0[0]))
+                for dz in (7.75, 7.25):
+                    k.box("SteelGray", (mx, my, z + dz), (ln, 0.025, 0.025), (0, 0, ang))

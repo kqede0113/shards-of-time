@@ -72,7 +72,9 @@ def tick(dt):
         return
     if int(s["t"] * 4) != int((s["t"] - dt) * 4):
         s["log"].append("  t=%.2f wp=%d pos=(%.0f,%.0f,%.0f) ground=%s" % (s["t"], i, p.x, p.y, p.z, pawn.get_movement_component().is_moving_on_ground()))
-    pawn.add_movement_input(d.normal(), 1.0 if dist > 140 else 0.4, False)
+    # 空中では弱く押す（fps が高いと、枝から枝へ跳んだ勢いで外へ飛び出して落ちた。2026-12-02 r13）
+    on_ground = pawn.get_movement_component().is_moving_on_ground()
+    pawn.add_movement_input(d.normal(), (1.0 if dist > 140 else 0.4) if on_ground else min(0.5, dist / 300.0), False)
     # 次の点が今の足元より高ければ、近づいたところで跳ぶ
     if wz - feet > 35 and dist < 240 and s["t"] - s["jumped"] > 0.5 and pawn.get_movement_component().is_moving_on_ground():
         pawn.jump()
