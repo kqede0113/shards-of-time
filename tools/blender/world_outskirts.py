@@ -107,6 +107,9 @@ def field(k, era, ctx, cx, cy, sx, sy, ang, rng):
                     g = ctx["height"](*L(cx, cy, ang, px_, py_))
                     lo.append(V(px_, py_, min(g + off * 0.5, z - 0.25)))
                 w = bm.faces.new((top[a], top[(a + 1) % 4], lo[1], lo[0]))
+                w.normal_update()
+                if w.normal.z < 0:   # r21: 寝かせた斜面は表を上に（裏返しだと当たり判定が天井になり、上れなかった）
+                    w.normal_flip()
                 w.material_index = didx
     # r16 / r20: 立体のうね・作物。棚田のます目ごとに、そのます目の高さで置く（長い箱を ます目の幅に切る）
     cw = sx / n
