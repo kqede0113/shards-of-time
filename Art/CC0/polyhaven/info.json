@@ -190,22 +190,6 @@
   "license": "CC0",
   "url": "https://polyhaven.com/a/shrub_02"
  },
- "shrub_03": {
-  "name": "Shrub 03",
-  "authors": [
-   "Rico Cilliers"
-  ],
-  "license": "CC0",
-  "url": "https://polyhaven.com/a/shrub_03"
- },
- "shrub_04": {
-  "name": "Shrub 04",
-  "authors": [
-   "Rico Cilliers"
-  ],
-  "license": "CC0",
-  "url": "https://polyhaven.com/a/shrub_04"
- },
  "nettle_plant": {
   "name": "Nettle Plant",
   "authors": [
