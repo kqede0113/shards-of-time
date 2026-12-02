@@ -165,3 +165,9 @@ Tripo（画像から3D）にそのまま入れられる画像。1枚に1体、�
   - 現代の 4 人（透・湧・文・咲）: **仮置き**。未来の同じ人の体を使う（文と咲は白髪のまま）。クレジットが戻ったら `Art/Reference/npc/tripo/present_*.png`（アップロード済み）から作り直す
   - 廃墟の 4 人の残響: **仮置き**。未来の体を全身の結晶（MI_RCrystalClear、動かない）にした。NPC案の「体の一部が結晶化」は、クレジットが戻ってから
   - これで 16 人すべてが各時代の地区に立っている（`tools/unreal/import_npc_r14.py`、Slice/NPC）。M_Crystal は骨入りのメッシュにも使えるようにした
+
+## 2026-12-02 r18: NPC の仮置きの差し替え（Tripo 0 回）
+
+- 現代の文・咲: 未来の体（白髪）から、頭の白〜灰色の面を「Hair」スロットに分け（`tools/blender/npc_variant.py hair`）、濃い茶に染めるマテリアル `M_NPCHairTint`（`tools/unreal/setup_npc_hair.py`）で若い姿にした。現代の透・湧は未来の体のまま（参照画像を加齢させていないので、見た目の年の差は小さい）
+- 廃墟の 4 人の残響: 未来の体の下半身（高さの 4 割より下）と、体のところどころを「Crystal」スロットに分けて結晶（MI_RCrystalClear）にした（`npc_variant.py echo`）。NPC案の「体の一部が結晶化」の形。止まったまま
+- 写真: `after_r18_npc_present_aya` / `_saki`、`after_r18_npc_ruins_aya_echo` / `_tooru_echo`

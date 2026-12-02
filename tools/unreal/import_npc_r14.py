@@ -28,16 +28,16 @@ NPCS = [("SK_NPC_PastHagiNagi", "Past", "F", (700, -600), "NPC_Past_HagiNagi"),
         ("SK_NPC_FutureMinanashiWaku", "Future", "D", (700, 600), "NPC_Future_MinanashiWaku"),
         ("SK_NPC_FutureTsuzuriAya", "Future", "E", (-700, -700), "NPC_Future_TsuzuriAya"),
         ("SK_NPC_FutureKaneshiroTooru", "Future", "A", (900, -1600), "NPC_Future_KaneshiroTooru"),
-        # r16 仮置き: 現代の 4 人は、Tripo のクレジットが戻るまで未来の同じ人の体を使う（文と咲は白髪のまま）
+        # 現代の 4 人: 透と湧は未来の体（参照画像を加齢させていない）。文と咲は未来の体の白髪を濃い茶に染めた若い姿（r18、npc_variant.py hair）
         ("SK_NPC_FutureKaneshiroTooru", "Present", "B", (0, 650), "NPC_Present_KaneshiroTooru"),
         ("SK_NPC_FutureMinanashiWaku", "Present", "D", (700, 600), "NPC_Present_MinanashiWaku"),
-        ("SK_NPC_FutureTsuzuriAya", "Present", "E", (-700, -700), "NPC_Present_TsuzuriAya"),
-        ("SK_NPC_FutureHagiSaki", "Present", "F", (-700, -600), "NPC_Present_HagiSaki"),
-        # r16 仮置き: 廃墟の 4 人の残響は、未来の体を全身の結晶（MI_RCrystalClear）にして同じ座標に立たせる
-        ("SK_NPC_FutureKaneshiroTooru", "Ruins", "A", (900, -1600), "NPC_Ruins_KaneshiroTooruEcho"),
-        ("SK_NPC_FutureMinanashiWaku", "Ruins", "D", (700, 600), "NPC_Ruins_MinanashiWakuEcho"),
-        ("SK_NPC_FutureTsuzuriAya", "Ruins", "E", (-700, -700), "NPC_Ruins_TsuzuriAyaEcho"),
-        ("SK_NPC_FutureHagiSaki", "Ruins", "F", (-700, -600), "NPC_Ruins_HagiSakiEcho")]
+        ("SK_NPC_PresentTsuzuriAya", "Present", "E", (-700, -700), "NPC_Present_TsuzuriAya"),
+        ("SK_NPC_PresentHagiSaki", "Present", "F", (-700, -600), "NPC_Present_HagiSaki"),
+        # 廃墟の 4 人の残響: 未来の体の下半身とところどころが結晶になった姿（r18、npc_variant.py echo）。止まったまま
+        ("SK_NPC_RuinsKaneshiroTooruEcho", "Ruins", "A", (900, -1600), "NPC_Ruins_KaneshiroTooruEcho"),
+        ("SK_NPC_RuinsMinanashiWakuEcho", "Ruins", "D", (700, 600), "NPC_Ruins_MinanashiWakuEcho"),
+        ("SK_NPC_RuinsTsuzuriAyaEcho", "Ruins", "E", (-700, -700), "NPC_Ruins_TsuzuriAyaEcho"),
+        ("SK_NPC_RuinsHagiSakiEcho", "Ruins", "F", (-700, -600), "NPC_Ruins_HagiSakiEcho")]
 out = []
 
 # setup_npc_anim.py のリターゲットの関数を借りる（下の実行部分は読まない）
@@ -94,10 +94,6 @@ def place(sk, era, dk, ox, oy, label, mesh, anim):
     data.set_editor_property("saved_looping", True)
     data.set_editor_property("saved_playing", era != "Ruins")   # 残響は止まったまま
     c.set_editor_property("animation_data", data)
-    if era == "Ruins":
-        echo = unreal.load_asset(CRYSTAL_ECHO)
-        for i in range(len(mesh.get_editor_property("materials"))):
-            c.set_material(i, echo)
     a.set_actor_label(label)
     a.set_folder_path(FOLDER)
     a.tags = [unreal.Name("Era_" + era), unreal.Name("NPC")]
@@ -150,7 +146,19 @@ for sk, era, dk, (ox, oy), label in NPCS:
         ms = mesh.get_editor_property("materials")
         for i in range(len(ms)):
             s = ms[i]
-            s.set_editor_property("material_interface", mi)
+            slot = str(s.get_editor_property("material_slot_name"))
+            if slot.startswith("Hair"):   # r18: 若い姿の髪（濃い茶）
+                hm = unreal.load_asset("%s/MI_%s_Hair" % (MAT, sk)) if eal.does_asset_exist("%s/MI_%s_Hair" % (MAT, sk)) else at.create_asset(
+                    "MI_%s_Hair" % sk, MAT, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+                mel.set_material_instance_parent(hm, unreal.load_asset(MAT + "/M_NPCHairTint"))
+                mel.set_material_instance_texture_parameter_value(hm, "BaseColor", mi.get_texture_parameter_value("BaseColor") if hasattr(mi, "get_texture_parameter_value") else mel.get_material_instance_texture_parameter_value(mi, "BaseColor"))
+                mel.update_material_instance(hm)
+                eal.save_loaded_asset(hm)
+                s.set_editor_property("material_interface", hm)
+            elif slot.startswith("Crystal"):   # r18: 残響の結晶の部分
+                s.set_editor_property("material_interface", unreal.load_asset(CRYSTAL_ECHO))
+            else:
+                s.set_editor_property("material_interface", mi)
             ms[i] = s
         mesh.set_editor_property("materials", ms)
         eal.save_loaded_asset(mesh)
