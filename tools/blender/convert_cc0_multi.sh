@@ -31,3 +31,11 @@ cm planter_pot_clay SM_CC0_ClayPot all 0 4000
 cm round_wooden_table_01 SM_CC0_WoodTable all 0 6000
 cm outdoor_table_chair_set_01 SM_CC0_CafeSet all 0 15000
 cm plastic_crate_01 SM_CC0_PlasticCrate all 0 4000
+# r22: 森の層（下草・低木・林縁）と林床の物（PCG のばらまき用）。素材集は株が横に並んでいるので、1 株ずつ選ぶ
+cm shrub_02 SM_CC0_Shrub2 shrub_02_a 0 9000     # 背の高い低木（1.7m）
+cm shrub_02 SM_CC0_Shrub2W shrub_02_c 0 9000    # 横に広い低木（2.2 × 1.5m、高さ 1.2m）
+cm shrub_02 SM_CC0_Shrub2B shrub_02_b 0 6000    # 中くらいの低木（1.2m）
+cm nettle_plant SM_CC0_Nettle nettle_plant_tall_a_LOD0 0 5000    # 下草（実寸 22cm。PCG で 3〜5 倍）
+cm weed_plant_02 SM_CC0_Weed weed_plant_02_a_LOD0 0 3000         # 地面の雑草
+cm tree_stump_01 SM_CC0_Stump all 0 8000
+cm dry_branches_medium_01 SM_CC0_DryBranches all 0 6000

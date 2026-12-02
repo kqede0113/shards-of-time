@@ -1,7 +1,7 @@
 #!/bin/sh
 # プレイ中のゲーム画面を Saved/Screenshots/review_20261201/<名前>.png に保存する（見直し用）
 # 使い方: sh tools/unreal/review_shot.sh <名前>
-D=Saved/Screenshots/review_20261201
+D=${SHOT_DIR:-Saved/Screenshots/review_20261201}
 mkdir -p "$D"
 rm -rf Saved/Screenshots/WindowsEditor
 cat > Saved/shot.py <<'PY'
