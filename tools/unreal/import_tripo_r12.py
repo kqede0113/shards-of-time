@@ -41,6 +41,16 @@ def task(path, dest, opts=None, save=True):
 
 
 master = unreal.load_asset("/Game/ShardsOfTime/Materials/M_TripoMaster")
+
+
+def two_sided(mi):
+    """AI メッシュは面の向きがところどころずれている（blender-asset-qa の点検）。片面だと穴に見えるので、この MI だけ両面にする"""
+    o = mi.get_editor_property("base_property_overrides")
+    o.set_editor_property("override_two_sided", True)
+    o.set_editor_property("two_sided", True)
+    mi.set_editor_property("base_property_overrides", o)
+
+
 for name in NAMES:
     ui = unreal.FbxImportUI()
     ui.import_mesh = True
@@ -67,6 +77,7 @@ for name in NAMES:
             tx.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_MASKS)
         eal.save_loaded_asset(tx)
         mel.set_material_instance_texture_parameter_value(mi, param, tx)
+    two_sided(mi)
     mel.update_material_instance(mi)
     eal.save_loaded_asset(mi)
     m = unreal.load_asset("%s/%s" % (DEST, name))
@@ -108,5 +119,11 @@ for era, rows in FEATURES.items():
 for a in sub.get_all_level_actors():
     if isinstance(a, unreal.StaticMeshActor) and a.static_mesh_component.static_mesh and             a.static_mesh_component.static_mesh.get_name() == "SM_TP_Present_VendingMachine":
         a.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=0.0, yaw=-90.0 if a.get_actor_location().y < 0 else 90.0), False)
+# 4. 番人の体（Tripo の Smart Mesh、tools/unreal/reimport_characters.py で取り込む）の MI も両面に
+gmi = unreal.load_asset("/Game/ShardsOfTime/Materials/TripoPro/MI_SK_Guardian_Future")
+if gmi:
+    two_sided(gmi)
+    mel.update_material_instance(gmi)
+    eal.save_loaded_asset(gmi)
 unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
 print("\n".join(out))

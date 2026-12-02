@@ -119,3 +119,9 @@ Tripo（画像から3D）にそのまま入れられる画像。1枚に1体、�
 - 骨入れ（9 回目）: `tripo_rig_model`、`topology: biped`、`spec: unreal`。骨は前の番人と同じ 80 本・同じ名前だったので、`tools/blender/convert_tripo_rigged.py`（FBX 対応、身長 1.75m、向き -90 度）→ `tools/unreal/reimport_characters.py`（Saved/reimport_only.txt に SK_Guardian_Future）で、今の SK_Guardian_Future のスケルトンに取り込み直した。テクスチャも同じ名前で替えたので、マテリアルはそのまま。斬る・突進・時の環・歩き・走りのアニメはそのまま動く
 - face_limit は目安で、廃墟の時計台は少し超えた（16,756 面）。どれも Nanite
 - 写真: `Saved/Screenshots/review_20261201/after_r12_A_present`（時計台）、`after_r12_A_ruins`、`after_r12_vending`、`before_r12_body_* / after_r12_body_*`（体の寄りと構え・突進・時の環・走り）
+
+### 点検（blender-skills の blender-asset-qa、2026-12-02）
+
+- `tools/blender/qa_models.py` で、UE に出した FBX 8 つを `qa_check.py --profile game` にかけた
+- 直したもの（`tools/blender/mesh_cleanup.py` を変換のときに通す）: 同じ位置の頂点、つぶれた面、重なった同じ面、はぐれた頂点、面の向きのそろえ。自販機は、はぐれた頂点が大きさの計算を狂わせていて実際は 0.6m 幅だったので、掃除を大きさ合わせの前にして 0.68×0.94×1.85m にした
+- 認めた（直していない）もの: 面の巻き方のずれ・重なった面（AI メッシュの閉じていない所。直すにはリトポと焼き直しが要る）→ その代わり、Tripo の r12 の MI と番人の MI だけ両面描画にして、穴に見えないようにした。廃墟の浮いた小さな部品は蔦・瓦礫・結晶の作り込み。「テクスチャのファイルが無い」は Blender の中の参照で、UE は _tex/ を取り込むので関係ない

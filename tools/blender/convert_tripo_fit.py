@@ -38,6 +38,9 @@ bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 for o in list(bpy.context.scene.objects):
     if o != ob:
         bpy.data.objects.remove(o, do_unlink=True)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mesh_cleanup  # noqa: E402
+print(mesh_cleanup.clean(ob))   # AI メッシュの掃除。大きさを合わせる前に行う（はぐれた頂点が大きさの計算を狂わせていた）
 
 
 def bounds(o):

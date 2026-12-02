@@ -73,6 +73,9 @@ texdir = os.path.join(os.path.dirname(dst), name + "_tex")
 os.makedirs(texdir, exist_ok=True)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tripo_tex
+import mesh_cleanup  # noqa: E402
+for _m in meshes:
+    print(mesh_cleanup.clean(_m))   # AI メッシュの掃除（blender-asset-qa の点検で見つかったもの）
 tripo_tex.write_pbr(meshes, texdir, name)
 for img in bpy.data.images:
     if img.packed_file:

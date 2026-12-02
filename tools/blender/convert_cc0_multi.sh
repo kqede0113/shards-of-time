@@ -15,7 +15,7 @@ cm trashbag SM_CC0_TrashBag all
 cm water_manhole_cover SM_CC0_Manhole all
 cm planter_box_01 SM_CC0_Planter all
 # 自然（PCG のばらまき用）: 木（三角 8 万に減らす）、シダ、大きな岩、枯れた幹
-cm jacaranda_tree SM_CC0_Tree all 0 0 leaves:0.12:1.9,branches:0.12:1.7   # 葉と小枝の板を 12% 残して大きく（三角 386 万→67 万）
+cm jacaranda_tree SM_CC0_Tree all 0 0 leaves:0.06:2.4,branches:0.08:2.0   # 葉は 6%・小枝は 8% 残して大きく（森で GPU が重かったので。三角 386 万→48 万）
 cm fern_02 SM_CC0_Fern all 0 8000
 cm namaqualand_boulder_03 SM_CC0_Boulder all 0 15000
 cm dead_tree_trunk_02 SM_CC0_DeadTrunk all 0 20000

@@ -26,7 +26,7 @@ CC0 = "/Game/ShardsOfTime/Meshes/CC0/"
 TP = "/Game/ShardsOfTime/Meshes/TripoPro/"
 # 時代ごと: 大きいもの ([(メッシュ, 重み)], 密度 /m2, (大きさの幅)) / 小さいもの / 街灯 (メッシュ, 間隔 cm)
 ERAS = {
-    "Past": {"big": ([(CC0 + "SM_CC0_Tree", 1)], 0.0020, (0.40, 0.65)),
+    "Past": {"big": ([(CC0 + "SM_CC0_Tree", 1)], 0.0014, (0.40, 0.65)),
              "small": ([(CC0 + "SM_CC0_Fern", 3), (CC0 + "SM_CC0_Boulder", 1)], 0.0040, (0.7, 1.4)),
              "lamp": (TP + "SM_TP_Past_Lantern", 4000.0)},
     "Present": {"big": ([(CC0 + "SM_CC0_Tree", 1)], 0.0010, (0.38, 0.60)),
