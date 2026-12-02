@@ -70,7 +70,7 @@ def field(k, era, ctx, cx, cy, sx, sy, ang, rng):
     for ii in range(n):
         for jj in range(m):
             zs = [ctx["height"](*L(cx, cy, ang, lx, ly)) for lx in (lxs[ii], lxs[ii + 1]) for ly in (lys[jj], lys[jj + 1])]
-            hc[ii, jj] = max(zs) + off
+            hc[ii, jj] = math.ceil((max(zs) + off) / 1.0) * 1.0 + off   # r21: 1m 刻みにそろえて、畦ごとの段差を目で分かるように
     hj = [max(hc[ii, jj] for ii in range(n)) for jj in range(m)]   # 帯ごとの高さ（麦の箱など）
 
     def H(x, y):
