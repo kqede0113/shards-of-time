@@ -119,6 +119,9 @@ ERA_MATS = {
               "Rock": mi("MI_World_Ruins_Rock", MASTER, "aerial_rocks_02", (0.36, 0.35, 0.33), 0.15, 1.0, 0.7),
               "Road": unreal.load_asset(SURF + "MI_Era_Ruins_Asphalt")},
 }
+# 川の水面: 時代ごとの色（廃墟は干上がった運河なので水を置かない）
+for era, col, rough in (("Past", (0.05, 0.14, 0.16), 0.06), ("Present", (0.06, 0.1, 0.11), 0.08), ("Future", (0.02, 0.05, 0.09), 0.02)):
+    ERA_MATS[era]["Water"] = mi("MI_World_%s_Water" % era, MASTER, "asphalt_02", col, 0.3, 0.08, 0.1, rough)
 red = mi("MI_World_SignalRed", MASTER, "metal_plate", (0.55, 0.06, 0.04), 1.0, 0.6, 0.3)
 white = mi("MI_World_SignalWhite", MASTER, "metal_plate", (0.85, 0.85, 0.82), 1.0, 0.6, 0.3)
 LAND_MATS = {"Stone": SURF + "MI_Era_Past_Stone", "Wood": SURF + "MI_Era_Past_Wood", "RoofRed": "/Game/ShardsOfTime/Materials/Blockout/MI_Past_Roof",
@@ -171,6 +174,8 @@ n = 0
 for era, mats in ERA_MATS.items():
     put(terrain, 0, 0, 0, 0, era, "World_Terrain_" + era, mats)
     put(roads, 0, 0, 0, 0, era, "World_Roads_" + era, mats)
+    if "Water" in mats:
+        put(unreal.load_asset(DEST + "/SM_World_River"), 0, 0, 0, 0, era, "World_River_" + era, mats)
 for l in spec["landmarks"]:
     put(unreal.load_asset("%s/%s" % (DEST, l["mesh"])), l["x"], l["y"], l["z"], l["yaw"], l["era"], "World_" + l["mesh"][3:])
 unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)

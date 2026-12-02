@@ -15,7 +15,13 @@ DEST = "/Game/ShardsOfTime/Meshes/CC0"
 TEX = "/Game/ShardsOfTime/Textures/CC0"
 MAT = "/Game/ShardsOfTime/Materials/CC0"
 FOLDER = "Slice/CC0Props"
-NAMES = ["SM_CC0_StreetLamp", "SM_CC0_Bench", "SM_CC0_TrashCan", "SM_CC0_TrashCanRust", "SM_CC0_TrashBag", "SM_CC0_Manhole", "SM_CC0_Planter"]
+NAMES = ["SM_CC0_StreetLamp", "SM_CC0_Bench", "SM_CC0_TrashCan", "SM_CC0_TrashCanRust", "SM_CC0_TrashBag", "SM_CC0_Manhole", "SM_CC0_Planter",
+         "SM_CC0_Tree", "SM_CC0_Fern", "SM_CC0_Boulder", "SM_CC0_DeadTrunk",   # 自然の4つは PCG のばらまき用（木は広場の飾りにも使う）
+         "SM_CC0_Barrels", "SM_CC0_WineBarrel", "SM_CC0_Crate", "SM_CC0_Crate2", "SM_CC0_Bucket", "SM_CC0_Basket",
+         "SM_CC0_ClayPot", "SM_CC0_WoodTable", "SM_CC0_CafeSet", "SM_CC0_PlasticCrate"]   # 塔の広場（A）と通り（B）の飾り
+ONLY = os.environ.get("CC0_ONLY")   # カンマ区切りで、取り込み直すメッシュを絞る（置き直しは毎回すべて）
+if ONLY:
+    NAMES = [n for n in NAMES if n in ONLY.split(",")]
 at = unreal.AssetToolsHelpers.get_asset_tools()
 eal = unreal.EditorAssetLibrary
 mel = unreal.MaterialEditingLibrary
@@ -88,8 +94,9 @@ for name in NAMES:
             "MI_%s_%s" % (name, key), MAT, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
         mel.set_material_instance_parent(mi, master)
         for k, param in (("Color", "BaseColor"), ("NormalGL", "Normal"), ("ORM", "ORM")):
-            f = os.path.join(td, "%s_%s_%s.jpg" % (name, key, k))
-            if os.path.exists(f):
+            f = next((os.path.join(td, "%s_%s_%s%s" % (name, key, k, e)) for e in (".jpg", ".png")
+                      if os.path.exists(os.path.join(td, "%s_%s_%s%s" % (name, key, k, e)))), "")
+            if f:
                 mel.set_material_instance_texture_parameter_value(mi, param, import_tex(f, k))
         mel.update_material_instance(mi)
         eal.save_loaded_asset(mi)
@@ -146,12 +153,57 @@ PLACE = [
     ("SM_CC0_TrashBag", -6170, 600, 0, -30, "Era_Ruins"),
     ("SM_CC0_TrashCanRust", -12100, 540, 0, 160, "Era_Ruins"),
     ("SM_CC0_TrashBag", -12000, 600, 0, -20, "Era_Ruins"),
+    # ---- 地図の A（塔の広場）と B（時計塔通り）の飾り（2026-12-02、docs/map_craft_plan_20261202.png）
+    # 過去 = 木と石の市場町: 屋台の脇に樽と木箱、井戸のそばに木のテーブルと桶、塔の根元に素焼きの鉢、広場の四隅に木
+    ("SM_CC0_Barrels", 1500, 3150, 0, 10, "Era_Past"),
+    ("SM_CC0_Crate", 2050, 2500, 0, 25, "Era_Past"),
+    ("SM_CC0_Crate2", 2100, -2600, 0, -15, "Era_Past"),
+    ("SM_CC0_WineBarrel", 1950, -2050, 0, 0, "Era_Past"),
+    ("SM_CC0_WineBarrel", 2050, -1960, 0, 40, "Era_Past"),
+    ("SM_CC0_Basket", 1500, 2300, 95, 0, "Era_Past"),
+    ("SM_CC0_Basket", -1800, -2200, 95, 30, "Era_Past"),
+    ("SM_CC0_Barrels", -1850, -3050, 0, 190, "Era_Past"),
+    ("SM_CC0_Crate", -2350, 2350, 0, -10, "Era_Past"),
+    ("SM_CC0_Crate", -2350, 2380, 36, 5, "Era_Past"),
+    ("SM_CC0_WoodTable", 2500, 450, 0, 0, "Era_Past"),
+    ("SM_CC0_Bucket", 2150, 280, 0, 0, "Era_Past"),
+    ("SM_CC0_Bucket", 1500, -380, 0, 50, "Era_Past"),
+    ("SM_CC0_ClayPot", -650, 550, 0, 0, "Era_Past"),
+    ("SM_CC0_ClayPot", -650, -560, 0, 0, "Era_Past"),
+    ("SM_CC0_ClayPot", 650, 600, 0, 0, "Era_Past"),
+    ("SM_CC0_Tree", 3300, 3600, 0, 20, "Era_Past", 0.42),
+    ("SM_CC0_Tree", 3300, -3600, 0, 140, "Era_Past", 0.38),
+    ("SM_CC0_Tree", -3300, 3700, 0, 260, "Era_Past", 0.40),
+    # 現代 = 地方の街: 広場の端にカフェの外テーブル、ベンチの横に鉢
+    ("SM_CC0_CafeSet", 2600, 1900, 0, 90, "Era_Present"),
+    ("SM_CC0_CafeSet", 2600, 900, 0, 75, "Era_Present"),
+    ("SM_CC0_CafeSet", 2600, -1200, 0, 100, "Era_Present"),
+    ("SM_CC0_ClayPot", -1500, 2050, 0, 0, "Era_Present"),
+    ("SM_CC0_ClayPot", -1500, -2050, 0, 0, "Era_Present"),
+    ("SM_CC0_Tree", 3300, 3600, 0, 20, "Era_Present", 0.36),
+    ("SM_CC0_Tree", -3300, -3700, 0, 200, "Era_Present", 0.34),
 ]
+# 通り（B）: 家・店の前（|y| 1050 前後）に、時代ごとの店先の物を少しずつずらして並べる。同じ並びが続かないよう、場所ごとに組み合わせを変える
+B_PAST = [["SM_CC0_Barrels"], ["SM_CC0_Crate", "SM_CC0_Crate2"], ["SM_CC0_WineBarrel", "SM_CC0_Bucket"], ["SM_CC0_WoodTable", "SM_CC0_Basket"], ["SM_CC0_Crate2", "SM_CC0_ClayPot"]]
+B_PRESENT = [["SM_CC0_CafeSet"], ["SM_CC0_PlasticCrate", "SM_CC0_PlasticCrate"], ["SM_CC0_ClayPot", "SM_CC0_ClayPot"], ["SM_CC0_CafeSet", "SM_CC0_ClayPot"]]
+for i, x in enumerate(range(-4800, -16500, -1500)):
+    for side in (1, -1):
+        k = i * 2 + (side > 0)
+        y = side * 1080
+        for j, mesh in enumerate(B_PAST[k % len(B_PAST)]):
+            z = 95 if mesh == "SM_CC0_Basket" else 0
+            PLACE.append((mesh, x + j * 110 + (k % 3) * 60, y - side * j * 40, z, (k * 37) % 360, "Era_Past"))
+        if k % 3 != 2:   # 現代は少し間を空ける（店先に何もない所も残す）
+            for j, mesh in enumerate(B_PRESENT[k % len(B_PRESENT)]):
+                PLACE.append((mesh, x + 300 + j * 90, side * 1000, 15 + (26 if j and mesh == "SM_CC0_PlasticCrate" else 0), 90 if side > 0 else -90, "Era_Present"))
 for a in sub.get_all_level_actors():
     if str(a.get_folder_path()).startswith(FOLDER):
         sub.destroy_actor(a)
-for i, (mesh, x, y, z, yaw, tag) in enumerate(PLACE):
+for i, row in enumerate(PLACE):
+    mesh, x, y, z, yaw, tag = row[:6]
     a = sub.spawn_actor_from_object(unreal.load_asset("%s/%s" % (DEST, mesh)), unreal.Vector(x, y, z), unreal.Rotator(0, 0, 0))
+    if len(row) > 6:
+        a.set_actor_scale3d(unreal.Vector(row[6], row[6], row[6]))
     a.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw), False)
     a.tags = [unreal.Name(tag)]
     a.set_actor_label("%s_%d" % (mesh, i))

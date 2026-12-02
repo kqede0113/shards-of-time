@@ -1,0 +1,41 @@
+{
+ "S0": {
+  "source": "wooden_barrels_01_barrel01",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "transmission": 0.0,
+  "emission": 0.0,
+  "Color": true,
+  "NormalGL": true,
+  "ORM": true
+ },
+ "S1": {
+  "source": "wooden_barrels_01_barrel02",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "transmission": 0.0,
+  "emission": 0.0,
+  "Color": true,
+  "NormalGL": true,
+  "ORM": true
+ },
+ "S2": {
+  "source": "wooden_barrels_01_pieces",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "transmission": 0.0,
+  "emission": 0.0,
+  "Color": true,
+  "NormalGL": true,
+  "ORM": true
+ }
+}

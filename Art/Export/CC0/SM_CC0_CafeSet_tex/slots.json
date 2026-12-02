@@ -1,0 +1,28 @@
+{
+ "S0": {
+  "source": "outdoor_table_chair_set_01_chair",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "transmission": 0.0,
+  "emission": 0.0,
+  "Color": true,
+  "NormalGL": true,
+  "ORM": true
+ },
+ "S1": {
+  "source": "outdoor_table_chair_set_01_table",
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "transmission": 0.0,
+  "emission": 0.0,
+  "Color": true,
+  "NormalGL": true,
+  "ORM": true
+ }
+}

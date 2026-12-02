@@ -54,5 +54,132 @@
   ],
   "license": "CC0",
   "url": "https://polyhaven.com/a/street_lamp_01"
+ },
+ "jacaranda_tree": {
+  "name": "Jacaranda Tree",
+  "authors": [
+   "Rob Tuytel",
+   "Rico Cilliers"
+  ],
+  "license": "CC0",
+  "url": "https://polyhaven.com/a/jacaranda_tree"
+ },
+ "fern_02": {
+  "name": "Fern 02",
+  "authors": [
+   "Rob Tuytel",
+   "Rico Cilliers"
+  ],
+  "license": "CC0",
+  "url": "https://polyhaven.com/a/fern_02"
+ },
+ "moon_rock_03": {
+  "name": "Moon Rock 03",
+  "authors": [
+   "Greg Zaal",
+   "Rico Cilliers",
+   "Jenelle van Heerden"
+  ],
+  "license": "CC0",
+  "url": "https://polyhaven.com/a/moon_rock_03"
+ },
+ "namaqualand_boulder_03": {
+  "name": "Namaqualand Boulder 03",
+  "authors": [
+   "Jenelle van Heerden",
+   "Dario Barresi"
+  ],
+  "license": "CC0",
+  "url": "https://polyhaven.com/a/namaqualand_boulder_03"
+ },
+ "dead_tree_trunk_02": {
+  "name": "Dead Tree Trunk 02",
+  "authors": [
+   "Jenelle van Heerden",
+   "Rico Cilliers"
+  ],
+  "license": "CC0",
+  "url": "https://polyhaven.com/a/dead_tree_trunk_02"
+ },
+ "wooden_barrels_01": {
+  "name": "Wooden Barrels 01",
+  "authors": [
+   "James Ray Cock"
+  ],
+  "license": "CC0",
+  "url": "https://polyhaven.com/a/wooden_barrels_01"
+ },
+ "wine_barrel_01": {
+  "name": "Wine Barrel 01",
+  "authors": [
+   "James Ray Cock"
+  ],
+  "license": "CC0",
+  "url": "https://polyhaven.com/a/wine_barrel_01"
+ },
+ "wooden_crate_01": {
+  "name": "Wooden Crate 01",
+  "authors": [
+   "James Ray Cock"
+  ],
+  "license": "CC0",
+  "url": "https://polyhaven.com/a/wooden_crate_01"
+ },
+ "wooden_crate_02": {
+  "name": "Wooden Crate 02",
+  "authors": [
+   "James Ray Cock",
+   "Jurita Burger"
+  ],
+  "license": "CC0",
+  "url": "https://polyhaven.com/a/wooden_crate_02"
+ },
+ "wooden_bucket_01": {
+  "name": "Wooden Bucket 01",
+  "authors": [
+   "James Ray Cock"
+  ],
+  "license": "CC0",
+  "url": "https://polyhaven.com/a/wooden_bucket_01"
+ },
+ "wicker_basket_01": {
+  "name": "Wicker Basket 01",
+  "authors": [
+   "Kuutti Siitonen"
+  ],
+  "license": "CC0",
+  "url": "https://polyhaven.com/a/wicker_basket_01"
+ },
+ "planter_pot_clay": {
+  "name": "Planter Pot Clay",
+  "authors": [
+   "Amal Kumar"
+  ],
+  "license": "CC0",
+  "url": "https://polyhaven.com/a/planter_pot_clay"
+ },
+ "round_wooden_table_01": {
+  "name": "Round Wooden Table 01",
+  "authors": [
+   "Ulan Cabanilla"
+  ],
+  "license": "CC0",
+  "url": "https://polyhaven.com/a/round_wooden_table_01"
+ },
+ "outdoor_table_chair_set_01": {
+  "name": "Outdoor Table Chair Set 01",
+  "authors": [
+   "James Ray Cock"
+  ],
+  "license": "CC0",
+  "url": "https://polyhaven.com/a/outdoor_table_chair_set_01"
+ },
+ "plastic_crate_01": {
+  "name": "Plastic Crate 01",
+  "authors": [
+   "PierreB3D"
+  ],
+  "license": "CC0",
+  "url": "https://polyhaven.com/a/plastic_crate_01"
  }
 }

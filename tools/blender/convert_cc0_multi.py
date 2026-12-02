@@ -2,7 +2,7 @@
 #   convert_cc0.py はテクスチャ1組だけのもの用。こちらはマテリアルの数だけ Color / NormalGL / ORM を書き出す
 #
 # 使い方（開いている Blender には触らない）:
-#   blender.exe -b --factory-startup --python tools/blender/convert_cc0_multi.py -- <in.gltf> <out.fbx> <残す部品（カンマ区切り。all ですべて）> [向き(度)]
+#   blender.exe -b --factory-startup --python tools/blender/convert_cc0_multi.py -- <in.gltf> <out.fbx> <残す部品（カンマ区切り。all ですべて）> [向き(度)] [三角形の数の目安]
 #
 # 出力: <out>.fbx（マテリアルのスロット名は S0, S1, ...）と <out>_tex/<名前>_S<番号>_Color|NormalGL|ORM.jpg
 #   テクスチャの無いスロット（ガラスや電球）は <out>_tex/slots.json に、元のマテリアル名と色を書く（UE 側で既存のマテリアルを当てる）
@@ -18,6 +18,7 @@ from mathutils import Vector
 argv = sys.argv[sys.argv.index("--") + 1:]
 src, dst, keep = argv[0], argv[1], argv[2]
 yaw = float(argv[3]) if len(argv) > 3 else 0.0
+target_tris = int(argv[4]) if len(argv) > 4 else 0   # 0 なら減らさない。木や岩など重い素材を、ゲーム用の三角形の数まで減らす
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
@@ -46,6 +47,13 @@ for o in list(bpy.context.scene.objects):
 if yaw:
     ob.rotation_euler.z += math.radians(yaw)
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+tris_before = sum(len(p.vertices) - 2 for p in ob.data.polygons)
+if target_tris and tris_before > target_tris:
+    mod = ob.modifiers.new("Decimate", "DECIMATE")
+    mod.ratio = max(0.01, target_tris / tris_before)
+    mod.use_collapse_triangulate = True
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+tris_after = sum(len(p.vertices) - 2 for p in ob.data.polygons)
 pts = [v.co for v in ob.data.vertices]
 mn = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
 mx = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
@@ -89,7 +97,7 @@ for i, slot in enumerate(ob.material_slots):
                 if im and im.filepath:
                     p = bpy.path.abspath(im.filepath)
                     if os.path.exists(p):
-                        shutil.copy(p, os.path.join(texdir, "%s_S%d_%s.jpg" % (name, i, key)))
+                        shutil.copy(p, os.path.join(texdir, "%s_S%d_%s%s" % (name, i, key, os.path.splitext(p)[1].lower())))
                         rec[key] = True
     slots["S%d" % i] = rec
     if mat:
@@ -101,4 +109,4 @@ ob.select_set(True)
 ob.name = name
 bpy.ops.export_scene.fbx(filepath=dst, use_selection=True, apply_unit_scale=True, apply_scale_options="FBX_SCALE_NONE",
                          mesh_smooth_type="FACE", add_leaf_bones=False, bake_anim=False, path_mode="STRIP")
-print("CONVERTED_MULTI", name, "size_m", tuple(round(v, 2) for v in (mx - mn)), "slots", {k: [x for x in v if x in ("Color", "NormalGL", "ORM")] for k, v in slots.items()})
+print("CONVERTED_MULTI", name, "tris %d -> %d" % (tris_before, tris_after), "size_m", tuple(round(v, 2) for v in (mx - mn)), "slots", {k: [x for x in v if x in ("Color", "NormalGL", "ORM")] for k, v in slots.items()})

@@ -5,7 +5,7 @@ set -e
 B="${BLENDER:-/c/Program Files/Blender Foundation/Blender 5.3/blender.exe}"
 P=Art/CC0/polyhaven
 O=Art/Export/CC0
-cm() { "$B" -b --factory-startup --python tools/blender/convert_cc0_multi.py -- "$P/$1/$1_2k.gltf" "$O/$2.fbx" "$3" "${4:-0}" 2>&1 | grep -E "CONVERTED|Error|部品" || true; }
+cm() { "$B" -b --factory-startup --python tools/blender/convert_cc0_multi.py -- "$P/$1/$1_2k.gltf" "$O/$2.fbx" "$3" "${4:-0}" "${5:-0}" 2>&1 | grep -E "CONVERTED|Error|部品" || true; }
 # 現代: 商店街の街灯（3.9m）、広場のベンチ（モジュールから背もたれ付きの一脚を組む）、ごみ箱、ごみ袋、マンホール、花の箱
 cm street_lamp_01 SM_CC0_StreetLamp all
 cm modular_street_seating SM_CC0_Bench legs_single,legs_double,crossbar,suspended_support_01,back_support_r,back_support_l,arm_rest_01,arm_rest_02,seat,seat_back
@@ -14,3 +14,20 @@ cm metal_trash_can SM_CC0_TrashCanRust metal_trash_can_rust,metal_trash_can_rust
 cm trashbag SM_CC0_TrashBag all
 cm water_manhole_cover SM_CC0_Manhole all
 cm planter_box_01 SM_CC0_Planter all
+# 自然（PCG のばらまき用）: 木（三角 8 万に減らす）、シダ、大きな岩、枯れた幹
+cm jacaranda_tree SM_CC0_Tree all 0 80000
+cm fern_02 SM_CC0_Fern all 0 8000
+cm namaqualand_boulder_03 SM_CC0_Boulder all 0 15000
+cm dead_tree_trunk_02 SM_CC0_DeadTrunk all 0 20000
+# 塔の広場と通りの飾り（2026-12-02、地図の A・B）: 過去は木と石の町の樽・木箱・桶・かご・素焼きの鉢・木のテーブル、
+# 現代は店先の外テーブル一式とプラスチックの箱
+cm wooden_barrels_01 SM_CC0_Barrels all 0 20000
+cm wine_barrel_01 SM_CC0_WineBarrel all 0 8000
+cm wooden_crate_01 SM_CC0_Crate all 0 4000
+cm wooden_crate_02 SM_CC0_Crate2 all 0 4000
+cm wooden_bucket_01 SM_CC0_Bucket all 0 4000
+cm wicker_basket_01 SM_CC0_Basket all 0 6000
+cm planter_pot_clay SM_CC0_ClayPot all 0 4000
+cm round_wooden_table_01 SM_CC0_WoodTable all 0 6000
+cm outdoor_table_chair_set_01 SM_CC0_CafeSet all 0 15000
+cm plastic_crate_01 SM_CC0_PlasticCrate all 0 4000
