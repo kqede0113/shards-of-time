@@ -119,14 +119,36 @@ shard = E(unreal.MaterialExpressionPower, -1800, 1300)
 C(inv, "", shard, "Base")
 shard_e = E(unreal.MaterialExpressionConstant, -1900, 1400, r=6.0)
 C(shard_e, "", shard, "Exp")
-duv = E(unreal.MaterialExpressionComponentMask, -2100, 1550, r=True, g=False, b=True, a=False)
-C(lpn, "", duv, "")
+# r17: 文字盤は物の中の位置（cm）で 60cm ごとにくり返す（物全体に 1 つだと、寄ったとき大きすぎて読めなかった）
+dxz = E(unreal.MaterialExpressionComponentMask, -2250, 1550, r=True, g=False, b=True, a=False)
+C(lp, "", dxz, "")
+dk60 = E(unreal.MaterialExpressionConstant, -2250, 1650, r=1.0 / 60.0)
+duv = op(unreal.MaterialExpressionMultiply, -2100, 1550, dxz, dk60)
 dial_s = E(unreal.MaterialExpressionTextureSample, -1950, 1550, texture=dial)
 C(duv, "", dial_s, "UVs")
 dial_r = E(unreal.MaterialExpressionComponentMask, -1800, 1550, r=True, g=False, b=False, a=False)
 C(dial_s, "RGB", dial_r, "")
 dial_k = E(unreal.MaterialExpressionConstant, -1800, 1650, r=0.9)
-dial_w = op(unreal.MaterialExpressionMultiply, -1700, 1550, dial_r, dial_k)
+# r17: 水晶のセットは 3 つ目の UV（柱ごとに 1 つの文字盤、build_crystal_set.py）。UV が無いメッシュは 60cm ごとのくり返し
+uv2 = E(unreal.MaterialExpressionTextureCoordinate, -2250, 1720, coordinate_index=2)
+dial2 = E(unreal.MaterialExpressionTextureSample, -2100, 1720, texture=dial)
+C(uv2, "", dial2, "UVs")
+dial2_r = E(unreal.MaterialExpressionComponentMask, -1950, 1720, r=True, g=False, b=False, a=False)
+C(dial2, "RGB", dial2_r, "")
+uv2s = E(unreal.MaterialExpressionComponentMask, -2100, 1800, r=True, g=True, b=False, a=False)
+C(uv2, "", uv2s, "")
+uv2d = E(unreal.MaterialExpressionDotProduct, -1950, 1800)
+C(uv2s, "", uv2d, "A")
+C(uv2s, "", uv2d, "B")
+uv2k = E(unreal.MaterialExpressionConstant, -1950, 1880, r=1000.0)
+uv2m = op(unreal.MaterialExpressionMultiply, -1850, 1800, uv2d, uv2k)
+uv2a = E(unreal.MaterialExpressionSaturate, -1750, 1800)
+C(uv2m, "", uv2a, "")
+dial_f = E(unreal.MaterialExpressionLinearInterpolate, -1700, 1650)
+C(dial_r, "", dial_f, "A")
+C(dial2_r, "", dial_f, "B")
+C(uv2a, "", dial_f, "Alpha")
+dial_w = op(unreal.MaterialExpressionMultiply, -1700, 1550, dial_f, dial_k)
 pattern = op(unreal.MaterialExpressionAdd, -1600, 1400, shard, dial_w)
 
 # 根元のひび（先へ行くほど消える）
@@ -157,7 +179,14 @@ C(gpow, "", glow, "Alpha")
 glow2 = op(unreal.MaterialExpressionMultiply, -1150, -200, glow, glow_int)
 rim = op(unreal.MaterialExpressionMultiply, -1300, 50, fres, rim_int)
 rim2 = op(unreal.MaterialExpressionMultiply, -1150, 50, rim, rim_col)
-pat_g = op(unreal.MaterialExpressionMultiply, -1300, 400, pattern, gpow)
+# r17: 根元でも模様が見えるよう、勾配 0.35〜1 で掛ける
+g_lo = E(unreal.MaterialExpressionConstant, -1500, 480, r=0.35)
+g_hi = E(unreal.MaterialExpressionConstant, -1500, 540, r=1.0)
+g_mix = E(unreal.MaterialExpressionLinearInterpolate, -1400, 480)
+C(g_lo, "", g_mix, "A")
+C(g_hi, "", g_mix, "B")
+C(gpow, "", g_mix, "Alpha")
+pat_g = op(unreal.MaterialExpressionMultiply, -1300, 400, pattern, g_mix)
 pat2 = op(unreal.MaterialExpressionMultiply, -1150, 400, pat_g, pat_int)
 pat3 = op(unreal.MaterialExpressionMultiply, -1000, 400, pat2, glow_tip)
 em1 = op(unreal.MaterialExpressionAdd, -900, 0, glow2, rim2)
@@ -172,7 +201,13 @@ crack_k = E(unreal.MaterialExpressionConstant, -900, 800, r=0.65)
 crack_w = op(unreal.MaterialExpressionMultiply, -750, 800, crack, crack_k)
 crack_w1 = E(unreal.MaterialExpressionOneMinus, -600, 800)
 C(crack_w, "", crack_w1, "")
-basec = op(unreal.MaterialExpressionMultiply, -450, -400, tint, crack_w1)
+basec0 = op(unreal.MaterialExpressionMultiply, -500, -400, tint, crack_w1)
+# r17: 文字盤の輪と針は、中の影のように暗く、少し濁る
+dial_dk = E(unreal.MaterialExpressionConstant, -650, -320, r=0.9)
+dial_dm = op(unreal.MaterialExpressionMultiply, -550, -320, dial_f, dial_dk)
+dial_d1 = E(unreal.MaterialExpressionOneMinus, -450, -320)
+C(dial_dm, "", dial_d1, "")
+basec = op(unreal.MaterialExpressionMultiply, -400, -400, basec0, dial_d1)
 mel.connect_material_property(basec, "", unreal.MaterialProperty.MP_BASE_COLOR)
 rough = E(unreal.MaterialExpressionConstant, -450, -250, r=0.06)
 mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
@@ -185,7 +220,10 @@ C(c1, "", op_lerp, "A")
 C(c2, "", op_lerp, "B")
 C(gpow, "", op_lerp, "Alpha")
 op_f = op(unreal.MaterialExpressionAdd, -600, 1000, op_lerp, fres)
-op_c = op(unreal.MaterialExpressionAdd, -450, 1050, op_f, crack_w)
+op_c0 = op(unreal.MaterialExpressionAdd, -500, 1050, op_f, crack_w)
+dial_ok = E(unreal.MaterialExpressionConstant, -600, 1150, r=0.7)
+dial_op = op(unreal.MaterialExpressionMultiply, -500, 1150, dial_f, dial_ok)
+op_c = op(unreal.MaterialExpressionAdd, -450, 1050, op_c0, dial_op)
 op_s = E(unreal.MaterialExpressionSaturate, -300, 1050)
 C(op_c, "", op_s, "")
 mel.connect_material_property(op_s, "", unreal.MaterialProperty.MP_OPACITY)
@@ -194,11 +232,11 @@ mel.recompile_material(m)
 eal.save_loaded_asset(m)
 
 # 今の水晶の MI の親を付け替え、時代と役ごとの色
-# r15 調整: 乳白に見えたので、色を濃く、不透明度を下げ（根元 0.55・先 0.14）、中の模様を強くした（Tint, GlowBase, GlowTip, 発光, ふち, 模様）
-MIS = {"/Game/ShardsOfTime/Materials/Ruins/MI_RCrystal": ((0.1, 0.36, 0.9), (0.01, 0.05, 0.2), (0.25, 0.7, 1.0), 0.9, 1.6, 2.6),
-       "/Game/ShardsOfTime/Materials/Ruins/MI_RCrystalDeep": ((0.06, 0.16, 0.7), (0.01, 0.02, 0.15), (0.2, 0.4, 1.0), 0.8, 1.4, 2.4),
-       "/Game/ShardsOfTime/Materials/Ruins/MI_RCrystalClear": ((0.35, 0.65, 1.0), (0.02, 0.07, 0.2), (0.45, 0.85, 1.0), 0.8, 1.4, 2.4),
-       "/Game/ShardsOfTime/Materials/Future/MI_FCrystal": ((0.12, 0.6, 1.0), (0.01, 0.08, 0.22), (0.25, 0.85, 1.0), 1.2, 1.6, 2.2)}
+# r17 調整: 寄りで中の文字盤とふちの光が分かるよう、発光・ふち・模様を上げた（r15: 色を濃く、不透明度 根元 0.55・先 0.14）（Tint, GlowBase, GlowTip, 発光, ふち, 模様）
+MIS = {"/Game/ShardsOfTime/Materials/Ruins/MI_RCrystal": ((0.06, 0.3, 0.85), (0.005, 0.02, 0.1), (0.2, 0.75, 1.0), 0.9, 2.0, 1.6),
+       "/Game/ShardsOfTime/Materials/Ruins/MI_RCrystalDeep": ((0.04, 0.12, 0.65), (0.005, 0.015, 0.08), (0.2, 0.45, 1.0), 0.8, 1.8, 1.5),
+       "/Game/ShardsOfTime/Materials/Ruins/MI_RCrystalClear": ((0.25, 0.55, 1.0), (0.01, 0.04, 0.12), (0.4, 0.85, 1.0), 0.8, 1.8, 1.5),
+       "/Game/ShardsOfTime/Materials/Future/MI_FCrystal": ((0.08, 0.5, 1.0), (0.01, 0.05, 0.15), (0.3, 0.9, 1.0), 1.3, 2.0, 2.0)}
 out = []
 for p, (tc, gb, gt, gi, ri, pi) in MIS.items():
     mi = unreal.load_asset(p)

@@ -228,8 +228,9 @@ def bldg_future(f, w, d, r):
 def crystal_cluster(f, lx, ly, z, r, size=1.0, out=-1):
     for i in range(r.randint(3, 6)):
         h = r.uniform(1.5, 3.8) * size
+        # r17b: 壁から横に突き出る細い針に見えないよう、傾きを 10〜35 度に（前は 40〜80 度）
         f.cyl("CrystalBlue", lx + r.uniform(-0.6, 0.6), ly, z + r.uniform(-0.3, 0.3), 0.35 * size + r.uniform(0, 0.25), 0.04, h, 6,
-              rx=out * r.uniform(40, 80), ry=r.uniform(-35, 35))
+              rx=out * r.uniform(10, 35), ry=r.uniform(-20, 20))
 
 
 def ivy_strands(f, lx, ztop, r, width=2.0):

@@ -25,7 +25,12 @@ except Exception:
 
 def tick(dt):
     st["t"] += dt
-    ai = mesh.get_anim_instance()
+    try:
+        ai = mesh.get_anim_instance()
+    except Exception:   # プレイを止めて番人が消えたら、自分で外れる（r17: 外れずに毎コマ例外を出し、ログが 2GB になっていた）
+        unreal.unregister_slate_post_tick_callback(st["h"])
+        f.close()
+        return
     m = ai.get_current_active_montage() if ai else None
     pos = ai.montage_get_position(m) if m else -1.0
     hr = mesh.get_socket_location("hand_r")

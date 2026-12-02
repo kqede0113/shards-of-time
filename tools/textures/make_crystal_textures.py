@@ -49,3 +49,10 @@ for i in range(26):
     crack(rng.uniform(0, S), rng.uniform(0, S), rng.uniform(0, 2 * math.pi), rng.uniform(150, 420), rng.uniform(3, 6), 0)
 im.filter(ImageFilter.GaussianBlur(0.8)).save(os.path.join(OUT, "T_Crystal_Cracks.png"))
 print("textures", os.listdir(OUT))
+
+# r17: 水晶の中の文字盤は、細い線だとミップで消えて寄っても見えなかったので、線を太らせてぼかす（輪と針が影として透けるように）
+from PIL import Image as _I, ImageFilter as _F  # noqa: E402
+_p = os.path.join(OUT, "T_Crystal_Dial.png")
+_d = _I.open(_p).convert("L").filter(_F.MaxFilter(17)).filter(_F.GaussianBlur(3))
+_d.save(_p)
+print("dial bolded")

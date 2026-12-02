@@ -17,7 +17,7 @@ from mathutils import Matrix, Vector
 
 OUT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Art", "Export", "CrystalSet"))
 os.makedirs(OUT, exist_ok=True)
-SLOTS = ["CrystalBlue", "CrystalDeep", "Rubble"]
+SLOTS = ["CrystalBlue", "CrystalDeep", "Rubble", "CrystalDialDisc"]   # r17: 中の文字盤の円盤（M_CrystalDial）
 
 
 class Set:
@@ -25,6 +25,7 @@ class Set:
         self.bm = bmesh.new()
         self.uv = self.bm.loops.layers.uv.new("UVMap")
         self.grad = self.bm.loops.layers.uv.new("CrystalGrad")
+        self.dial = self.bm.loops.layers.uv.new("CrystalDial")   # r17: 柱ごとに 1 つの文字盤（根元から 4 割の高さ、太さに合わせた大きさ）
         self.rng = random.Random(seed)
 
     def crystal(self, base, axis, r, h, sides=6, slot=0, chip=True):
@@ -60,10 +61,27 @@ class Set:
         for i in range(sides):
             j = (i + 1) % sides
             faces.append((self.bm.faces.new((rings[0][0][j], rings[0][0][i], bottom)), (0, 0, 0)))
+        if r > 0.22 and chip:   # r17: 中に文字盤の円盤（5時59分）。半透明の水晶を通して輪と針が透けて見える
+            c0 = Vector(base) + axis * (h * 0.4)
+            side = q.to_matrix() @ Vector((1, 0, 0))
+            up = axis
+            w = r * 0.8
+            quad = [self.bm.verts.new(c0 + side * sx * w + up * sz * w) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+            fd = self.bm.faces.new(quad)
+            fd.material_index = 3
+            for lp, uvv in zip(fd.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+                lp[self.uv].uv = uvv
+        if r > 0.2 and chip:   # r17: 中に細い芯の結晶（濃い色）。半透明の外から奥行きが見える
+            self.crystal(Vector(base) + axis * (0.1 * h), axis, r * 0.42, h * 0.72, sides, 1, chip=False)
+        Mi = M.inverted()
+        dz = h * 0.4
+        ds = 2.6 * r
         for f, zs in faces:
             f.material_index = slot
             for lp, z in zip(f.loops, zs):
                 lp[self.grad].uv = (max(0.0, z) / h, 0.0)
+                lc = Mi @ lp.vert.co
+                lp[self.dial].uv = (lc.x / ds + 0.5 + 1e-3, (lc.z - dz) / ds + 0.5 + 1e-3)
                 w = lp.vert.co
                 lp[self.uv].uv = ((w.x + w.y) * 0.5, w.z * 0.5)
 
@@ -82,6 +100,11 @@ class Set:
 
     def spray(self, c, n, rmin, rmax, hmin, hmax, spread, slot_mix=0.3, lean=35.0):
         rng = self.rng
+        # r17b: 柱から横へ突き出る細い針に見えないよう、傾きは 30 度まで、細すぎず長すぎない形にする（楓さん「リアリティないから消そ」）
+        lean = min(lean, 30.0)
+        rmin = max(rmin, 0.07)
+        hmax = min(hmax, 3.5)
+        hmin = min(hmin, hmax)
         for _ in range(n):
             a = rng.uniform(0, 6.28)
             d = rng.uniform(0, spread)

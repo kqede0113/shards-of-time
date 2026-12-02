@@ -290,7 +290,7 @@ def far_land(era, X0, X1, Y0, Y1, rng_seed=5, edge_h=None):
             roll = 18.0 * math.sin(x / 330.0) * math.cos(y / 410.0) + 4.0 * rng.random()
             if edge_h is not None and not inside:
                 # r16: 地形の縁の山の高さから始めて、外へ 300〜550m かけてなだらかに下りる（四角い盆地に見せない）
-                hb = edge_h(min(max(x, X0), X1), min(max(y, Y0), Y1)) - 0.6
+                hb = edge_h(min(max(x, X0), X1), min(max(y, Y0), Y1)) + 1.0   # r17: 縁より少し上で重ねる
                 w = 300.0 + 250.0 * _hash_noise(x, y, 420.0, 25)
                 s_ = min(1.0, edge / w)
                 s_ = s_ * s_ * (3 - 2 * s_)
@@ -300,7 +300,10 @@ def far_land(era, X0, X1, Y0, Y1, rng_seed=5, edge_h=None):
             t = min(1.0, max(0.0, (edge - 700.0) / 1500.0))
             t = t * t * (3 - 2 * t)
             far = 120.0 + 620.0 * ridge ** 1.3
-            h = -300.0 if inside else near * (1 - t) + far * t
+            if inside:
+                h = -300.0
+            else:
+                h = near * (1 - t) + far * t
             hgt[i, j] = h
             verts[i, j] = k.bm.verts.new((x, -y, h))
     slots = [k.idx("Ground" + era), k.idx("Meadow" + era), k.idx("Rock" + era)]
@@ -309,11 +312,59 @@ def far_land(era, X0, X1, Y0, Y1, rng_seed=5, edge_h=None):
             x, y = cx - span + (i + 0.5) * step, cy - span + (j + 0.5) * step
             if X0 < x < X1 and Y0 < y < Y1:
                 continue
+            if edge_h is not None and X0 - step < x < X1 + step and Y0 - step < y < Y1 + step:
+                continue   # r17: 縁のすぐ外の 1 列は、下の「つなぎの帯」で張る
             f = k.bm.faces.new((verts[i, j], verts[i, j + 1], verts[i + 1, j + 1], verts[i + 1, j]))
             zs = (hgt[i, j], hgt[i, j + 1], hgt[i + 1, j + 1], hgt[i + 1, j])
             slope = (max(zs) - min(zs)) / step
             f.material_index = slots[0]   # 面ごとの岩の塗り分けは遠くで市松に見えたので、草だけ（山の陰影で見せる）
+    if edge_h is not None:
+        collar(k, slots[0], hgt, cx - span, cy - span, step, X0, X1, Y0, Y1, edge_h)
     return k
+
+
+def collar(k, slot, hgt, gx0, gy0, step, X0, X1, Y0, Y1, edge_h, res=5.0):
+    """r17: 地形の縁（5m ごとの稜線の高さちょうど）と、遠景の 1 列外の格子（step 外）を、5m ごとの帯でつなぐ。
+    50m の格子だけだと、縁のくぼみで遠景の端と稜線のあいだに窓が開き、鳥瞰で白い筋に見えた"""
+    def grid_h(x, y):
+        fi, fj = (x - gx0) / step, (y - gy0) / step
+        i0, j0 = int(math.floor(fi)), int(math.floor(fj))
+        ti, tj = fi - i0, fj - j0
+        a = hgt[i0, j0] * (1 - ti) + hgt[i0 + 1, j0] * ti
+        b = hgt[i0, j0 + 1] * (1 - ti) + hgt[i0 + 1, j0 + 1] * ti
+        return a * (1 - tj) + b * tj
+
+    def strip(pts_in, pts_out):
+        vi = [k.bm.verts.new((x, -y, z)) for x, y, z in pts_in]
+        vo = [k.bm.verts.new((x, -y, z)) for x, y, z in pts_out]
+        for a in range(len(vi) - 1):
+            f = k.bm.faces.new((vi[a], vi[a + 1], vo[a + 1], vo[a]))
+            f.material_index = slot
+            f.normal_update()
+            if f.normal.z < 0:
+                f.normal_flip()
+
+    sides = []
+    n = int(round((Y1 - Y0) / res))
+    ys = [Y0 + i * res for i in range(n + 1)]
+    sides.append(([(X0, y, edge_h(X0 + 0.05, y) - 0.3) for y in ys], [(X0 - step, y, grid_h(X0 - step, y)) for y in ys]))
+    sides.append(([(X1, y, edge_h(X1 - 0.05, y) - 0.3) for y in ys], [(X1 + step, y, grid_h(X1 + step, y)) for y in ys]))
+    n = int(round((X1 - X0) / res))
+    xs = [X0 + i * res for i in range(n + 1)]
+    sides.append(([(x, Y0, edge_h(x, Y0 + 0.05) - 0.3) for x in xs], [(x, Y0 - step, grid_h(x, Y0 - step)) for x in xs]))
+    sides.append(([(x, Y1, edge_h(x, Y1 - 0.05) - 0.3) for x in xs], [(x, Y1 + step, grid_h(x, Y1 + step)) for x in xs]))
+    for a, b in sides:
+        strip(a, b)
+    # 角の 4 つ（縁の角と、格子の 3 点）
+    for (xc, yc, sx, sy) in ((X0, Y0, -1, -1), (X0, Y1, -1, 1), (X1, Y0, 1, -1), (X1, Y1, 1, 1)):
+        p = [(xc, yc, edge_h(xc - sx * 0.05, yc - sy * 0.05) - 0.3), (xc + sx * step, yc, grid_h(xc + sx * step, yc)),
+             (xc + sx * step, yc + sy * step, grid_h(xc + sx * step, yc + sy * step)), (xc, yc + sy * step, grid_h(xc, yc + sy * step))]
+        vs = [k.bm.verts.new((x, -y, z)) for x, y, z in p]
+        f = k.bm.faces.new(vs)
+        f.material_index = slot
+        f.normal_update()
+        if f.normal.z < 0:
+            f.normal_flip()
 
 
 def add_skirt(ob, depth=-60.0):
@@ -323,15 +374,28 @@ def add_skirt(ob, depth=-60.0):
     bm = bmesh.new()
     bm.from_mesh(ob.data)
     edges = [e for e in bm.edges if e.is_boundary]
+    xs = [v.co.x for v in bm.verts]
+    ys = [v.co.y for v in bm.verts]
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
     ret = bmesh.ops.extrude_edge_only(bm, edges=edges)
     for v in [g for g in ret["geom"] if isinstance(g, bmesh.types.BMVert)]:
         v.co.z = depth
+        # r17: 壁を外へ 40m 広げて斜めにする（遠景の地面とのつなぎ目の後ろに必ず岩が来るように。白い隙間が見えていた）
+        if abs(v.co.x - x0) < 0.5:
+            v.co.x -= 40.0
+        elif abs(v.co.x - x1) < 0.5:
+            v.co.x += 40.0
+        if abs(v.co.y - y0) < 0.5:
+            v.co.y -= 40.0
+        elif abs(v.co.y - y1) < 0.5:
+            v.co.y += 40.0
     bm.normal_update()
     for f in [g for g in ret["geom"] if isinstance(g, bmesh.types.BMFace)]:
         c = f.calc_center_median()
         if f.normal.x * c.x + f.normal.y * c.y < 0:   # 外（中心から離れる向き）を向かせる。中心は原点の近く
             f.normal_flip()
         f.material_index = 1   # 岩
+        f.smooth = False       # r17: なめらかにすると上の日なたの面と法線が混ざり、壁が白く光って隙間に見えた
         uvl = bm.loops.layers.uv.active
         if uvl:   # 縦に伸びた縞にならないよう、横（x+y）と高さで UV を張り直す（地形と同じ 8m で 1）
             for lp in f.loops:

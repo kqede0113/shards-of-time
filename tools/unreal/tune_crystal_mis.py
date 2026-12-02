@@ -3,11 +3,11 @@ import unreal
 eal = unreal.EditorAssetLibrary
 mel = unreal.MaterialEditingLibrary
 m = unreal.load_asset("/Game/ShardsOfTime/Materials/Crystal/M_Crystal")
-# r15 調整: 乳白に見えたので、色を濃く、不透明度を下げ（根元 0.55・先 0.14）、中の模様を強くした（Tint, GlowBase, GlowTip, 発光, ふち, 模様）
-MIS = {"/Game/ShardsOfTime/Materials/Ruins/MI_RCrystal": ((0.1, 0.36, 0.9), (0.01, 0.05, 0.2), (0.25, 0.7, 1.0), 0.9, 1.6, 2.6),
-       "/Game/ShardsOfTime/Materials/Ruins/MI_RCrystalDeep": ((0.06, 0.16, 0.7), (0.01, 0.02, 0.15), (0.2, 0.4, 1.0), 0.8, 1.4, 2.4),
-       "/Game/ShardsOfTime/Materials/Ruins/MI_RCrystalClear": ((0.35, 0.65, 1.0), (0.02, 0.07, 0.2), (0.45, 0.85, 1.0), 0.8, 1.4, 2.4),
-       "/Game/ShardsOfTime/Materials/Future/MI_FCrystal": ((0.12, 0.6, 1.0), (0.01, 0.08, 0.22), (0.25, 0.85, 1.0), 1.2, 1.6, 2.2)}
+# r17 調整: 寄りで中の文字盤とふちの光が分かるよう、発光・ふち・模様を上げた（r15: 色を濃く、不透明度 根元 0.55・先 0.14）（Tint, GlowBase, GlowTip, 発光, ふち, 模様）
+MIS = {"/Game/ShardsOfTime/Materials/Ruins/MI_RCrystal": ((0.06, 0.3, 0.85), (0.005, 0.02, 0.1), (0.2, 0.75, 1.0), 0.9, 2.0, 1.6),
+       "/Game/ShardsOfTime/Materials/Ruins/MI_RCrystalDeep": ((0.04, 0.12, 0.65), (0.005, 0.015, 0.08), (0.2, 0.45, 1.0), 0.8, 1.8, 1.5),
+       "/Game/ShardsOfTime/Materials/Ruins/MI_RCrystalClear": ((0.25, 0.55, 1.0), (0.01, 0.04, 0.12), (0.4, 0.85, 1.0), 0.8, 1.8, 1.5),
+       "/Game/ShardsOfTime/Materials/Future/MI_FCrystal": ((0.08, 0.5, 1.0), (0.01, 0.05, 0.15), (0.3, 0.9, 1.0), 1.3, 2.0, 2.0)}
 out = []
 for p, (tc, gb, gt, gi, ri, pi) in MIS.items():
     mi = unreal.load_asset(p)

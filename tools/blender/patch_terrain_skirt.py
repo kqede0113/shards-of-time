@@ -21,7 +21,7 @@ print("dims before", tuple(round(d) for d in ob.dimensions), "loc", tuple(ob.loc
 import bmesh  # noqa: E402
 bm = bmesh.new()   # 前に足した壁があれば外す（壁の下の頂点は z = -60）
 bm.from_mesh(ob.data)
-bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -59.0], context="VERTS")
+bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -59.0 or not (-900.5 < v.co.x < 500.5 and -700.5 < v.co.y < 700.5)], context="VERTS")
 bm.to_mesh(ob.data)
 bm.free()
 n = WO.add_skirt(ob)

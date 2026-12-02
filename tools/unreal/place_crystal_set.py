@@ -17,7 +17,7 @@ sub = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 DEST = "/Game/ShardsOfTime/Meshes/CrystalSet"
 FOLDER = "Slice/CrystalSet"
 NAMES = ["SM_CrystalSet_Pillar", "SM_CrystalSet_Cluster", "SM_CrystalSet_Shards", "SM_CrystalSet_Fallen", "SM_CrystalSet_Mound"]
-MATS = {"CrystalBlue": "/Game/ShardsOfTime/Materials/Ruins/MI_RCrystal", "CrystalDeep": "/Game/ShardsOfTime/Materials/Ruins/MI_RCrystalDeep",
+MATS = {"CrystalDialDisc": "/Game/ShardsOfTime/Materials/Crystal/M_CrystalDial", "CrystalBlue": "/Game/ShardsOfTime/Materials/Ruins/MI_RCrystal", "CrystalDeep": "/Game/ShardsOfTime/Materials/Ruins/MI_RCrystalDeep",
         "Rubble": "/Game/ShardsOfTime/Materials/Ruins/MI_RStone"}
 out = []
 rng = random.Random(16)
