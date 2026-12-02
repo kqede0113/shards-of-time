@@ -1,7 +1,8 @@
 # Tripo でリグを入れた GLB（unreal 仕様の骨）を、身長をそろえて UE 用の FBX（スケルタルメッシュ）にする
 #
 # 使い方:
-#   blender.exe -b --python tools/blender/convert_tripo_rigged.py -- <in.glb> <out.fbx> <身長(m)>
+#   blender.exe -b --python tools/blender/convert_tripo_rigged.py -- <in.glb|in.fbx> <out.fbx> <身長(m)> [向き(度)]
+#   FBX（Tripo の Smart Mesh に骨を入れたもの、2026-12-02〜）は、テクスチャを tripo_tex.py で Color / NormalGL / ORM にする
 #
 # - アーマチュアとその子のメッシュだけを残す（Tripo が付けてくる余分な球などは消す）
 # - アーマチュアごと拡大して、足元を原点にする
@@ -18,7 +19,10 @@ src, dst, height = argv[0], argv[1], float(argv[2])
 yaw = float(argv[3]) if len(argv) > 3 else 0.0
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.gltf(filepath=src)
+if src.lower().endswith(".fbx"):
+    bpy.ops.import_scene.fbx(filepath=src)
+else:
+    bpy.ops.import_scene.gltf(filepath=src)
 
 arm = next(o for o in bpy.context.scene.objects if o.type == "ARMATURE")
 keep = {arm} | {o for o in bpy.context.scene.objects if o.parent == arm}
@@ -67,6 +71,9 @@ os.makedirs(os.path.dirname(dst), exist_ok=True)
 name = os.path.splitext(os.path.basename(dst))[0]
 texdir = os.path.join(os.path.dirname(dst), name + "_tex")
 os.makedirs(texdir, exist_ok=True)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tripo_tex
+tripo_tex.write_pbr(meshes, texdir, name)
 for img in bpy.data.images:
     if img.packed_file:
         safe = "".join(ch if ch.isalnum() or ch in "_-" else "_" for ch in img.name.split(".")[0])

@@ -14,8 +14,41 @@ CHARS = [("Art/Export/TripoRigged/SK_Kaede.fbx", "/Game/ShardsOfTime/Characters/
          ("Art/Export/TripoRiggedNPC/SK_Suzune.fbx", "/Game/ShardsOfTime/Characters/NPC"),
          ("Art/Export/TripoRiggedNPC/SK_Rin06.fbx", "/Game/ShardsOfTime/Characters/NPC"),
          ("Art/Export/TripoRiggedNPC/SK_Guardian_Future.fbx", "/Game/ShardsOfTime/Characters/NPC")]
+# Saved/reimport_only.txt に名前（例: SK_Guardian_Future）を書くと、その人だけ取り込み直す。テクスチャ（<名前>_tex/ の Color・NormalGL・ORM）も
+# 同じ名前のテクスチャに取り込み直す（今のマテリアルがそのまま新しいテクスチャを使う）。2026-12-02 の番人の体の作り直しで足した
+ONLY = None
+try:
+    ONLY = open(os.path.join(unreal.Paths.project_saved_dir(), "reimport_only.txt"), encoding="utf-8").read().split()
+except OSError:
+    pass
+if ONLY:
+    CHARS = [c for c in CHARS if os.path.splitext(os.path.basename(c[0]))[0] in ONLY]
 out = []
 for rel, dest in CHARS:
+    td = os.path.join(REPO, os.path.splitext(rel)[0] + "_tex")
+    if ONLY and os.path.isdir(td):
+        for f in sorted(os.listdir(td)):
+            key = os.path.splitext(f)[0].split("_")[-1]
+            if key not in ("Color", "NormalGL", "ORM"):
+                continue
+            tt = unreal.AssetImportTask()
+            tt.filename = os.path.join(td, f)
+            tt.destination_path = "/Game/ShardsOfTime/Textures/TripoPro"
+            tt.destination_name = os.path.splitext(f)[0]
+            tt.automated = True
+            tt.replace_existing = True
+            tt.save = False
+            at.import_asset_tasks([tt])
+            tx = unreal.load_asset("/Game/ShardsOfTime/Textures/TripoPro/" + os.path.splitext(f)[0])
+            if key == "NormalGL":
+                tx.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_NORMALMAP)
+                tx.set_editor_property("flip_green_channel", True)
+                tx.set_editor_property("srgb", False)
+            elif key == "ORM":
+                tx.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_MASKS)
+                tx.set_editor_property("srgb", False)
+            eal.save_loaded_asset(tx)
+            out.append("texture " + f)
     name = os.path.splitext(os.path.basename(rel))[0]
     path = "%s/%s" % (dest, name)
     old = unreal.load_asset(path)

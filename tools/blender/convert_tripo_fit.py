@@ -2,7 +2,7 @@
 # 建物や街灯など、Blender のキットの寸法と入れ替えるとき用
 #
 # 使い方:
-#   blender.exe -b --python tools/blender/convert_tripo_fit.py -- <in.glb> <out.fbx> <幅X(m)> <奥行きY(m)> <高さZ(m)> [向き(度)] [幅の最大伸ばし倍率]
+#   blender.exe -b --python tools/blender/convert_tripo_fit.py -- <in.glb|in.fbx> <out.fbx> <幅X(m)> <奥行きY(m)> <高さZ(m)> [向き(度)] [幅の最大伸ばし倍率]
 #   向き: Z 軸まわりに回す角度。Tripo の正面は Blender の -Y を向いているので、
 #         キットと同じく正面を +Y（UE では -Y）にしたいときは 180、-X に向けたいときは -90
 #
@@ -21,7 +21,10 @@ yaw = float(argv[5]) if len(argv) > 5 else 0.0
 stretch = float(argv[6]) if len(argv) > 6 else 1.0  # 幅（X）だけ、この倍率まで伸ばして区画を埋める
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.gltf(filepath=src)
+if src.lower().endswith(".fbx"):
+    bpy.ops.import_scene.fbx(filepath=src)   # Tripo の Smart Mesh（2026-12-02〜）は FBX（色・ラフネス・メタリック・法線が別々の画像）
+else:
+    bpy.ops.import_scene.gltf(filepath=src)
 meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
 bpy.ops.object.select_all(action="DESELECT")
 for o in meshes:
@@ -61,6 +64,48 @@ ob.name = os.path.splitext(os.path.basename(dst))[0]
 os.makedirs(os.path.dirname(dst), exist_ok=True)
 texdir = os.path.join(os.path.dirname(dst), ob.name + "_tex")
 os.makedirs(texdir, exist_ok=True)
+# FBX: 入力ごとの画像を探し、_Color / _NormalGL はそのまま、_ORM は R = 1（AO なし）、G = ラフネス、B = メタリックを合成して書く
+roles = {}
+for slot in ob.material_slots:
+    m = slot.material
+    if not (m and m.use_nodes):
+        continue
+    for l in m.node_tree.links:
+        if l.from_node.type != "TEX_IMAGE":
+            continue
+        if l.to_node.type == "NORMAL_MAP":
+            roles["Normal"] = l.from_node.image
+        elif l.to_socket.name in ("Base Color", "Roughness", "Metallic"):
+            roles[l.to_socket.name.split()[-1]] = l.from_node.image
+if "Roughness" in roles and "Metallic" in roles:
+    import numpy as np
+    for role, key in (("Color", "Color"), ("Normal", "NormalGL")):
+        img = roles.get(role)
+        if img is None:
+            continue
+        data = bytes(img.packed_file.data) if img.packed_file else open(bpy.path.abspath(img.filepath), "rb").read()
+        ext_ = ".png" if data[1:4] == b"PNG" else ".jpg"
+        with open(os.path.join(texdir, "%s_%s%s" % (ob.name, key, ext_)), "wb") as fh:
+            fh.write(data)
+
+    def px(img):
+        a = np.empty(img.size[0] * img.size[1] * 4, dtype=np.float32)
+        img.pixels.foreach_get(a)
+        return a.reshape(-1, 4)
+    rgh, mtl = px(roles["Roughness"]), px(roles["Metallic"])
+    w, h = roles["Roughness"].size
+    orm = np.ones_like(rgh)
+    orm[:, 1] = rgh[:, 0]
+    orm[:, 2] = mtl[:, 0] if len(mtl) == len(rgh) else 0.0
+    oi = bpy.data.images.new(ob.name + "_ORM", w, h, alpha=False)
+    oi.colorspace_settings.name = "Non-Color"
+    oi.pixels.foreach_set(orm.ravel())
+    oi.filepath_raw = os.path.abspath(os.path.join(texdir, ob.name + "_ORM.png"))   # 相対だと Blender の //（ファイルの場所）から見て別の所に書かれる
+    oi.file_format = "PNG"
+    oi.save()
+    for img in list(bpy.data.images):
+        if img.packed_file:
+            img.unpack(method="REMOVE")
 for img in bpy.data.images:
     if img.packed_file:
         safe = "".join(ch if ch.isalnum() or ch in "_-" else "_" for ch in img.name.split(".")[0])

@@ -16,6 +16,9 @@ RING_R = 72.0
 STREET_X = (-172.0, -36.0)
 FRONT_Y = 11.5
 GAPS = ((0.0, 6.0), (90.0, 6.0), (270.0, 6.0), (180.0, 22.0))   # 環の入口（角度, 半分の幅）
+# 未来・廃墟の通りに置く Tripo の建物（tools/unreal/import_tripo_r12.py が置く）: (メッシュ, 側, x の中心 m, 幅 m, 奥行き m)。生成の建物はここを空ける
+FEATURES = {"Future": [("SM_TP_Future_Bldg_A", 1, -58.0, 12.0, 11.8), ("SM_TP_Future_Bldg_B", -1, -96.0, 13.9, 13.8)],
+            "Ruins": [("SM_TP_Ruins_Bldg_A", 1, -82.0, 12.0, 11.4), ("SM_TP_Ruins_Bldg_B", -1, -124.0, 10.0, 10.5)]}
 
 # マテリアルのスロット名（UE 側は tools/unreal/import_world.py の LAND_MATS）
 PAST_WALL = ["Plaster", "PlasterOchre", "PlasterRose"]
@@ -328,15 +331,6 @@ def town_A(era, seed=11):
         elif era == "Past":
             k.cyl("Stone", (x, y, 0), 2.8, 2.8, 0.45, 16)
             k.cyl("Dirt", (x, y, 0.3), 2.5, 2.5, 0.2, 16)
-    # 現代: 仮の時計台（13m 角、高さ 33.6m）の足もとに石の台座と扉、腰の帯（煉瓦の壁は UE 側で質感を替える。参照 era_present_A_plaza）
-    if era == "Present":
-        k.box("StoneGrey", (0, 0, 4.0), (14.4, 14.4, 8.0))
-        k.box("PConcrete", (0, 0, 8.2), (15.0, 15.0, 0.45))
-        k.box("WoodDark", (-7.25, 0, 1.7), (0.2, 2.4, 3.4))
-        k.box("PConcrete", (-7.35, 0, 3.55), (0.4, 3.2, 0.3))
-        for s in (-1, 1):
-            k.box("StoneGrey", (-8.4, s * 1.8, 0.15), (2.4, 0.5, 0.3))
-        k.box("StoneGrey", (-8.0, 0, 0.12), (1.6, 3.2, 0.24))
     # 過去: 塔のまわりの屋台の環（半径 38m）
     if era == "Past":
         for j in range(14):

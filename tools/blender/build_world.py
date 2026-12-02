@@ -399,6 +399,8 @@ for era in PAL:
             seen.add(hh["mesh"])
             town_keep.append(hh["key"])
             keep.append((1 if hh["y"] > 0 else -1, hh["x"] / 100 - hh["half_w"] / 100 - 0.4, hh["x"] / 100 + hh["half_w"] / 100 + 0.4))
+    for _m, side, fx, fw, _d in WT.FEATURES.get(era, []):   # 未来・廃墟の Tripo の建物の場所を空ける
+        keep.append((side, fx - fw / 2 - 0.4, fx + fw / 2 + 0.4))
     for part, kit in (("A", WT.town_A(era)), ("B", WT.town_B(era, keep))):
         ob = new_obj_kit("SM_Town_%s_%s" % (part, era), kit)
         export(ob)

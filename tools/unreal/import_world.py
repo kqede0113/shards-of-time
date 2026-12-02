@@ -218,11 +218,6 @@ for era, mats in ERA_MATS.items():
         put(unreal.load_asset(DEST + "/SM_World_River"), 0, 0, 0, 0, era, "World_River_" + era, mats)
 for l in spec["landmarks"]:
     put(unreal.load_asset("%s/%s" % (DEST, l["mesh"])), l["x"], l["y"], l["z"], l["yaw"], l["era"], "World_" + l["mesh"][3:])
-# 現代の時計台（仮の箱）の煉瓦の面を、CC0 の赤煉瓦（red_brick_03）にする。Tripo の present_clocktower で替えるまでの間（2026-12-02）
-brick = mi("MI_Town_Present_Brick", MASTER, "red_brick_03", (0.8, 0.62, 0.55), 2.5, 1.0, 0.6)
-for a in sub.get_all_level_actors():
-    if isinstance(a, unreal.StaticMeshActor) and a.static_mesh_component.static_mesh and a.static_mesh_component.static_mesh.get_name() == "SM_Present_ClockTower":
-        a.static_mesh_component.set_material(0, brick)
 # 通り（B）の家: 種類ごとに一軒だけ残し（town_keep）、繰り返しの家は消す。空いた所は SM_Town_B_<時代> が埋める
 drop = set(spec.get("town_houses_all", [])) - set(spec.get("town_keep", []))
 nd = 0

@@ -99,3 +99,23 @@ Tripo（画像から3D）にそのまま入れられる画像。1枚に1体、�
 - 目安（三角形の数）: 建物・時計台 1万〜3万 → Quad の `face_limit` 5,000〜15,000、小物 2千〜8千 → Quad の `face_limit` 1,000〜4,000（Quad 1 面 ≒ 三角 2 つ）
 - テクスチャは今までどおり `texture: true`、`pbr: true`、`texture_quality: standard`（2K）
 - これまでに HD v3.1 で作ったもの（番人の剣、自動販売機）は、そのまま使う
+
+## 2026-12-02 r12: Smart Mesh P2.0 で作ったもの（Tripo の使用 9 回）
+
+設定はすべて `family: smart_mesh`、`model_version: Nexus-v2.0-20260801`、`quad: true`、`texture: true`、`pbr: true`、`texture_quality: standard`（画像から 3D）。
+出てくるのは FBX（色・ラフネス・メタリック・法線が別々の 2K 画像）。`tools/blender/convert_tripo_fit.py`（FBX 対応、ORM を合成）で UE 用にし、`tools/unreal/import_tripo_r12.py` で取り込む。変換（向き 180 度）のあとのメッシュの正面は -X（写真で確かめた）。
+
+| 参照画像 | face_limit | できた面（四角 + 三角） | 三角に直すと | UE での名前・使い方 |
+|---|---|---|---|---|
+| present_clocktower | 15000 | 9,030 + 2,995 = 12,025 | 21,055 | SM_TP_Present_ClockTower（10.2×9.9×33.6m）。仮の箱と差し替え、文字盤を南へ。針の BP（Clock_PresentTower）を文字盤に重ねた（tools/unreal/align_present_clock.py） |
+| ruins_clocktower | 15000 | 11,849 + 4,907 = 16,756 | 28,605 | SM_TP_Ruins_ClockTower（25.5×25.1×36m）。今の塔と差し替え |
+| ruins_building_a | 10000 | 5,970 + 3,108 = 9,078 | 15,048 | SM_TP_Ruins_Bldg_A。廃墟の通り B（+y 側、x -82m） |
+| ruins_building_b | 10000 | 5,855 + 3,238 = 9,093 | 14,948 | SM_TP_Ruins_Bldg_B。廃墟の通り B（-y 側、x -124m） |
+| future_building_a | 10000 | 8,197 + 2,804 = 11,001 | 19,198 | SM_TP_Future_Bldg_A（高さ 38m）。未来の通り B（+y 側、x -58m） |
+| future_building_b | 10000 | 6,512 + 6,223 = 12,735 | 19,247 | SM_TP_Future_Bldg_B。未来の通り B（-y 側、x -96m） |
+| vending_machine_nobin | 3000 | 2,205 + 721 = 2,926 | 5,131 | SM_TP_Present_VendingMachine（1.25×1.0×1.72m）を作り直し。正面を道へ |
+| guardian_body_front | 12000（symmetry なし） | 10,352 + 3,518 = 13,870 | 24,222 | 番人の体。下の骨入れへ |
+
+- 骨入れ（9 回目）: `tripo_rig_model`、`topology: biped`、`spec: unreal`。骨は前の番人と同じ 80 本・同じ名前だったので、`tools/blender/convert_tripo_rigged.py`（FBX 対応、身長 1.75m、向き -90 度）→ `tools/unreal/reimport_characters.py`（Saved/reimport_only.txt に SK_Guardian_Future）で、今の SK_Guardian_Future のスケルトンに取り込み直した。テクスチャも同じ名前で替えたので、マテリアルはそのまま。斬る・突進・時の環・歩き・走りのアニメはそのまま動く
+- face_limit は目安で、廃墟の時計台は少し超えた（16,756 面）。どれも Nanite
+- 写真: `Saved/Screenshots/review_20261201/after_r12_A_present`（時計台）、`after_r12_A_ruins`、`after_r12_vending`、`before_r12_body_* / after_r12_body_*`（体の寄りと構え・突進・時の環・走り）
