@@ -180,14 +180,14 @@ def stairs(k, era, a, b, hi, lo, width=3.2):
     n = max(1, int(round(drop / 0.25)))
     rise = drop / n
     for i in range(n):
-        r = b + 0.6 + i * 0.35
+        r = b + 1.3 + i * 0.35   # r21: 擁壁（b-0.1〜b+1.1）の外から始める。前は最初の 2 段が壁に埋まり、上りに 0.75m の段差が残って上がれなかった
         x, y = L(0, 0, a, r, 0)
         top = hi - (i + 1) * rise
         k.box(WALL[era] if era != "Past" else "Stone", (x, y, (top + lo) / 2 - 0.25), (0.36, width, top - lo + 0.5), (0, 0, a))
     for s in (-1, 1):
-        x0, y0 = L(0, 0, a, b + 0.6 + n * 0.35 / 2, s * (width / 2 + 0.2))
+        x0, y0 = L(0, 0, a, b + 1.3 + n * 0.35 / 2, s * (width / 2 + 0.2))
         k.box(WALL[era], (x0, y0, (hi + lo) / 2), (n * 0.35, 0.3, hi - lo), (0, -math.degrees(math.atan2(drop, n * 0.35)) * 0, a))
-    return b + 0.6 + n * 0.35
+    return b + 1.3 + n * 0.35
 
 
 # ------------------------------------------------------------------ 滝の水路と橋
@@ -500,7 +500,8 @@ def build(era, river_y, roads_fn, seed=71):
         for x in RIDGE_STAIRS:
             lo = lvl0(x, side * (RIDGE[1] + 3.0))
             for i in range(int(-lo / 0.25)):
-                k.box(WALL[era], (x, side * (RIDGE[1] + 0.6 + i * 0.35), (-(i + 1) * 0.25 + lo) / 2), (3.0, 0.36, -(i + 1) * 0.25 - lo + 0.5))
+                # r21: 壁の外から始める（擁壁と同じ段差のずれを直す）
+                k.box(WALL[era], (x, side * (RIDGE[1] + 1.3 + i * 0.35), (-(i + 1) * 0.25 + lo) / 2), (3.0, 0.36, -(i + 1) * 0.25 - lo + 0.5))
     stream(k, era, river_y, lvl0)
     # 隠れた場所: 階段の下の踊り場の脇、段の路地の行き止まり、滝つぼの裏
     spots = [(25.0, 110.0, -7.0), (140.0, 108.0, -14.0), (230.0, 70.0, -7.0), (330.0, 146.0, -21.0), (80.0, 147.0, -21.0)]
