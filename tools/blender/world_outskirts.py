@@ -287,7 +287,8 @@ def far_land(era, X0, X1, Y0, Y1, rng_seed=5, edge_h=None):
             inside = X0 < x < X1 and Y0 < y < Y1   # 地形の外だけに面を張る。内側の頂点は下げて、縁の山（地形の端で 99m 以上）の下に隠す
             edge = max(X0 - x, x - X1, Y0 - y, y - Y1, 0.0)
             ridge = 0.55 * _hash_noise(x, y, 900.0, 21) + 0.3 * _hash_noise(x, y, 380.0, 22) + 0.15 * _hash_noise(x, y, 150.0, 23)
-            roll = 18.0 * math.sin(x / 330.0) * math.cos(y / 410.0) + 4.0 * rng.random()
+            # r19: 近くの丘に起伏を足す（のっぺりして見えた）。大きなうねり + 中くらいの丘 + 小さな凹凸
+            roll = 26.0 * math.sin(x / 330.0) * math.cos(y / 410.0) + 22.0 * (_hash_noise(x, y, 180.0, 31) - 0.5) + 8.0 * (_hash_noise(x, y, 60.0, 32) - 0.5) + 3.0 * rng.random()
             if edge_h is not None and not inside:
                 # r16: 地形の縁の山の高さから始めて、外へ 300〜550m かけてなだらかに下りる（四角い盆地に見せない）
                 hb = edge_h(min(max(x, X0), X1), min(max(y, Y0), Y1)) + 1.0   # r17: 縁より少し上で重ねる

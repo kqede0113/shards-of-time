@@ -28,9 +28,9 @@ NPCS = [("SK_NPC_PastHagiNagi", "Past", "F", (700, -600), "NPC_Past_HagiNagi"),
         ("SK_NPC_FutureMinanashiWaku", "Future", "D", (700, 600), "NPC_Future_MinanashiWaku"),
         ("SK_NPC_FutureTsuzuriAya", "Future", "E", (-700, -700), "NPC_Future_TsuzuriAya"),
         ("SK_NPC_FutureKaneshiroTooru", "Future", "A", (900, -1600), "NPC_Future_KaneshiroTooru"),
-        # 現代の 4 人: 透と湧は未来の体（参照画像を加齢させていない）。文と咲は未来の体の白髪を濃い茶に染めた若い姿（r18、npc_variant.py hair）
-        ("SK_NPC_FutureKaneshiroTooru", "Present", "B", (0, 650), "NPC_Present_KaneshiroTooru"),
-        ("SK_NPC_FutureMinanashiWaku", "Present", "D", (700, 600), "NPC_Present_MinanashiWaku"),
+        # 現代の 4 人: 未来の体の白〜灰色の髪を濃い茶に染めた若い姿（r18、npc_variant.py hair。湧は白髪が少なく、ほぼそのまま）
+        ("SK_NPC_PresentKaneshiroTooru", "Present", "B", (0, 650), "NPC_Present_KaneshiroTooru"),
+        ("SK_NPC_PresentMinanashiWaku", "Present", "D", (700, 600), "NPC_Present_MinanashiWaku"),
         ("SK_NPC_PresentTsuzuriAya", "Present", "E", (-700, -700), "NPC_Present_TsuzuriAya"),
         ("SK_NPC_PresentHagiSaki", "Present", "F", (-700, -600), "NPC_Present_HagiSaki"),
         # 廃墟の 4 人の残響: 未来の体の下半身とところどころが結晶になった姿（r18、npc_variant.py echo）。止まったまま

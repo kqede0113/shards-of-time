@@ -194,14 +194,23 @@ LAND_MATS.update({
     "RockFuture": ERA_MATS["Future"]["Rock"], "RockRuins": ERA_MATS["Ruins"]["Rock"],
     "MeadowPast": ERA_MATS["Past"]["Meadow"], "MeadowPresent": ERA_MATS["Present"]["Meadow"],
     "MeadowFuture": ERA_MATS["Future"]["Meadow"], "MeadowRuins": ERA_MATS["Ruins"]["Meadow"],
-    "GroundPast": ERA_MATS["Past"]["Ground"], "GroundPresent": ERA_MATS["Present"]["Ground"],
-    "GroundFuture": ERA_MATS["Future"]["Ground"], "GroundRuins": ERA_MATS["Ruins"]["Ground"],
+    # r19: 遠景の地面（SM_FarLand_<時代>）は航空写真のテクスチャを 100m ごとに。のっぺりした黄色に見えたので、時代ごとに色と斑を付ける
+    "GroundPast": mi("MI_World_Past_Far", MASTER, "aerial_grass_rock", (0.42, 0.5, 0.3), 0.02, 1.0, 0.9, 1.0),
+    "GroundPresent": mi("MI_World_Present_Far", MASTER, "aerial_grass_rock", (0.4, 0.46, 0.32), 0.02, 1.0, 0.9, 1.0),
+    "GroundFuture": mi("MI_World_Future_Far", MASTER, "aerial_rocks_02", (0.16, 0.2, 0.26), 0.02, 1.0, 0.85, 1.0),
+    "GroundRuins": mi("MI_World_Ruins_Far", MASTER, "dry_ground_rocks", (0.55, 0.44, 0.34), 0.02, 1.0, 0.9, 1.0),
     "WaterPast": ERA_MATS["Past"]["Water"], "WaterPresent": ERA_MATS["Present"]["Water"], "WaterFuture": ERA_MATS["Future"]["Water"]})
+# r19: 現代の目印（西の門・給水塔・北の塔）は信号の赤白ではなく、錆びた赤い鉄と灰色の鉄でまわりになじませる
+PRESENT_LAND = {"SignalRed": mi("MI_World_Present_SteelRed", MASTER, "rusty_metal_02", (0.42, 0.2, 0.16), 1.0, 1.0, 0.55, 0.7),
+                "Steel": mi("MI_World_Present_SteelRed", MASTER, "rusty_metal_02", (0.42, 0.2, 0.16), 1.0, 1.0, 0.55, 0.7),
+                "SignalWhite": mi("MI_World_Present_SteelGrey", MASTER, "metal_plate", (0.5, 0.51, 0.5), 1.0, 1.0, 0.4, 0.6),
+                "Concrete": mi("MI_World_Present_SteelGrey", MASTER, "metal_plate", (0.5, 0.51, 0.5), 1.0, 1.0, 0.4, 0.6)}
 for l in spec["landmarks"]:
     m = unreal.load_asset("%s/%s" % (DEST, l["mesh"]))
     for i, sm in enumerate(m.get_editor_property("static_materials")):
         key = str(sm.get_editor_property("material_slot_name")).split(".")[0]
-        v = LAND_MATS.get(key)
+        v = PRESENT_LAND.get(key) if (l["mesh"].startswith("SM_Land_") and l["mesh"].endswith("_Present")) else None
+        v = v if v is not None else LAND_MATS.get(key)
         if v is not None:
             m.set_material(i, v if not isinstance(v, str) else unreal.load_asset(v))
     eal.save_loaded_asset(m)
