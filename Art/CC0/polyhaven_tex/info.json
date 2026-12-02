@@ -129,5 +129,29 @@
    1999.9996423721313,
    1999.9996423721313
   ]
+ },
+ "aerial_grass_rock": {
+  "name": "Aerial Grass Rock",
+  "authors": [
+   "Rob Tuytel"
+  ]
+ },
+ "aerial_mud_1": {
+  "name": "Aerial Mud 1",
+  "authors": [
+   "Rob Tuytel"
+  ]
+ },
+ "aerial_rocks_02": {
+  "name": "Aerial Rocks 02",
+  "authors": [
+   "Rob Tuytel"
+  ]
+ },
+ "dry_ground_rocks": {
+  "name": "Dry Ground Rocks",
+  "authors": [
+   "Rob Tuytel"
+  ]
  }
 }

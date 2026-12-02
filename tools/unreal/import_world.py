@@ -1,0 +1,182 @@
+# 広げた土地（tools/blender/build_world.py の出力 Art/Export/World/）を取り込み、L_TowerStreet に時代ごとに置く（2026-12-02）
+#   地形 1.4km × 1.4km（歩ける範囲はおよそ 1.0km × 1.0km。外周 200m は山）、道、北の丘の塔・南の給水塔・西の門（時代ごと）、
+#   道沿いの区画 139 か所に時代ごとの建物（過去＝Tripo の家、現代＝Tripo のビル、未来＝未来のビル、廃墟＝廃墟の抜け殻）
+#   同じ土地に4つの時代が重なる: 地形と道の形は共通で、時代ごとにマテリアルを替えた4組を置き、タグ Era_* で切り替える
+#   マテリアルは質感のマスター M_SurfaceMaster の子（CC0 のテクスチャ。出典は docs/クレジット.md）
+#   置いたものはフォルダ "World/<時代>"。もう一度流すと置き直す
+#   廃墟の荒れ地 SM_Ruins_Wasteland（400m 四方の飾り）と、遠景の箱（SM_Ruins_Skyline、SM_Future_Skyline）は、広げた地形と街に重なるので隠す
+#   （タグを外し、見えない・当たらないようにする）
+# リポジトリ直下で: python tools/unreal/run_in_editor.py tools/unreal/import_world.py （PIE は止めておく）
+import json
+import os
+import unreal
+
+REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+SRC = os.path.join(REPO, "Art", "Export", "World")
+TEXSRC = os.path.join(REPO, "Art", "CC0", "polyhaven_tex")
+DEST = "/Game/ShardsOfTime/Meshes/World"
+TEX = "/Game/ShardsOfTime/Textures/Surfaces"
+MAT = "/Game/ShardsOfTime/Materials/World"
+SURF = "/Game/ShardsOfTime/Materials/Surfaces/"
+at = unreal.AssetToolsHelpers.get_asset_tools()
+eal = unreal.EditorAssetLibrary
+mel = unreal.MaterialEditingLibrary
+out = []
+spec = json.load(open(os.path.join(SRC, "placements.json"), encoding="utf-8"))
+
+
+def imp(path, dest, opts=None, save=True):
+    t = unreal.AssetImportTask()
+    t.filename = path
+    t.destination_path = dest
+    t.automated = True
+    t.replace_existing = True
+    t.save = save
+    if opts:
+        t.options = opts
+    at.import_asset_tasks([t])
+    return list(t.imported_object_paths or [])
+
+
+# ---------------------------------------------------------------- メッシュ
+for f in sorted(os.listdir(SRC)):
+    if f.endswith(".fbx"):
+        ui = unreal.FbxImportUI()
+        ui.import_mesh = True
+        ui.import_as_skeletal = False
+        ui.import_materials = False
+        ui.import_textures = False
+        ui.mesh_type_to_import = unreal.FBXImportType.FBXIT_STATIC_MESH
+        ui.static_mesh_import_data.combine_meshes = True
+        imp(os.path.join(SRC, f), DEST, ui)
+        m = unreal.load_asset("%s/%s" % (DEST, f[:-4]))
+        m.set_editor_property("nanite_settings", unreal.MeshNaniteSettings(enabled=True))
+        bs = m.get_editor_property("body_setup")
+        if bs:
+            bs.set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
+        eal.save_loaded_asset(m)
+
+
+# ---------------------------------------------------------------- テクスチャとマテリアル
+def tex_set(aid):
+    res = {}
+    for key, suffix, kind in (("Color", "diff", "c"), ("Normal", "nor_gl", "n"), ("ARM", "arm", "m")):
+        p = "%s/T_%s_%s" % (TEX, aid, key)
+        if not eal.does_asset_exist(p):
+            t = unreal.AssetImportTask()
+            t.filename = os.path.join(TEXSRC, aid, "%s_%s_2k.jpg" % (aid, suffix))
+            t.destination_path = TEX
+            t.destination_name = "T_%s_%s" % (aid, key)
+            t.automated = True
+            t.replace_existing = True
+            t.save = False
+            at.import_asset_tasks([t])
+            tx = unreal.load_asset(p)
+            if kind == "n":
+                tx.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_NORMALMAP)
+                tx.set_editor_property("srgb", False)
+            elif kind == "m":
+                tx.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_MASKS)
+                tx.set_editor_property("srgb", False)
+            eal.save_loaded_asset(tx)
+        res[key] = unreal.load_asset(p)
+    return res
+
+
+def mi(name, parent, tex=None, color=None, tiling=None, weight=None, amount=None, rough=None):
+    p = "%s/%s" % (MAT, name)
+    m = unreal.load_asset(p) if eal.does_asset_exist(p) else at.create_asset(
+        name, MAT, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    mel.set_material_instance_parent(m, unreal.load_asset(parent))
+    if tex:
+        t = tex_set(tex)
+        mel.set_material_instance_texture_parameter_value(m, "ColorTex", t["Color"])
+        mel.set_material_instance_texture_parameter_value(m, "NormalTex", t["Normal"])
+        mel.set_material_instance_texture_parameter_value(m, "ARMTex", t["ARM"])
+    if color:
+        mel.set_material_instance_vector_parameter_value(m, "BaseColor", unreal.LinearColor(*color, 1.0))
+    for pn, v in (("Tiling", tiling), ("TexWeight", weight), ("ColorAmount", amount), ("Roughness", rough)):
+        if v is not None:
+            mel.set_material_instance_scalar_parameter_value(m, pn, v)
+    mel.update_material_instance(m)
+    eal.save_loaded_asset(m)
+    return m
+
+
+MASTER = SURF + "M_SurfaceMaster"
+ERA_MATS = {
+    # 地形の平地・丘、急な斜面と山、道
+    "Past": {"Ground": mi("MI_World_Past_Ground", MASTER, "aerial_grass_rock", (0.62, 0.66, 0.45), 0.8, 1.0, 0.85),
+             "Rock": mi("MI_World_Past_Rock", MASTER, "aerial_rocks_02", (0.62, 0.58, 0.5), 0.15, 1.0, 0.8),
+             "Road": mi("MI_World_Past_Road", MASTER, "aerial_mud_1", (0.55, 0.46, 0.36), 0.5, 1.0, 0.8)},
+    "Present": {"Ground": mi("MI_World_Present_Ground", MASTER, "aerial_grass_rock", (0.5, 0.52, 0.42), 0.8, 1.0, 0.6),
+                "Rock": mi("MI_World_Present_Rock", MASTER, "aerial_rocks_02", (0.55, 0.53, 0.5), 0.15, 1.0, 0.7),
+                "Road": unreal.load_asset(SURF + "MI_Era_Present_Asphalt")},
+    "Future": {"Ground": mi("MI_World_Future_Ground", MASTER, "metal_plate", (0.12, 0.16, 0.24), 1.2, 0.8, 0.3, 0.35),
+               "Rock": mi("MI_World_Future_Rock", MASTER, "aerial_rocks_02", (0.16, 0.19, 0.28), 0.15, 1.0, 0.4),
+               "Road": unreal.load_asset(SURF + "MI_Era_Future_WetAsphalt")},
+    "Ruins": {"Ground": mi("MI_World_Ruins_Ground", MASTER, "dry_ground_rocks", (0.42, 0.4, 0.36), 0.8, 1.0, 0.8),
+              "Rock": mi("MI_World_Ruins_Rock", MASTER, "aerial_rocks_02", (0.36, 0.35, 0.33), 0.15, 1.0, 0.7),
+              "Road": unreal.load_asset(SURF + "MI_Era_Ruins_Asphalt")},
+}
+red = mi("MI_World_SignalRed", MASTER, "metal_plate", (0.55, 0.06, 0.04), 1.0, 0.6, 0.3)
+white = mi("MI_World_SignalWhite", MASTER, "metal_plate", (0.85, 0.85, 0.82), 1.0, 0.6, 0.3)
+LAND_MATS = {"Stone": SURF + "MI_Era_Past_Stone", "Wood": SURF + "MI_Era_Past_Wood", "RoofRed": "/Game/ShardsOfTime/Materials/Blockout/MI_Past_Roof",
+             "Steel": red, "Concrete": white, "SignalRed": red,
+             "MetalDark": SURF + "MI_Era_Future_MetalDark", "Glass": "/Game/ShardsOfTime/Materials/Future/MI_FGlassDark", "NeonCyan": "/Game/ShardsOfTime/Materials/Future/MI_FNeonCyan",
+             "RustDark": SURF + "MI_Era_Ruins_Rust", "Moss": SURF + "MI_Era_Ruins_MossStone", "CrystalBlue": "/Game/ShardsOfTime/Materials/Ruins/MI_RCrystal"}
+for l in spec["landmarks"]:
+    m = unreal.load_asset("%s/%s" % (DEST, l["mesh"]))
+    for i, sm in enumerate(m.get_editor_property("static_materials")):
+        key = str(sm.get_editor_property("material_slot_name")).split(".")[0]
+        v = LAND_MATS.get(key)
+        if v is not None:
+            m.set_material(i, v if not isinstance(v, str) else unreal.load_asset(v))
+    eal.save_loaded_asset(m)
+
+# ---------------------------------------------------------------- 置く
+BLD = {"Past": ["/Game/ShardsOfTime/Meshes/TripoPro/SM_TP_Past_House_%d" % k for k in range(5)],
+       "Present": ["/Game/ShardsOfTime/Meshes/TripoPro/SM_TP_Present_Bldg_%d" % k for k in range(5)],
+       "Future": ["/Game/ShardsOfTime/Meshes/Future/SM_Future_Bldg_%d" % k for k in range(5)],
+       "Ruins": ["/Game/ShardsOfTime/Meshes/Ruins/SM_Ruins_Bldg_%d" % k for k in range(5)]}
+sub = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+for a in sub.get_all_level_actors():
+    if str(a.get_folder_path()).startswith("World/"):
+        sub.destroy_actor(a)
+    elif isinstance(a, unreal.StaticMeshActor) and a.static_mesh_component.static_mesh and             a.static_mesh_component.static_mesh.get_name() in ("SM_Ruins_Wasteland", "SM_Ruins_Skyline", "SM_Future_Skyline"):
+        a.tags = []
+        a.set_actor_hidden_in_game(True)
+        a.set_actor_enable_collision(False)
+        a.set_is_temporarily_hidden_in_editor(True)
+
+
+def put(mesh, x, y, z, yaw, era, label, mats=None):
+    a = sub.spawn_actor_from_object(mesh, unreal.Vector(x, y, z), unreal.Rotator(0, 0, 0))
+    a.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw), False)
+    a.tags = [unreal.Name("Era_" + era)]
+    a.set_actor_label(label)
+    a.set_folder_path("World/" + era)
+    if mats:
+        c = a.static_mesh_component
+        for i, sm in enumerate(mesh.get_editor_property("static_materials")):
+            key = str(sm.get_editor_property("material_slot_name")).split(".")[0]
+            if key in mats:
+                c.set_material(i, mats[key])
+    return a
+
+
+terrain = unreal.load_asset(DEST + "/SM_World_Terrain")
+roads = unreal.load_asset(DEST + "/SM_World_Roads")
+n = 0
+for era, mats in ERA_MATS.items():
+    put(terrain, 0, 0, 0, 0, era, "World_Terrain_" + era, mats)
+    put(roads, 0, 0, 0, 0, era, "World_Roads_" + era, mats)
+    meshes = [unreal.load_asset(p) for p in BLD[era]]
+    for i, l in enumerate(spec["lots"]):
+        put(meshes[l["kind"]], l["x"], l["y"], l["z"], l["yaw"] + 90.0, era, "World_%s_Lot_%03d" % (era, i))
+        n += 1
+for l in spec["landmarks"]:
+    put(unreal.load_asset("%s/%s" % (DEST, l["mesh"])), l["x"], l["y"], l["z"], l["yaw"], l["era"], "World_" + l["mesh"][3:])
+unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
+out.append("placed terrain/roads x4, buildings %d, landmarks %d" % (n, len(spec["landmarks"])))
+print("\n".join(out))
