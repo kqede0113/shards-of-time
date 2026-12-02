@@ -26,14 +26,14 @@ CC0 = "/Game/ShardsOfTime/Meshes/CC0/"
 TP = "/Game/ShardsOfTime/Meshes/TripoPro/"
 # 時代ごと: 大きいもの ([(メッシュ, 重み)], 密度 /m2, (大きさの幅)) / 小さいもの / 街灯 (メッシュ, 間隔 cm)
 ERAS = {
-    "Past": {"big": ([(CC0 + "SM_CC0_Tree", 1)], 0.0010, (0.40, 0.65)),
+    "Past": {"big": ([(CC0 + "SM_CC0_Tree", 1)], 0.0020, (0.40, 0.65)),
              "small": ([(CC0 + "SM_CC0_Fern", 3), (CC0 + "SM_CC0_Boulder", 1)], 0.0040, (0.7, 1.4)),
              "lamp": (TP + "SM_TP_Past_Lantern", 4000.0)},
-    "Present": {"big": ([(CC0 + "SM_CC0_Tree", 1)], 0.0005, (0.38, 0.60)),
+    "Present": {"big": ([(CC0 + "SM_CC0_Tree", 1)], 0.0010, (0.38, 0.60)),
                 "small": ([(CC0 + "SM_CC0_Fern", 1), (CC0 + "SM_CC0_Boulder", 1)], 0.0018, (0.7, 1.2)),
                 "lamp": (TP + "SM_TP_Present_StreetLamp", 3500.0)},
     "Future": {"big": None,
-               "small": ([("/Game/ShardsOfTime/Meshes/Future/SM_Future_GreenPod", 1)], 0.0004, (0.8, 1.2)),
+               "small": ([("/Game/ShardsOfTime/Meshes/Future/SM_Future_GreenPod", 1)], 0.0007, (0.8, 1.2)),
                "lamp": ("/Game/ShardsOfTime/Meshes/Future/SM_Future_StreetLamp", 3000.0)},
     "Ruins": {"big": ([(CC0 + "SM_CC0_DeadTrunk", 1)], 0.0012, (0.8, 1.6)),
               "small": ([("/Game/ShardsOfTime/Meshes/Ruins/SM_Ruins_RubblePile", 2), ("/Game/ShardsOfTime/Meshes/Ruins/SM_Ruins_Crystal", 2),

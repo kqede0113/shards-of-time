@@ -5,7 +5,7 @@ set -e
 B="${BLENDER:-/c/Program Files/Blender Foundation/Blender 5.3/blender.exe}"
 P=Art/CC0/polyhaven
 O=Art/Export/CC0
-cm() { "$B" -b --factory-startup --python tools/blender/convert_cc0_multi.py -- "$P/$1/$1_2k.gltf" "$O/$2.fbx" "$3" "${4:-0}" "${5:-0}" 2>&1 | grep -E "CONVERTED|Error|部品" || true; }
+cm() { "$B" -b --factory-startup --python tools/blender/convert_cc0_multi.py -- "$P/$1/$1_2k.gltf" "$O/$2.fbx" "$3" "${4:-0}" "${5:-0}" "${6:-}" 2>&1 | grep -E "CONVERTED|Error|部品" || true; }
 # 現代: 商店街の街灯（3.9m）、広場のベンチ（モジュールから背もたれ付きの一脚を組む）、ごみ箱、ごみ袋、マンホール、花の箱
 cm street_lamp_01 SM_CC0_StreetLamp all
 cm modular_street_seating SM_CC0_Bench legs_single,legs_double,crossbar,suspended_support_01,back_support_r,back_support_l,arm_rest_01,arm_rest_02,seat,seat_back
@@ -15,7 +15,7 @@ cm trashbag SM_CC0_TrashBag all
 cm water_manhole_cover SM_CC0_Manhole all
 cm planter_box_01 SM_CC0_Planter all
 # 自然（PCG のばらまき用）: 木（三角 8 万に減らす）、シダ、大きな岩、枯れた幹
-cm jacaranda_tree SM_CC0_Tree all 0 80000
+cm jacaranda_tree SM_CC0_Tree all 0 0 leaves:0.12:1.9,branches:0.12:1.7   # 葉と小枝の板を 12% 残して大きく（三角 386 万→67 万）
 cm fern_02 SM_CC0_Fern all 0 8000
 cm namaqualand_boulder_03 SM_CC0_Boulder all 0 15000
 cm dead_tree_trunk_02 SM_CC0_DeadTrunk all 0 20000

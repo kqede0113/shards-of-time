@@ -19,7 +19,12 @@ NAMES = ["SM_CC0_StreetLamp", "SM_CC0_Bench", "SM_CC0_TrashCan", "SM_CC0_TrashCa
          "SM_CC0_Tree", "SM_CC0_Fern", "SM_CC0_Boulder", "SM_CC0_DeadTrunk",   # 自然の4つは PCG のばらまき用（木は広場の飾りにも使う）
          "SM_CC0_Barrels", "SM_CC0_WineBarrel", "SM_CC0_Crate", "SM_CC0_Crate2", "SM_CC0_Bucket", "SM_CC0_Basket",
          "SM_CC0_ClayPot", "SM_CC0_WoodTable", "SM_CC0_CafeSet", "SM_CC0_PlasticCrate"]   # 塔の広場（A）と通り（B）の飾り
-ONLY = os.environ.get("CC0_ONLY")   # カンマ区切りで、取り込み直すメッシュを絞る（置き直しは毎回すべて）
+# Saved/cc0_only.txt にカンマ区切りで名前を書くと、取り込み直すメッシュを絞る（"none" なら取り込まず、置き直しだけ）
+ONLY = None
+try:
+    ONLY = open(os.path.join(REPO, "Saved", "cc0_only.txt"), encoding="utf-8").read().strip() or None
+except OSError:
+    pass
 if ONLY:
     NAMES = [n for n in NAMES if n in ONLY.split(",")]
 at = unreal.AssetToolsHelpers.get_asset_tools()
@@ -196,17 +201,84 @@ for i, x in enumerate(range(-4800, -16500, -1500)):
         if k % 3 != 2:   # 現代は少し間を空ける（店先に何もない所も残す）
             for j, mesh in enumerate(B_PRESENT[k % len(B_PRESENT)]):
                 PLACE.append((mesh, x + 300 + j * 90, side * 1000, 15 + (26 if j and mesh == "SM_CC0_PlasticCrate" else 0), 90 if side > 0 else -90, "Era_Present"))
+# ---- 未来・廃墟の A（塔の広場）と B（時計塔通り）の飾り（2026-12-02）。"Future/..." のようにフォルダ付きの名前は Meshes/ からの道
+#   未来 = ガラスと光: 案内の立体映像の柱、緑のポッド、操作盤、時報の塔。廃墟 = 結晶と蔦: 結晶の木、枯れた幹、岩、浮いた瓦礫、錆びた車
+PLACE += [
+    ("Future/SM_Future_HoloKiosk", -1100, 2400, 0, 180, "Era_Future"),
+    ("Future/SM_Future_HoloKiosk", 1600, -2400, 0, 0, "Era_Future"),
+    ("Future/SM_Future_GreenPod", 2650, 2650, 0, 0, "Era_Future", 0.8),
+    ("Future/SM_Future_GreenPod", 2650, -2650, 0, 40, "Era_Future", 0.8),
+    ("Future/SM_Future_GreenPod", -2650, 2650, 0, 80, "Era_Future", 0.8),
+    ("TripoPro/SM_TP_Future_Console", 900, 1000, 0, 225, "Era_Future"),
+    ("TripoPro/SM_TP_Future_TimeSignal", 2650, 0, 0, 0, "Era_Future", 0.8),
+    ("Ruins/SM_Ruins_CrystalTree", 2700, 2700, 0, 30, "Era_Ruins", 0.6),
+    ("Ruins/SM_Ruins_CrystalTree", -2800, -2900, 0, 200, "Era_Ruins", 0.5),
+    ("SM_CC0_DeadTrunk", 2200, -700, 0, 30, "Era_Ruins"),
+    ("SM_CC0_DeadTrunk", -2300, 1300, 0, 110, "Era_Ruins", 1.3),
+    ("SM_CC0_Boulder", 1500, 1500, 0, 0, "Era_Ruins", 0.8),
+    ("SM_CC0_Boulder", -900, 2700, 0, 70, "Era_Ruins", 0.6),
+    ("SM_CC0_TrashCanRust", -1350, -2050, 0, 15, "Era_Ruins"),
+    ("Ruins/SM_Ruins_FloatingRubble", 2000, 1000, 0, 60, "Era_Ruins", 0.5),
+    ("Ruins/SM_Ruins_Car", -2900, -1300, 0, 20, "Era_Ruins"),
+]
+F_B = [("Future/SM_Future_GreenPod", 0.45), ("Future/SM_Future_HoloKiosk", 1.0), ("TripoPro/SM_TP_Future_Console", 0.7)]
+R_B = [("SM_CC0_Boulder", 0.7), ("SM_CC0_DeadTrunk", 1.0), ("Ruins/SM_Ruins_Crystal", 1.2), ("Ruins/SM_Ruins_CrystalTree", 0.3)]
+for i, x in enumerate(range(-5600, -16500, -1800)):
+    side = 1 if i % 2 else -1
+    m, sc = F_B[i % len(F_B)]
+    PLACE.append((m, x, side * 1080, 15, 90 if side > 0 else -90, "Era_Future", sc))
+    m, sc = R_B[i % len(R_B)]
+    PLACE.append((m, x - 500, -side * 1050, 0, (i * 53) % 360, "Era_Ruins", sc))
+PLACE.append(("Ruins/SM_Ruins_FloatingRubble", -11500, 200, 100, 140, "Era_Ruins", 0.6))
+
+# ---- 区画 C〜F の木と小物（建物は tools/blender/world_districts.py）。区画の中は PCG の自然を置かないので、ここで置く
+#   区画の中心（cm）と、木を置くローカルの点（m）。建物と道（区画の真ん中を通る）を避ける
+DIST = {"C": (-30000, 0), "D": (0, -21500), "E": (23500, 0), "F": (0, 22800)}
+DTREES = {"C": [(-40, -42), (28, -38), (-48, 18), (40, -12)],
+          "D": [(-36, -30), (-42, -8), (34, 12), (40, -52), (-12, -60)],
+          "E": [(32, -46), (-32, -46), (36, 52), (-40, -12)],
+          # 公園（F の南側 x < 0）。池（-36, 6）半径 10m と東屋（-34, 24）を避ける
+          "F": [(-20, -30), (-48, -22), (-60, 8), (-55, 30), (-20, 32), (-18, 52), (-48, 48), (-24, -8), (-62, -10)]}
+for d, pts in DTREES.items():
+    cx, cy = DIST[d]
+    for i, (lx, ly) in enumerate(pts):
+        x, y = cx + lx * 100, cy + ly * 100
+        yaw = (i * 71 + len(d) * 13) % 360
+        PLACE.append(("SM_CC0_Tree", x, y, 0, yaw, "Era_Past", 0.42 + 0.06 * (i % 3)))
+        if i % 3 != 2:      # 現代は少し減らす（区画の空き地）
+            PLACE.append(("SM_CC0_Tree", x, y, 0, yaw + 40, "Era_Present", 0.38 + 0.05 * (i % 2)))
+        PLACE.append(("Future/SM_Future_GreenPod", x, y, 0, yaw, "Era_Future", 0.9 if d == "F" else 0.7))
+        PLACE.append(("Ruins/SM_Ruins_CrystalTree", x, y, 0, yaw, "Era_Ruins", 0.4) if i % 2 == 0 else ("SM_CC0_DeadTrunk", x, y, 0, yaw, "Era_Ruins", 1.4))
+# 公園の池のまわりの腰掛けと灯り（時代ごと）
+fx, fy = DIST["F"]
+for i, (lx, ly, yaw) in enumerate(((-36, -7, 0), (-49, 6, 90), (-23, 6, -90))):
+    x, y = fx + lx * 100, fy + ly * 100
+    PLACE.append(("SM_CC0_WoodTable", x, y, 0, yaw, "Era_Past"))
+    PLACE.append(("SM_CC0_Bench", x, y, 0, yaw, "Era_Present"))
+    PLACE.append(("Future/SM_Future_Bench", x, y, 0, yaw, "Era_Future"))
+    PLACE.append(("SM_CC0_Boulder", x, y, 0, yaw, "Era_Ruins", 0.5))
+for i, (lx, ly) in enumerate(((-14, -14), (-14, 24), (-58, -14))):
+    x, y = fx + lx * 100, fy + ly * 100
+    PLACE.append(("TripoPro/SM_TP_Past_Lantern", x, y, 0, 0, "Era_Past"))
+    PLACE.append(("SM_CC0_StreetLamp", x, y, 0, 0, "Era_Present"))
+    PLACE.append(("Future/SM_Future_StreetLamp", x, y, 0, 0, "Era_Future"))
+# 駅前（C）のベンチと、水車小屋（D）の前の樽と木箱
+PLACE += [("SM_CC0_Bench", -29600, 1450, 0, 180, "Era_Present"), ("SM_CC0_Bench", -30600, 1450, 0, 180, "Era_Present"),
+          ("Future/SM_Future_Bench", -29600, 1450, 0, 180, "Era_Future"),
+          ("SM_CC0_Barrels", -2200, -29300, 0, 20, "Era_Past"), ("SM_CC0_Crate", -1900, -29000, 0, 5, "Era_Past"),
+          ("SM_CC0_Crate2", -4300, -29200, 0, 80, "Era_Past")]
 for a in sub.get_all_level_actors():
     if str(a.get_folder_path()).startswith(FOLDER):
         sub.destroy_actor(a)
 for i, row in enumerate(PLACE):
     mesh, x, y, z, yaw, tag = row[:6]
-    a = sub.spawn_actor_from_object(unreal.load_asset("%s/%s" % (DEST, mesh)), unreal.Vector(x, y, z), unreal.Rotator(0, 0, 0))
+    path = "/Game/ShardsOfTime/Meshes/" + mesh if "/" in mesh else "%s/%s" % (DEST, mesh)
+    a = sub.spawn_actor_from_object(unreal.load_asset(path), unreal.Vector(x, y, z), unreal.Rotator(0, 0, 0))
     if len(row) > 6:
         a.set_actor_scale3d(unreal.Vector(row[6], row[6], row[6]))
     a.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=0.0, yaw=yaw), False)
     a.tags = [unreal.Name(tag)]
-    a.set_actor_label("%s_%d" % (mesh, i))
+    a.set_actor_label("%s_%d" % (mesh.split("/")[-1], i))
     a.set_folder_path(FOLDER)
 out.append("placed %d" % len(PLACE))
 unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)

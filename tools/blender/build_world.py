@@ -359,6 +359,30 @@ for era in PAL:
         export(ob)
         lands.append({"mesh": ob.name, "era": era, "x": lx * 100, "y": ly * 100, "z": round(height(lx, ly) * 100), "yaw": 0})
 
+# ------------------------------------------------------------------ 区画 C〜F の建物を時代ごとに（tools/blender/world_districts.py）
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import world_districts as WD
+
+
+def new_obj_kit(name, kit):
+    bm, slots = kit.finish()
+    return new_obj(name, bm, slots)
+
+
+for dk, (dcx, dcy, _r) in DISTRICTS.items():
+    h0 = height(dcx, dcy)
+
+    def H(lx, ly, r=0.0, dcx=dcx, dcy=dcy, h0=h0):
+        """区画の中心からの (lx, ly) の地面の高さ（中心との差）。r の範囲の一番低い所（浮かないように）"""
+        pts = [(0, 0)] + ([(r, r), (-r, r), (r, -r), (-r, -r)] if r else [])
+        return min(height(dcx + lx + a, dcy + ly + b) for a, b in pts) - h0
+
+    for era in PAL:
+        ob = new_obj_kit("SM_Dist_%s_%s" % (dk, era), WD.BUILDERS[dk](era, H))
+        export(ob)
+        lands.append({"mesh": ob.name, "era": era, "x": dcx * 100, "y": dcy * 100, "z": round(h0 * 100), "yaw": 0})
+
 road_lines = [{"width": w, "points": [[round(x * 100), round(y * 100), round(height(x, y) * 100 + 8)] for x, y in pts]} for pts, w in ROADS]
 json.dump({"lots": lots, "landmarks": lands, "roads": road_lines, "districts": {k: [v[0] * 100, v[1] * 100, v[2] * 100] for k, v in DISTRICTS.items()},
            "river": [[round(xx * 100), round(river_y(xx) * 100)] for xx in range(int(X0) + 210, int(X1) - 209, 20)], "palette": PAL, "bounds_m": [X0, X1, Y0, Y1]},

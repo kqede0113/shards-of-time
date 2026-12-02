@@ -2,7 +2,9 @@
 #   convert_cc0.py はテクスチャ1組だけのもの用。こちらはマテリアルの数だけ Color / NormalGL / ORM を書き出す
 #
 # 使い方（開いている Blender には触らない）:
-#   blender.exe -b --factory-startup --python tools/blender/convert_cc0_multi.py -- <in.gltf> <out.fbx> <残す部品（カンマ区切り。all ですべて）> [向き(度)] [三角形の数の目安]
+#   blender.exe -b --factory-startup --python tools/blender/convert_cc0_multi.py -- <in.gltf> <out.fbx> <残す部品（カンマ区切り。all ですべて）> [向き(度)] [三角形の数の目安] [葉の間引き]
+#   葉の間引き "<マテリアル名の一部>:<残す割合>:<大きくする倍率>"（カンマ区切りで複数）: 木の葉の板を、ばらばらの一枚ずつのまま一部だけ残し、残した板を大きくして茂り方を保つ
+#     （三角形を減らす Decimate は葉の板を細かい破片にして、遠くで枯れ木に見えたため。2026-12-02）。間引いたあとに三角形の数の目安を超える分は Decimate
 #
 # 出力: <out>.fbx（マテリアルのスロット名は S0, S1, ...）と <out>_tex/<名前>_S<番号>_Color|NormalGL|ORM.jpg
 #   テクスチャの無いスロット（ガラスや電球）は <out>_tex/slots.json に、元のマテリアル名と色を書く（UE 側で既存のマテリアルを当てる）
@@ -19,6 +21,7 @@ argv = sys.argv[sys.argv.index("--") + 1:]
 src, dst, keep = argv[0], argv[1], argv[2]
 yaw = float(argv[3]) if len(argv) > 3 else 0.0
 target_tris = int(argv[4]) if len(argv) > 4 else 0   # 0 なら減らさない。木や岩など重い素材を、ゲーム用の三角形の数まで減らす
+thin = [t.split(":") for t in argv[5].split(",")] if len(argv) > 5 and argv[5] else []   # カンマ区切りで複数
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
@@ -48,9 +51,45 @@ if yaw:
     ob.rotation_euler.z += math.radians(yaw)
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 tris_before = sum(len(p.vertices) - 2 for p in ob.data.polygons)
-if target_tris and tris_before > target_tris:
+import bmesh
+import random
+for spec in thin:
+    key, keep, grow = spec[0], float(spec[1]), float(spec[2])
+    mi = [i for i, sl in enumerate(ob.material_slots) if sl.material and key in sl.material.name]
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bm.faces.ensure_lookup_table()
+    seen = set()
+    rnd = random.Random(7)
+    kill = []
+    for f in bm.faces:
+        if f.material_index not in mi or f.index in seen:
+            continue
+        isl, stack = [], [f]   # つながった面のかたまり（葉の板 1 枚）
+        seen.add(f.index)
+        while stack:
+            g = stack.pop()
+            isl.append(g)
+            for e in g.edges:
+                for h in e.link_faces:
+                    if h.index not in seen and h.material_index == g.material_index:
+                        seen.add(h.index)
+                        stack.append(h)
+        if rnd.random() < keep:
+            vs = {v for g in isl for v in g.verts}
+            c = sum((v.co for v in vs), Vector()) / len(vs)
+            for v in vs:
+                v.co = c + (v.co - c) * grow
+        else:
+            kill.extend(isl)
+    bmesh.ops.delete(bm, geom=kill, context="FACES")
+    bm.to_mesh(ob.data)
+    bm.free()
+    print("THIN leaves kept %.0f%% x%.1f, tris %d -> %d" % (keep * 100, grow, tris_before, sum(len(p.vertices) - 2 for p in ob.data.polygons)))
+tris_mid = sum(len(p.vertices) - 2 for p in ob.data.polygons)
+if target_tris and tris_mid > target_tris:
     mod = ob.modifiers.new("Decimate", "DECIMATE")
-    mod.ratio = max(0.01, target_tris / tris_before)
+    mod.ratio = max(0.01, target_tris / tris_mid)
     mod.use_collapse_triangulate = True
     bpy.ops.object.modifier_apply(modifier=mod.name)
 tris_after = sum(len(p.vertices) - 2 for p in ob.data.polygons)

@@ -1,5 +1,6 @@
 # 広げた土地（tools/blender/build_world.py の出力 Art/Export/World/）を取り込み、L_TowerStreet に時代ごとに置く（2026-12-02）
 #   地形 1.4km × 1.4km（歩ける範囲はおよそ 1.0km × 1.0km。外周 200m は山）、道、北の丘の塔・南の給水塔・西の門（時代ごと）、
+#   区画 C〜F の建物 SM_Dist_<区画>_<時代>（鐘楼と駅、水車と川、書庫と高校、石の環と公園）、
 #   道沿いの建物は UE の PCG で置く（tools/unreal/setup_world_pcg.py。道のスプラインに沿って、時代ごとの PCG ボリューム）
 #   同じ土地に4つの時代が重なる: 地形と道の形は共通で、時代ごとにマテリアルを替えた4組を置き、タグ Era_* で切り替える
 #   マテリアルは質感のマスター M_SurfaceMaster の子（CC0 のテクスチャ。出典は docs/クレジット.md）
@@ -128,6 +129,22 @@ LAND_MATS = {"Stone": SURF + "MI_Era_Past_Stone", "Wood": SURF + "MI_Era_Past_Wo
              "Steel": red, "Concrete": white, "SignalRed": red,
              "MetalDark": SURF + "MI_Era_Future_MetalDark", "Glass": "/Game/ShardsOfTime/Materials/Future/MI_FGlassDark", "NeonCyan": "/Game/ShardsOfTime/Materials/Future/MI_FNeonCyan",
              "RustDark": SURF + "MI_Era_Ruins_Rust", "Moss": SURF + "MI_Era_Ruins_MossStone", "CrystalBlue": "/Game/ShardsOfTime/Materials/Ruins/MI_RCrystal"}
+# 区画 C〜F の建物（tools/blender/world_districts.py）のスロット
+LAND_MATS.update({
+    "Plaster": SURF + "MI_Era_Past_Plaster", "Cobble": SURF + "MI_Era_Past_Cobble", "Brass": "/Game/ShardsOfTime/Materials/Blockout/MI_Brass",
+    "GlassDark": "/Game/ShardsOfTime/Materials/Future/MI_FGlassDark",
+    "PConcrete": SURF + "MI_Era_Present_Concrete", "PGlass": "/Game/ShardsOfTime/Materials/Blockout/MI_Present_Glass",
+    "SteelGray": mi("MI_World_SteelGray", MASTER, "metal_plate", (0.42, 0.44, 0.46), 1.0, 0.7, 0.5), "White": white,
+    "Asphalt": SURF + "MI_Era_Present_Asphalt",
+    "Metal": SURF + "MI_Era_Future_Metal", "FConcrete": SURF + "MI_Era_Future_Concrete",
+    "WindowCool": "/Game/ShardsOfTime/Materials/Future/MI_FWindowCool", "GlowWhite": "/Game/ShardsOfTime/Materials/Future/MI_FGlowWhite",
+    # 廃墟は Ruins/MI_R* が単色に近く、箱が黒く見えたので、質感のマスターの子をテクスチャ付きで作る（2026-12-02）
+    "RConcrete": mi("MI_World_Ruins_Concrete", MASTER, "concrete_moss", (0.62, 0.6, 0.56), 0.7, 1.0, 0.7),
+    "RStoneDark": mi("MI_World_Ruins_Stone", MASTER, "old_stone_wall", (0.5, 0.48, 0.44), 0.8, 1.0, 0.7),
+    "RWood": mi("MI_World_Ruins_Wood", MASTER, "wood_planks", (0.42, 0.36, 0.3), 1.3, 1.0, 0.7),
+    "Ivy": mi("MI_World_Ruins_Ivy", MASTER, "aerial_grass_rock", (0.3, 0.42, 0.2), 2.0, 1.0, 0.9),
+    "Dirt": SURF + "MI_Era_Ruins_Dirt",
+    "WaterPast": ERA_MATS["Past"]["Water"], "WaterPresent": ERA_MATS["Present"]["Water"], "WaterFuture": ERA_MATS["Future"]["Water"]})
 for l in spec["landmarks"]:
     m = unreal.load_asset("%s/%s" % (DEST, l["mesh"]))
     for i, sm in enumerate(m.get_editor_property("static_materials")):
