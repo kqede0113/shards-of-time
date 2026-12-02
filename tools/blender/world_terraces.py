@@ -388,39 +388,48 @@ def plaza_dial(k, era, rng):
         if (x < -10 and abs(y) < 3) or any(math.hypot(x - px, y - py) < 3.0 for px, py in ((-13, 11.5), (18, 0), (0, -13))):
             continue
         big = h == 0
-        # r22: 目の高さから目印に見えるよう、柱を大きく（1 枚目の写真で小さかった）
-        if era == "Past":
-            w_, h_ = (0.75, 3.4) if big else (0.55, 2.2)
-            k.blk("Stone", x, y, 0, 1.0, 1.0, 0.3, a)
-            k.blk("Stone", x, y, 0.3, w_, w_, h_ - 0.3, a)
-            k.blk("Brass", x, y, h_ * 0.62, w_ + 0.06, w_ + 0.06, 0.12, a)            # 真鍮の帯
-            k.blk("Brass", x, y, h_, w_ + 0.16, w_ + 0.16, 0.16, a)                   # 真鍮の冠
+        # r22（楓さん）: 花壇の高さでは広場の中心の環に読めなかったので、すべて人の背丈より高い柱に（2.6〜4.6m）
+        if era == "Past":   # 石の柱（真鍮の帯と冠）
+            w_, h_ = (0.9, 4.2) if big else (0.7, 3.0)
+            k.blk("Stone", x, y, 0, w_ + 0.5, w_ + 0.5, 0.4, a)
+            k.blk("Stone", x, y, 0.4, w_, w_, h_ - 0.4, a)
+            k.blk("Brass", x, y, h_ * 0.6, w_ + 0.08, w_ + 0.08, 0.14, a)
+            k.blk("Stone", x, y, h_, w_ + 0.3, w_ + 0.3, 0.25, a)
+            k.blk("Brass", x, y, h_ + 0.25, w_ * 0.6, w_ * 0.6, 0.18, a)
             if big:
-                k.cyl("Brass", (x, y, h_ + 0.16), 0.32, 0.05, 0.7, 8)
-        elif era == "Present":
-            hh = 2.2 if big else 1.4
-            k.cyl("PConcrete", (x, y, 0), 0.3, 0.26, hh, 12)
-            if big:   # XII は柱の上の小さな時計
-                k.blk("SteelGray", x, y, hh, 0.12, 0.12, 0.4, a)
-                k.blk("White", x, y, hh + 0.4, 0.2, 0.7, 0.7, a)
-            fx, fy = L(0, 0, a + 6.0, R, 0)
-            k.blk("PConcrete", fx, fy, 0, 2.6, 1.0, 0.55, a + 90)                 # 花の箱（花時計の縁）
-            for j in range(8):
-                px, py = L(0, 0, a + 6.0 + (j - 3.5) * 1.35, R, 0)
-                k.cyl(("ClothRed", "ClothCream", "ClothGreen", "ClothRed", "ClothCream")[(j + h) % 5], (px, py, 0.55), 0.2, 0.1, 0.3, 6)
-        elif era == "Future":
-            hh = 4.8 if big else 3.2
-            k.cyl("MetalDark", (x, y, 0), 0.55, 0.55, 0.3, 12)
-            k.cyl("Glass", (x, y, 0.3), 0.35, 0.35, hh, 12)
-            k.cyl("GlowWhite", (x, y, 0.3), 0.14, 0.14, hh, 8)
-            k.cyl("NeonCyan", (x, y, hh + 0.3), 0.42, 0.42, 0.08, 16)
-        else:
-            hh = rng.uniform(0.6, 2.0) * (1.4 if big else 1.0)
-            k.blk("RStoneDark", x, y, 0, 0.9, 0.9, 0.25, a)
-            k.box("RStoneDark", (x, y, hh / 2 + 0.2), (0.55, 0.55, hh), (rng.uniform(-14, 14), rng.uniform(-14, 14), a))
-            k.box("RStoneDark", (x + rng.uniform(-1.2, 1.2), y + rng.uniform(-1.2, 1.2), 0.2), (0.5, 0.5, rng.uniform(0.6, 1.2)), (80, 0, rng.uniform(0, 180)))   # 折れた先
-            if big or h in (2, 4, 8, 10):
-                crystal_cluster(_F(k, x, y), 0, 0, 0.0, random.Random(h + 7), 1.0 if big else 0.7, out=0)
+                k.cyl("Brass", (x, y, h_ + 0.43), 0.35, 0.05, 0.9, 8)
+        elif era == "Present":   # 時計柱（鉄の柱の上に、両面の文字盤）
+            hh = 4.0 if big else 2.8
+            fr = 0.55 if big else 0.4
+            k.cyl("SteelGray", (x, y, 0), 0.45, 0.45, 0.2, 12)
+            k.cyl("SteelGray", (x, y, 0.2), 0.12, 0.1, hh - 0.2, 10)
+            k.cyl("SteelGray", (x, y, hh), fr + 0.08, fr + 0.08, 0.22, 20, (90, 0, a))     # 文字盤の縁（柱の向きは塔の方）
+            k.cyl("White", (x, y, hh), fr, fr, 0.26, 20, (90, 0, a))                       # 両面の文字盤
+            k.box("SteelGray", (x, y, hh + 0.02), (0.05, 0.3, fr * 0.6), (0, 0, a))         # 針（止まって見えないよう、ふつうの向き）
+            k.cyl("SteelGray", (x, y, hh + fr + 0.05), 0.1, 0.04, 0.35, 8)
+        elif era == "Future":   # 光る柱
+            hh = 4.6 if big else 3.6
+            k.cyl("MetalDark", (x, y, 0), 0.6, 0.6, 0.3, 12)
+            k.cyl("Glass", (x, y, 0.3), 0.38, 0.38, hh, 12)
+            k.cyl("GlowWhite", (x, y, 0.3), 0.16, 0.16, hh, 8)
+            k.cyl("NeonCyan", (x, y, hh * 0.55), 0.42, 0.42, 0.08, 16)
+            k.cyl("NeonCyan", (x, y, hh + 0.3), 0.46, 0.46, 0.1, 16)
+        else:   # 折れた柱と結晶
+            hh = rng.uniform(2.3, 3.4) * (1.25 if big else 1.0)
+            k.blk("RStoneDark", x, y, 0, 1.1, 1.1, 0.35, a)
+            k.box("RStoneDark", (x, y, hh / 2 + 0.3), (0.7, 0.7, hh), (rng.uniform(-6, 6), rng.uniform(-6, 6), a))
+            k.box("RStoneDark", (x + rng.uniform(-1.6, 1.6), y + rng.uniform(-1.6, 1.6), 0.3), (0.65, 0.65, rng.uniform(1.0, 1.6)), (82, 0, rng.uniform(0, 180)))   # 折れて落ちた先
+            if big or h % 2 == 0:
+                crystal_cluster(_F(k, x, y), 0, 0, 0.3, random.Random(h + 7), 1.1 if big else 0.8, out=0)
+    # 柱の足もとを結ぶ低い縁石の環（地上目線で円に読めるように。高さ 12cm、歩いて越えられる）
+    ring = {"Past": "Stone", "Present": "PConcrete", "Future": "NeonCyan", "Ruins": "RStoneDark"}[era]
+    nseg = 72
+    for i in range(nseg):
+        aa = 360.0 * (i + 0.5) / nseg
+        x, y = L(0, 0, aa, R, 0)
+        if (x < -10 and abs(y) < 3) or (era == "Ruins" and i % 4 == 1):
+            continue
+        k.box(ring, (x, y, 0.06), (2 * math.pi * R / nseg + 0.05, 0.5 if era != "Future" else 0.2, 0.12), (0, 0, aa + 90))
     if era in ("Future", "Ruins"):
         # 5 時 59 分: 短い針は VI の少し手前（179.5 度）、長い針は XII の少し手前（354 度）。地面から 12cm（歩いて越えられる）
         for ang, r0, r1, wd in ((179.5, 7.0, 16.0, 0.8), (354.0, 7.0, 19.0, 0.55)):

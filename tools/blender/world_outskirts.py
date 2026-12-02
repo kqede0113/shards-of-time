@@ -103,9 +103,15 @@ def field(k, era, ctx, cx, cy, sx, sy, ang, rng):
                     g0 = ctx["height"](*L(cx, cy, ang, lx, ly))
                     drop = max(0.3, z - (g0 + off * 0.5))
                     run = max(1.5, drop * 1.25)   # 傾きは atan(1/1.25) = 38.7 度まで
+                    # r22: 斜面の下端は、外側と縁の地面の低い方より 30cm 下まで（地面がくぼんだ所で斜面が浮いてひさしになり、
+                    #   キャラがその下に入り込んで動けなくなった）。下げた分だけ外へも伸ばして、傾きを保つ
+                    for _ in range(2):
+                        px_, py_ = lx + ox * run, ly + oy * run
+                        g = ctx["height"](*L(cx, cy, ang, px_, py_))
+                        lo_z = min(g, g0, z - 0.25) - 0.3
+                        run = max(1.5, (z - lo_z) * 1.25)
                     px_, py_ = lx + ox * run, ly + oy * run
-                    g = ctx["height"](*L(cx, cy, ang, px_, py_))
-                    lo.append(V(px_, py_, min(g + off * 0.5, z - 0.25)))
+                    lo.append(V(px_, py_, lo_z))
                 w = bm.faces.new((top[a], top[(a + 1) % 4], lo[1], lo[0]))
                 w.normal_update()
                 if w.normal.z < 0:   # r21: 寝かせた斜面は表を上に（裏返しだと当たり判定が天井になり、上れなかった）
