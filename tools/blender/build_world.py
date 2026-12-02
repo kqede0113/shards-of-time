@@ -191,6 +191,8 @@ for i in range(nx):
 terrain = new_obj("SM_World_Terrain", bm, ["Ground", "Rock", "Dirt", "Meadow"])
 bpy.context.view_layer.objects.active = terrain
 bpy.ops.object.shade_smooth()
+import world_outskirts as _WO   # noqa: E402
+_WO.add_skirt(terrain)   # 外周に下へ伸びる壁（遠景の地面とのすき間を閉じる）
 export(terrain)
 print("TERRAIN", nx, "x", ny, "quads, rock faces", rock_faces)
 
@@ -435,6 +437,18 @@ for era in PAL:
         export(ob)
         lands.append({"mesh": ob.name, "era": era, "x": 0, "y": 0, "z": 0, "yaw": 0})
 
+def fix_up_normals(ob):
+    """高さの面（端が開いている）は、法線の再計算で全部が下向きにそろうことがある。上を向いていない面を裏返す（r14-2: 遠景が消えていた）"""
+    bm2 = bmesh.new()
+    bm2.from_mesh(ob.data)
+    bm2.normal_update()
+    for f in bm2.faces:
+        if f.normal.z < 0:
+            f.normal_flip()
+    bm2.to_mesh(ob.data)
+    bm2.free()
+
+
 # ------------------------------------------------------------------ マップ全体を埋める（r14-2、tools/blender/world_outskirts.py）
 import world_outskirts as WO
 octx = {"height": height, "road_dist": road_dist, "river_dist": river_dist, "district_dist": district_dist, "river_y": river_y,
@@ -457,6 +471,7 @@ for era in PAL:
     bpy.context.view_layer.objects.active = ob
     ob.select_set(True)
     bpy.ops.object.shade_smooth()   # 遠くの山並みを板の角で見せない
+    fix_up_normals(ob)
     export(ob)
     lands.append({"mesh": ob.name, "era": era, "x": 0, "y": 0, "z": 0, "yaw": 0})
 print("OUTSKIRTS houses/fields/trees per era", out_count)

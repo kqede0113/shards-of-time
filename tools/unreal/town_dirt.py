@@ -21,6 +21,8 @@ for ad in ar.get_assets_by_path("/Game/ShardsOfTime/Materials/World", recursive=
         continue
     era = next((e for e in DIRT if e in name), "Present")
     d, c = DIRT[era]
+    if name.endswith(("_Ground", "_Meadow", "_Dirt")) or name.startswith("MI_Out_Field") or name == "MI_Out_SolarPanel":
+        d, c = 0.0, 1.0   # 地面と田畑は塗り分けとテクスチャで見せる（汚れを足すと全体が同じ黄土色になった。r14-2）
     mel.set_material_instance_scalar_parameter_value(mi, "Dirt", d)
     mel.set_material_instance_scalar_parameter_value(mi, "DirtContrast", c)
     mel.update_material_instance(mi)

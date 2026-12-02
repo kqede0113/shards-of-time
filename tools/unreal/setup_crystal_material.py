@@ -178,8 +178,8 @@ mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
 spec = E(unreal.MaterialExpressionConstant, -450, -150, r=0.8)
 mel.connect_material_property(spec, "", unreal.MaterialProperty.MP_SPECULAR)
 op_lerp = E(unreal.MaterialExpressionLinearInterpolate, -750, 1000)
-c1 = E(unreal.MaterialExpressionConstant, -900, 1000, r=0.7)
-c2 = E(unreal.MaterialExpressionConstant, -900, 1080, r=0.28)
+c1 = E(unreal.MaterialExpressionConstant, -900, 1000, r=0.55)
+c2 = E(unreal.MaterialExpressionConstant, -900, 1080, r=0.14)
 C(c1, "", op_lerp, "A")
 C(c2, "", op_lerp, "B")
 C(gpow, "", op_lerp, "Alpha")
@@ -193,11 +193,11 @@ mel.recompile_material(m)
 eal.save_loaded_asset(m)
 
 # 今の水晶の MI の親を付け替え、時代と役ごとの色
-# r14-4 調整: 昼の廃墟で発光が強すぎて白く飛んだので、発光・ふち・模様を下げ、色を濃くした（Tint, GlowBase, GlowTip, 発光, ふち, 模様）
-MIS = {"/Game/ShardsOfTime/Materials/Ruins/MI_RCrystal": ((0.22, 0.5, 0.95), (0.02, 0.07, 0.22), (0.3, 0.72, 1.0), 0.6, 1.2, 0.9),
-       "/Game/ShardsOfTime/Materials/Ruins/MI_RCrystalDeep": ((0.1, 0.22, 0.75), (0.01, 0.03, 0.16), (0.2, 0.4, 1.0), 0.5, 1.0, 0.8),
-       "/Game/ShardsOfTime/Materials/Ruins/MI_RCrystalClear": ((0.55, 0.8, 1.0), (0.03, 0.09, 0.22), (0.5, 0.85, 1.0), 0.5, 1.0, 0.8),
-       "/Game/ShardsOfTime/Materials/Future/MI_FCrystal": ((0.25, 0.75, 1.0), (0.01, 0.1, 0.25), (0.3, 0.9, 1.0), 1.4, 1.6, 1.0)}
+# r15 調整: 乳白に見えたので、色を濃く、不透明度を下げ（根元 0.55・先 0.14）、中の模様を強くした（Tint, GlowBase, GlowTip, 発光, ふち, 模様）
+MIS = {"/Game/ShardsOfTime/Materials/Ruins/MI_RCrystal": ((0.1, 0.36, 0.9), (0.01, 0.05, 0.2), (0.25, 0.7, 1.0), 0.9, 1.6, 2.6),
+       "/Game/ShardsOfTime/Materials/Ruins/MI_RCrystalDeep": ((0.06, 0.16, 0.7), (0.01, 0.02, 0.15), (0.2, 0.4, 1.0), 0.8, 1.4, 2.4),
+       "/Game/ShardsOfTime/Materials/Ruins/MI_RCrystalClear": ((0.35, 0.65, 1.0), (0.02, 0.07, 0.2), (0.45, 0.85, 1.0), 0.8, 1.4, 2.4),
+       "/Game/ShardsOfTime/Materials/Future/MI_FCrystal": ((0.12, 0.6, 1.0), (0.01, 0.08, 0.22), (0.25, 0.85, 1.0), 1.2, 1.6, 2.2)}
 out = []
 for p, (tc, gb, gt, gi, ri, pi) in MIS.items():
     mi = unreal.load_asset(p)

@@ -256,10 +256,10 @@ def far_land(era, X0, X1, Y0, Y1, rng_seed=5):
     for i in range(n + 1):
         for j in range(n + 1):
             x, y = cx - span + i * step, cy - span + j * step
-            inside = X0 + 60 < x < X1 - 60 and Y0 + 60 < y < Y1 - 60
+            inside = X0 < x < X1 and Y0 < y < Y1   # 地形の外だけに面を張る。内側の頂点は下げて、縁の山（地形の端で 99m 以上）の下に隠す
             edge = max(X0 - x, x - X1, Y0 - y, y - Y1, 0.0)
             ridge = 0.55 * _hash_noise(x, y, 900.0, 21) + 0.3 * _hash_noise(x, y, 380.0, 22) + 0.15 * _hash_noise(x, y, 150.0, 23)
-            near = max(-10.0, 95.0 - edge * 0.07) + 18.0 * math.sin(x / 330.0) * math.cos(y / 410.0) + 4.0 * rng.random()
+            near = max(-10.0, 88.0 - edge * 0.07) + 18.0 * math.sin(x / 330.0) * math.cos(y / 410.0) + 4.0 * rng.random()
             t = min(1.0, max(0.0, (edge - 700.0) / 1500.0))
             t = t * t * (3 - 2 * t)
             far = 120.0 + 620.0 * ridge ** 1.3
@@ -270,10 +270,35 @@ def far_land(era, X0, X1, Y0, Y1, rng_seed=5):
     for i in range(n):
         for j in range(n):
             x, y = cx - span + (i + 0.5) * step, cy - span + (j + 0.5) * step
-            if X0 + 60 < x < X1 - 60 and Y0 + 60 < y < Y1 - 60:
+            if X0 < x < X1 and Y0 < y < Y1:
                 continue
             f = k.bm.faces.new((verts[i, j], verts[i, j + 1], verts[i + 1, j + 1], verts[i + 1, j]))
             zs = (hgt[i, j], hgt[i, j + 1], hgt[i + 1, j + 1], hgt[i + 1, j])
             slope = (max(zs) - min(zs)) / step
-            f.material_index = slots[2] if (slope > 0.6 or min(zs) > 380.0) else slots[1] if _hash_noise(x, y, 500.0, 24) > 0.55 else slots[0]
+            f.material_index = slots[0]   # 面ごとの岩の塗り分けは遠くで市松に見えたので、草だけ（山の陰影で見せる）
     return k
+
+
+def add_skirt(ob, depth=-60.0):
+    """地形の外周の辺を下へ伸ばして、縁の山の外側に壁（スカート）を付ける（r15: 遠景の地面とのすき間から空が見えていた）
+    ob はメッシュのオブジェクト（座標は m）。外側の壁は外を向く"""
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    edges = [e for e in bm.edges if e.is_boundary]
+    ret = bmesh.ops.extrude_edge_only(bm, edges=edges)
+    for v in [g for g in ret["geom"] if isinstance(g, bmesh.types.BMVert)]:
+        v.co.z = depth
+    bm.normal_update()
+    for f in [g for g in ret["geom"] if isinstance(g, bmesh.types.BMFace)]:
+        c = f.calc_center_median()
+        if f.normal.x * c.x + f.normal.y * c.y < 0:   # 外（中心から離れる向き）を向かせる。中心は原点の近く
+            f.normal_flip()
+        f.material_index = 1   # 岩
+        uvl = bm.loops.layers.uv.active
+        if uvl:   # 縦に伸びた縞にならないよう、横（x+y）と高さで UV を張り直す（地形と同じ 8m で 1）
+            for lp in f.loops:
+                lp[uvl].uv = ((lp.vert.co.x + lp.vert.co.y) / 8.0, lp.vert.co.z / 8.0)
+    bm.to_mesh(ob.data)
+    bm.free()
+    return len(edges)

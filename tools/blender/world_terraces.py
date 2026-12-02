@@ -320,6 +320,113 @@ def plaza_features(k, era):
         k.box(ring, (mx + 0.5, my, 2.2), (0.8, 0.8, 2.6), (14, 9, 0))
 
 
+def plaza_center(k, era, rng):
+    """広場の中央（r15）: 塔のまわりの敷石の環と、半径 20m の 4 つの島（植え込み・ベンチ・時代の小さな見どころ）。
+    リン(-13, 11.5)・井戸(18, 0)・苗(0, -13)・噴水・記念の台・通り B の口はあける"""
+    from world_town import Frame
+    ring = {"Past": "Stone", "Present": "PConcrete", "Future": "MetalDark", "Ruins": "RStoneDark"}[era]
+    for j in range(24):   # 塔のまわりの環（文字盤の目盛りのように 24 枚、12 枚ごとに太く）
+        a = 15.0 * j
+        x, y = L(0, 0, a, 15.5, 0)
+        if math.hypot(x + 13, y - 11.5) < 3 or math.hypot(x, y + 13) < 3 or (x < -10 and abs(y) < 8):
+            continue
+        k.box("Brass" if era == "Past" else ("NeonCyan" if era == "Future" else ring), (x, y, 0.03),
+              (2.4 if j % 6 == 0 else 1.2, 0.35, 0.06), (0, 0, a))
+    for a in (70.0, 110.0, 250.0, 290.0):
+        x, y = L(0, 0, a, 20.5, 0)
+        f = Frame(k, x, y, a + 90)
+        if era == "Past":
+            f.cyl("Stone", 0, 0, 0, 3.2, 3.2, 0.55, 20)
+            f.cyl("Dirt", 0, 0, 0.4, 2.9, 2.9, 0.2, 20)
+            f.cyl("ClothGreen", 0, 0, 0.6, 1.6, 0.4, 1.4, 10)          # 低い植え込み
+            for s_ in (-1, 1):
+                f.blk("Wood", s_ * 4.4, 0, 0.4, 2.2, 0.6, 0.12)
+                f.blk("Stone", s_ * 4.4 - 0.8, 0, 0, 0.35, 0.5, 0.4)
+                f.blk("Stone", s_ * 4.4 + 0.8, 0, 0, 0.35, 0.5, 0.4)
+            f.blk("Stone", 0, -3.8, 0, 0.5, 0.5, 2.6)                   # 灯籠の柱
+            f.blk("Brass", 0, -3.8, 2.6, 0.7, 0.7, 0.6)
+        elif era == "Present":
+            f.blk("PConcrete", 0, 0, 0, 6.0, 3.4, 0.5)
+            f.blk("Dirt", 0, 0, 0.45, 5.4, 2.8, 0.1)
+            f.cyl("ClothGreen", -1.4, 0, 0.55, 1.0, 0.5, 0.9, 10)
+            f.cyl("ClothGreen", 1.4, 0, 0.55, 1.0, 0.5, 0.9, 10)
+            f.blk("Wood", 0, 2.2, 0.45, 4.6, 0.55, 0.1)
+            f.blk("SteelGray", -2, 2.2, 0, 0.12, 0.5, 0.45)
+            f.blk("SteelGray", 2, 2.2, 0, 0.12, 0.5, 0.45)
+            f.blk("SteelGray", 3.8, -2.6, 0, 0.12, 0.12, 2.1)           # 案内板
+            f.blk("SignWhite", 3.8, -2.6, 1.0, 1.2, 0.08, 0.9)
+            for i in range(4):                                          # 自転車置き場の輪
+                f.box("SteelGray", -2.5 + i * 0.9, -2.6, 0.4, 0.06, 0.7, 0.8)
+        elif era == "Future":
+            f.cyl("MetalDark", 0, 0, 0, 3.4, 3.4, 0.45, 6)
+            f.cyl("NeonCyan", 0, 0, 0.45, 3.45, 3.45, 0.04, 6)
+            f.cyl("Glass", 0, 0, 0.45, 0.6, 0.6, 3.6, 12)               # 光の案内柱
+            f.cyl("GlowWhite", 0, 0, 0.45, 0.2, 0.2, 3.6, 8)
+            f.cyl("ClothGreen", 2.0, 0, 0.45, 0.9, 0.3, 0.8, 8)
+            f.cyl("ClothGreen", -2.0, 0, 0.45, 0.9, 0.3, 0.8, 8)
+        else:
+            for i in range(6):
+                sz = rng.uniform(0.8, 1.8)
+                f.box(rng.choice(("RStoneDark", "RConcrete")), rng.uniform(-2.5, 2.5), rng.uniform(-2, 2), sz * 0.3,
+                      sz, sz * 0.8, sz * 0.6, rng.uniform(-15, 15), rng.uniform(-15, 15), rng.uniform(0, 90))
+            crystal_cluster(_F(k, x, y), 0, 0, 0.2, rng, rng.uniform(0.9, 1.3), out=0)
+            f.box("RustDark", 3.2, -1.5, 0.3, 0.15, 0.15, 4.0, 80, 0, 20)  # 倒れた街灯
+
+
+def street_breaks(k, era):
+    """通り B の見通しを切る（r15）: x -62m と -118m に通りをまたぐ門、通りの端（x -172m）に大きな門。
+    階段（RIDGE_STAIRS の x -95 / -135）はさける。柱は歩道の外寄り（|y| 8.6m）"""
+    for gx, big in ((-62.0, False), (-118.0, False), (-172.0, True)):
+        hw = 8.6
+        h = 9.0 if big else 6.2
+        if era == "Past":
+            for s_ in (-1, 1):
+                k.blk("Wood", gx, s_ * hw, 0, 0.5, 0.5, h)
+                k.blk("Stone", gx, s_ * hw, 0, 0.9, 0.9, 0.6)
+            k.blk("Wood", gx, 0, h - 0.9, 0.5, 2 * hw + 2.0, 0.45)
+            k.blk("Wood", gx, 0, h - 0.1, 0.7, 2 * hw + 3.0, 0.35)
+            if big:
+                k.roof("RoofRed", (gx, 0, h + 0.25), 2.0, 2 * hw + 3.0, 1.2, 90, 0.3)
+            for i in range(7):   # 提灯
+                yy = -hw + 1.6 + i * (2 * hw - 3.2) / 6
+                k.cyl("Wood", (gx, yy, h - 1.6), 0.03, 0.03, 0.7, 4)
+                k.cyl("ClothRed", (gx, yy, h - 2.3), 0.32, 0.32, 0.6, 10)
+            for s_ in (-1, 1):   # 布の垂れ幕
+                k.box("ClothCream", (gx, s_ * (hw - 1.4), h - 2.6), (0.05, 1.0, 2.6))
+        elif era == "Present":
+            for s_ in (-1, 1):
+                k.blk("SteelGray", gx, s_ * hw, 0, 0.35, 0.35, h)
+            k.blk("SteelGray", gx, 0, h - 0.4, 0.3, 2 * hw + 0.4, 0.4)
+            k.blk("SignWhite", gx, 0, h - 2.2, 0.25, 8.0 if not big else 11.0, 1.6)   # 商店街のアーチの看板
+            k.blk("ClothRed", gx + 0.15, 0, h - 2.0, 0.04, 7.0 if not big else 10.0, 0.25)
+            for i in range(9):   # 吊り旗
+                yy = -hw + 1.0 + i * (2 * hw - 2.0) / 8
+                k.box(("ClothRed", "ClothBlue", "ClothCream")[i % 3], (gx + 1.5, yy, h - 3.2), (0.03, 0.6, 1.1))
+            if big:
+                k.blk("SteelGray", gx - 1.0, 0, h - 0.4, 0.3, 2 * hw + 0.4, 0.4)
+                k.blk("PConcrete", gx - 0.5, 0, h, 2.4, 2 * hw + 1.0, 0.8)
+        elif era == "Future":
+            for s_ in (-1, 1):
+                k.blk("MetalDark", gx, s_ * hw, 0, 0.6, 0.6, h)
+                k.blk("NeonCyan", gx - 0.31, s_ * hw, 0.4, 0.04, 0.12, h - 0.8)
+            k.blk("MetalDark", gx, 0, h - 0.6, 0.6, 2 * hw + 0.6, 0.6)
+            k.blk("Glass", gx, 0, h - 3.0, 0.1, 2 * hw - 2.0, 2.0)          # 光の幕（向こうが少しかすむ）
+            k.blk("NeonCyan", gx - 0.06, 0, h - 3.05, 0.04, 2 * hw - 2.0, 0.06)
+            k.blk("NeonAmber", gx - 0.06, 0, h - 1.0, 0.04, 2 * hw - 2.0, 0.06)
+            if big:
+                k.blk("MetalDark", gx - 1.5, 0, h, 3.6, 2 * hw + 1.5, 1.2)
+                k.blk("NeonCyan", gx - 3.31, 0, h + 0.5, 0.04, 2 * hw, 0.1)
+        else:
+            k.blk("RConcrete", gx, -hw, 0, 0.8, 0.8, h * 0.8)
+            k.blk("RConcrete", gx, hw, 0, 0.8, 0.8, h * 0.45)
+            k.box("RConcrete", (gx, 0, h * 0.62), (0.7, 2 * hw + 1.5, 0.7), (16, 0, 0))     # 片側が落ちた梁
+            k.box("RustDark", (gx + 0.6, 2.0, h * 0.5), (0.05, 0.05, h * 0.6), (0, 30, 0))     # 垂れたケーブル
+            k.box("RustDark", (gx + 0.6, -3.0, h * 0.55), (0.05, 0.05, h * 0.5), (0, -25, 0))
+            crystal_cluster(_F(k, gx, hw - 1.0), 0, 0, 0.0, random.Random(int(-gx)), 1.1 if not big else 1.6, out=0)
+            if big:
+                k.box("RConcrete", (gx - 2.0, -3.0, 1.2), (4.0, 3.0, 2.4), (0, 8, 25))
+
+
 # ------------------------------------------------------------------ 組み立て
 def build(era, river_y, roads_fn, seed=71):
     """戻り値: {名前: Kit}。T0 最上段（広場・環の家・噴水）、T1、T2、T3（環状の道の外と放射の道沿い）、Cliff（擁壁・階段・水路・祠）"""
@@ -333,6 +440,8 @@ def build(era, river_y, roads_fn, seed=71):
     k.cyl(PAVE[era], (0, 0, -0.08), 45.0, 45.0, 0.12, 64)
     plaza_features(k, era)
     plaza_dress(k, era, rng)
+    plaza_center(k, era, rng)
+    street_breaks(k, era)
     row_ring(k, era, 46.5, True, 0.0, None, rng)
     lane_life(k, era, 58.0, 0.0, rng)
     out["T0"] = k

@@ -110,18 +110,18 @@ MASTER = SURF + "M_SurfaceMaster"
 ERA_MATS = {
     # 地形の平地・丘、急な斜面と山、道
     # r14-2: 地面を 草（Ground）/ 乾いた草地（Meadow）/ 土（Dirt）/ 岩（Rock）に塗り分ける（build_world.py の地形）
-    "Past": {"Ground": mi("MI_World_Past_Ground", MASTER, "leafy_grass", (0.5, 0.52, 0.42), 3.0, 1.0, 0.85),
+    "Past": {"Ground": mi("MI_World_Past_Ground", MASTER, "leafy_grass", (0.38, 0.44, 0.27), 3.0, 1.0, 0.6),
              "Meadow": mi("MI_World_Past_Meadow", MASTER, "aerial_grass_rock", (0.6, 0.58, 0.42), 0.8, 1.0, 0.85),
              "Dirt": mi("MI_World_Past_Dirt", MASTER, "dirt", (0.55, 0.48, 0.4), 2.0, 1.0, 0.8),
              "Rock": mi("MI_World_Past_Rock", MASTER, "aerial_rocks_02", (0.62, 0.58, 0.5), 0.15, 1.0, 0.8),
              "Road": mi("MI_World_Past_Road", MASTER, "aerial_mud_1", (0.55, 0.46, 0.36), 0.5, 1.0, 0.8)},
-    "Present": {"Ground": mi("MI_World_Present_Ground", MASTER, "leafy_grass", (0.46, 0.5, 0.42), 3.0, 1.0, 0.8),
+    "Present": {"Ground": mi("MI_World_Present_Ground", MASTER, "leafy_grass", (0.36, 0.42, 0.28), 3.0, 1.0, 0.6),
                 "Meadow": mi("MI_World_Present_Meadow", MASTER, "aerial_grass_rock", (0.52, 0.52, 0.42), 0.8, 1.0, 0.8),
                 "Dirt": mi("MI_World_Present_Dirt", MASTER, "dirt", (0.5, 0.46, 0.42), 2.0, 1.0, 0.75),
                 "Rock": mi("MI_World_Present_Rock", MASTER, "aerial_rocks_02", (0.55, 0.53, 0.5), 0.15, 1.0, 0.7),
                 "Road": unreal.load_asset(SURF + "MI_Era_Present_Asphalt")},
     "Future": {"Ground": mi("MI_World_Future_Ground", MASTER, "metal_plate", (0.12, 0.16, 0.24), 1.2, 0.8, 0.3, 0.35),
-               "Meadow": mi("MI_World_Future_Meadow", MASTER, "leafy_grass", (0.36, 0.48, 0.46), 3.0, 1.0, 0.8),   # 手入れされた芝の緑地
+               "Meadow": mi("MI_World_Future_Meadow", MASTER, "leafy_grass", (0.24, 0.4, 0.3), 3.0, 1.0, 0.7),   # 手入れされた芝の緑地
                "Dirt": mi("MI_World_Future_Dirt", MASTER, "asphalt_02", (0.2, 0.22, 0.26), 1.5, 1.0, 0.4),
                "Rock": mi("MI_World_Future_Rock", MASTER, "aerial_rocks_02", (0.16, 0.19, 0.28), 0.15, 1.0, 0.4),
                "Road": unreal.load_asset(SURF + "MI_Era_Future_WetAsphalt")},
