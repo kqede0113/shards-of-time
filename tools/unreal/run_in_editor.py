@@ -32,6 +32,12 @@ def main():
         if not nodes:
             print("エディタが見つからない（リモート実行がオフか、エディタが閉じている）")
             sys.exit(2)
+        # 2026-12-03: エディタが 2 つ以上開いていると、どれに流れるか決まらない（毎回ちがうエディタに流れ、保存がぶつかった）。止める
+        time.sleep(0.3)
+        nodes = r.remote_nodes
+        if len(nodes) > 1:
+            print("エディタが %d 個開いている。1 つにしてから流す（どれに流れるか決まらないため）" % len(nodes))
+            sys.exit(3)
         r.open_command_connection(nodes[0]["node_id"])
         # ファイルとして実行する（__file__ が使える）
         res = r.run_command(path.replace("\\", "/"), unattended=True, exec_mode=rex.MODE_EXEC_FILE)

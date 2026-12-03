@@ -11,7 +11,15 @@
 #
 # テクスチャ: Art/CC0/polyhaven_tex/<名前>/（出典は docs/クレジット.md）→ /Game/ShardsOfTime/Textures/Surfaces
 # 決まりは CLAUDE.md の「質感の決まり」
+#
+#   濡れ（2026-12-03、心情と天気 docs/イベントムービー.md）: マテリアルパラメータコレクション MPC_Weather（Wetness / RainAmount / RainFrozen）を読み、
+#     - 濡れるほど色が暗く、ラフネスが下がる（立った面は少なめ、金属は暗くならない）
+#     - 上を向いた面には水たまり（T_PuddleNoise のまだら + くぼみ = ARM の AO）。水たまりはラフネス 0.03 の鏡面で、Lumen の映り込みが出る
+#     - 雨が降っていて（止まっていない）、近い（25m 以内）水たまりには、波紋のノーマル（T_RainRipple_Atlas、4×4 コマ）
+#     WetAffect（0〜1、既定 1）で、屋根の下や室内の物を濡らさないようにできる
+#     テクスチャは tools/textures/make_weather_textures.py で作る（自作）
 # リポジトリ直下で: python tools/unreal/run_in_editor.py tools/unreal/setup_surfaces.py
+#   マスターだけ作り直す（テクスチャの取り込みと MI の付け替えをしない）: Saved/surfaces_master_only.txt を置いてから流す
 import json
 import os
 import unreal
@@ -97,15 +105,68 @@ def import_tex(path, name, kind):
     return tex
 
 
+MASTER_ONLY = os.path.exists(os.path.join(REPO, "Saved", "surfaces_master_only.txt"))
 texsets = {}
 for n in sorted(set(v[0] for v in ERA.values())):
     d = os.path.join(SRC, n)
+    if MASTER_ONLY:
+        texsets[n] = {k: unreal.load_asset("%s/T_%s_%s" % (TEX, n, suf)) for k, suf in (("color", "Color"), ("normal", "Normal"), ("arm", "ARM"))}
+        continue
     texsets[n] = {
         "color": import_tex(os.path.join(d, "%s_diff_2k.jpg" % n), "T_%s_Color" % n, "color"),
         "normal": import_tex(os.path.join(d, "%s_nor_gl_2k.jpg" % n), "T_%s_Normal" % n, "normal"),
         "arm": import_tex(os.path.join(d, "%s_arm_2k.jpg" % n), "T_%s_ARM" % n, "arm"),
     }
 out.append("textures %d sets" % len(texsets))
+
+
+# ---------------------------------------------------------------- 天気（濡れ）のテクスチャと MPC_Weather
+WTEX = "/Game/ShardsOfTime/Textures/Weather"
+MPC = "/Game/ShardsOfTime/Materials/MPC_Weather"
+
+
+def weather_assets():
+    src = os.path.join(REPO, "Art", "Textures", "Weather")
+    res = {}
+    for name, kind in (("T_RainRipple_Atlas", "normal"), ("T_PuddleNoise", "mask")):
+        dest = "%s/%s" % (WTEX, name)
+        if not eal.does_asset_exist(dest):
+            t = unreal.AssetImportTask()
+            t.filename = os.path.join(src, name + ".png")
+            t.destination_path = WTEX
+            t.destination_name = name
+            t.automated = True
+            t.replace_existing = True
+            at.import_asset_tasks([t])
+        tex = unreal.load_asset(dest)
+        tex.set_editor_property("srgb", False)
+        if kind == "normal":
+            tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_NORMALMAP)
+            # コマの継ぎ目で細かいミップに飛んで線が出ないように、ミップを作らない（遠くでは波紋を消す）
+            tex.set_editor_property("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_NO_MIPMAPS)
+        else:
+            tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_GRAYSCALE)
+        eal.save_loaded_asset(tex)
+        res[name] = tex
+    if not eal.does_asset_exist(MPC):
+        at.create_asset("MPC_Weather", "/Game/ShardsOfTime/Materials", unreal.MaterialParameterCollection, unreal.MaterialParameterCollectionFactoryNew())
+    mpc = unreal.load_asset(MPC)
+    params = list(mpc.get_editor_property("scalar_parameters"))
+    have = [str(x.get_editor_property("parameter_name")) for x in params]
+    for nm in ("Wetness", "RainAmount", "RainFrozen"):
+        if nm not in have:
+            sp_ = unreal.CollectionScalarParameter()
+            sp_.set_editor_property("parameter_name", nm)
+            sp_.set_editor_property("default_value", 0.0)
+            params.append(sp_)
+    mpc.set_editor_property("scalar_parameters", params)
+    eal.save_loaded_asset(mpc)
+    res["mpc"] = mpc
+    return res
+
+
+wx = weather_assets()
+out.append("weather assets ok")
 
 
 # ---------------------------------------------------------------- マスター
@@ -186,14 +247,102 @@ def build_master():
     sat = E(unreal.MaterialExpressionSaturate, -600, 450)
     mel.connect_material_expressions(dmask2, "", sat, "")
     final_col = lerp(-250, -400, tinted, dirtc, sat)
-    mel.connect_material_property(final_col, "", unreal.MaterialProperty.MP_BASE_COLOR)
     # ラフネス、AO はテクスチャと固定値を TexWeight で混ぜる。メタリックは固定値
-    mel.connect_material_property(lerp(-250, 600, rough, arm, texw, "", "G"), "", unreal.MaterialProperty.MP_ROUGHNESS)
+    rough0 = lerp(-250, 600, rough, arm, texw, "", "G")
     mel.connect_material_property(lerp(-250, 750, c3(-450, 750, unreal.LinearColor(1, 1, 1, 1)), arm, texw, "R", "R"), "", unreal.MaterialProperty.MP_AMBIENT_OCCLUSION)
     mel.connect_material_property(metal, "", unreal.MaterialProperty.MP_METALLIC)
     # ノーマル: Poly Haven は OpenGL 形式なので緑を反転し、TexWeight で平らなものと混ぜる
     flip = op(unreal.MaterialExpressionMultiply, -1200, 100, nor, c3(-1400, 250, unreal.LinearColor(1, -1, 1, 1)), "RGB")
-    mel.connect_material_property(lerp(-250, 150, c3(-450, 150, unreal.LinearColor(0, 0, 1, 1)), flip, texw), "", unreal.MaterialProperty.MP_NORMAL)
+    normal0 = lerp(-250, 150, c3(-450, 150, unreal.LinearColor(0, 0, 1, 1)), flip, texw)
+
+    # ---- 濡れ（MPC_Weather）----
+    def mpc(name, x, y):
+        e = E(unreal.MaterialExpressionCollectionParameter, x, y)
+        e.set_editor_property("collection", wx["mpc"])
+        e.set_editor_property("parameter_name", name)
+        return e
+
+    def sc(x, y, v):
+        e = E(unreal.MaterialExpressionConstant, x, y)
+        e.set_editor_property("r", v)
+        return e
+
+    def mask(src, x, y, r, g, b, so=""):
+        e = E(unreal.MaterialExpressionComponentMask, x, y)
+        e.set_editor_property("r", r)
+        e.set_editor_property("g", g)
+        e.set_editor_property("b", b)
+        e.set_editor_property("a", False)
+        mel.connect_material_expressions(src, so, e, "")
+        return e
+
+    def sat1(src, x, y):
+        e = E(unreal.MaterialExpressionSaturate, x, y)
+        mel.connect_material_expressions(src, "", e, "")
+        return e
+
+    X, Y = 400, 1200
+    wet = op(unreal.MaterialExpressionMultiply, X, Y, mpc("Wetness", X - 250, Y), sp("WetAffect", X - 250, Y + 80, 1.0))
+    rain_a = mpc("RainAmount", X - 250, Y + 160)
+    frozen = mpc("RainFrozen", X - 250, Y + 240)
+    # 上を向いた面ほど 1（VertexNormalWS の Z が 0.55 → 0.88 で 0 → 1）
+    vn = E(unreal.MaterialExpressionVertexNormalWS, X - 450, Y + 360)
+    up = sat1(op(unreal.MaterialExpressionMultiply, X - 50, Y + 360,
+                 op(unreal.MaterialExpressionSubtract, X - 200, Y + 360, mask(vn, X - 300, Y + 360, False, False, True), sc(X - 300, Y + 440, 0.55)),
+                 sc(X - 200, Y + 440, 3.0)), X + 100, Y + 360)
+    # 水たまりのまだら: ワールドの XY で 12m と 4.3m の 2 つの大きさを混ぜる（くり返しを目立たせない）
+    wp = mask(E(unreal.MaterialExpressionWorldPosition, X - 650, Y + 560), X - 450, Y + 560, True, True, False)
+
+    def noise_tex(scale, off, x, y):
+        uvn = op(unreal.MaterialExpressionAdd, x - 100, y, op(unreal.MaterialExpressionMultiply, x - 250, y, wp, sc(x - 350, y + 60, scale)), sc(x - 250, y + 60, off))
+        t = E(unreal.MaterialExpressionTextureSample, x, y)
+        t.set_editor_property("texture", wx["T_PuddleNoise"])
+        t.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_GRAYSCALE)   # sRGB オフのテクスチャなので Linear
+        mel.connect_material_expressions(uvn, "", t, "UVs")
+        return t
+    n1 = noise_tex(1.0 / 1200.0, 0.0, X - 100, Y + 560)
+    n2 = noise_tex(1.0 / 430.0, 0.37, X - 100, Y + 700)
+    noise = op(unreal.MaterialExpressionAdd, X + 150, Y + 600, op(unreal.MaterialExpressionMultiply, X + 50, Y + 560, n1, sc(X - 50, Y + 640, 0.65), "R"),
+               op(unreal.MaterialExpressionMultiply, X + 50, Y + 700, n2, sc(X - 50, Y + 780, 0.35), "R"))
+    # くぼみ（AO が暗い所）から先に水がたまる
+    cav = op(unreal.MaterialExpressionMultiply, X + 50, Y + 860, inv, texw)
+    thr = op(unreal.MaterialExpressionSubtract, X + 50, Y + 960, sc(X - 50, Y + 960, 1.15), op(unreal.MaterialExpressionMultiply, X - 50, Y + 1020, wet, sc(X - 150, Y + 1080, 0.95)))
+    pud_raw = op(unreal.MaterialExpressionSubtract, X + 300, Y + 900,
+                 op(unreal.MaterialExpressionAdd, X + 200, Y + 860, noise, op(unreal.MaterialExpressionMultiply, X + 150, Y + 860, cav, sc(X + 50, Y + 920, 0.3))), thr)
+    puddle = op(unreal.MaterialExpressionMultiply, X + 600, Y + 900, sat1(op(unreal.MaterialExpressionMultiply, X + 400, Y + 900, pud_raw, sc(X + 300, Y + 980, 6.0)), X + 500, Y + 900), up)
+    # 全体の濡れ（立った面は 45%）
+    wet_all = op(unreal.MaterialExpressionMultiply, X + 300, Y + 300, wet, lerp(X + 150, Y + 300, sc(X + 50, Y + 260, 0.45), sc(X + 50, Y + 320, 1.0), up))
+    # 色: 濡れると暗く（金属は暗くならない）、水たまりはもう少し暗く
+    poro = op(unreal.MaterialExpressionSubtract, X + 300, Y + 150, sc(X + 200, Y + 150, 1.0), op(unreal.MaterialExpressionMultiply, X + 200, Y + 200, metal, sc(X + 100, Y + 200, 0.8)))
+    dark = op(unreal.MaterialExpressionSubtract, X + 600, Y + 200, sc(X + 500, Y + 160, 1.0),
+              op(unreal.MaterialExpressionMultiply, X + 500, Y + 220, op(unreal.MaterialExpressionMultiply, X + 400, Y + 220, wet_all, poro), sc(X + 400, Y + 280, 0.42)))
+    col_w = op(unreal.MaterialExpressionMultiply, X + 900, Y + 100, op(unreal.MaterialExpressionMultiply, X + 750, Y + 100, final_col, dark),
+               lerp(X + 750, Y + 200, sc(X + 650, Y + 160, 1.0), sc(X + 650, Y + 220, 0.8), puddle))
+    mel.connect_material_property(col_w, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    # ラフネス: 濡れると 0.3 倍、水たまりは 0.03
+    r_w = lerp(X + 900, Y + 400, rough0, op(unreal.MaterialExpressionMultiply, X + 750, Y + 440, rough0, sc(X + 650, Y + 480, 0.3)), wet_all)
+    mel.connect_material_property(lerp(X + 1100, Y + 400, r_w, sc(X + 1000, Y + 480, 0.03), puddle), "", unreal.MaterialProperty.MP_ROUGHNESS)
+    # ノーマル: 水たまりは平らに。雨が降っていて止まっていなければ、近くの水たまりに波紋
+    n_flat = lerp(X + 900, Y + 600, normal0, c3(X + 750, Y + 660, unreal.LinearColor(0, 0, 1, 1)), op(unreal.MaterialExpressionMultiply, X + 750, Y + 600, puddle, sc(X + 650, Y + 640, 0.9)))
+    cus = E(unreal.MaterialExpressionCustom, X + 300, Y + 1200)
+    cus.set_editor_property("code", "float f = floor(frac(T) * 16.0);\nfloat2 cell = float2(fmod(f, 4.0), floor(f / 4.0));\nreturn (frac(UV) + cell) * 0.25;")
+    cus.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT2)
+    ci_uv = unreal.CustomInput()
+    ci_uv.set_editor_property("input_name", "UV")
+    ci_t = unreal.CustomInput()
+    ci_t.set_editor_property("input_name", "T")
+    cus.set_editor_property("inputs", [ci_uv, ci_t])
+    mel.connect_material_expressions(op(unreal.MaterialExpressionMultiply, X + 150, Y + 1200, wp, sc(X + 50, Y + 1260, 1.0 / 90.0)), "", cus, "UV")
+    mel.connect_material_expressions(op(unreal.MaterialExpressionMultiply, X + 150, Y + 1320, E(unreal.MaterialExpressionTime, X + 50, Y + 1320), sc(X + 50, Y + 1380, 1.15)), "", cus, "T")
+    rip = E(unreal.MaterialExpressionTextureSample, X + 500, Y + 1200)
+    rip.set_editor_property("texture", wx["T_RainRipple_Atlas"])
+    rip.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL)
+    mel.connect_material_expressions(cus, "", rip, "UVs")
+    fade = sat1(op(unreal.MaterialExpressionSubtract, X + 500, Y + 1450, sc(X + 400, Y + 1450, 1.0),
+                   op(unreal.MaterialExpressionDivide, X + 400, Y + 1500, E(unreal.MaterialExpressionPixelDepth, X + 300, Y + 1500), sc(X + 300, Y + 1560, 2500.0))), X + 650, Y + 1450)
+    live = op(unreal.MaterialExpressionMultiply, X + 650, Y + 1300, rain_a, op(unreal.MaterialExpressionSubtract, X + 550, Y + 1340, sc(X + 450, Y + 1340, 1.0), frozen))
+    rstr = op(unreal.MaterialExpressionMultiply, X + 900, Y + 1300, op(unreal.MaterialExpressionMultiply, X + 800, Y + 1300, puddle, live), fade)
+    mel.connect_material_property(lerp(X + 1100, Y + 700, n_flat, rip, rstr, "", "RGB"), "", unreal.MaterialProperty.MP_NORMAL)
     emis = op(unreal.MaterialExpressionMultiply, -250, -800, base, emit)
     mel.connect_material_property(emis, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
     mel.recompile_material(m)
@@ -203,6 +352,10 @@ def build_master():
 
 master = build_master()
 out.append("master ok")
+if MASTER_ONLY:
+    with open(os.path.join(unreal.Paths.project_saved_dir(), "setup_surfaces_log.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(out))
+    raise SystemExit(0)
 
 # ---------------------------------------------------------------- 時代ごとのインスタンス
 era_mi = {}
