@@ -113,11 +113,14 @@ def field(k, era, ctx, cx, cy, sx, sy, ang, rng):
                         run = max(1.5, (z - lo_z) * 1.25)
                     px_, py_ = lx + ox * run, ly + oy * run
                     lo.append(V(px_, py_, lo_z))
-                w = bm.faces.new((top[a], top[(a + 1) % 4], lo[1], lo[0]))
-                w.normal_update()
-                if w.normal.z < 0:   # r21: 寝かせた斜面は表を上に（裏返しだと当たり判定が天井になり、上れなかった）
-                    w.normal_flip()
-                w.material_index = didx
+                # r22: 四隅の高さがそろわない四角形は、三角形に割ると片方が下を向くことがあった（当たり判定をすり抜けて畑の縁の下に挟まった）。
+                #   三角形 2 枚で作り、1 枚ずつ表を上に（r21: 裏返しだと当たり判定が天井になり、上れなかった）
+                for tri in ((top[a], top[(a + 1) % 4], lo[1]), (top[a], lo[1], lo[0])):
+                    w = bm.faces.new(tri)
+                    w.normal_update()
+                    if w.normal.z < 0:
+                        w.normal_flip()
+                    w.material_index = didx
                 los.append(lo)
             for a in range(4):   # r22: 角のすき間（隣り合う 2 辺の斜面のあいだの三角）をふさぐ。キャラが落ち込んで動けなくなった
                 w = bm.faces.new((top[(a + 1) % 4], los[(a + 1) % 4][0], los[a][1]))
