@@ -4,6 +4,8 @@ import os
 import unreal
 
 w = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_game_world()
+import os as _os  # noqa: E402
+exec(open(_os.path.join(_os.path.dirname(__file__), "skip_event_movie.py"), encoding="utf-8").read(), {"unreal": unreal, "WORLD": w})  # オープニングを飛ばす
 for d in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.Actor):   # 撮るあいだは始まりの演出（白いフェード）を止める
     n = d.get_class().get_name()
     if n.startswith("BP_FinaleDirector") or n.startswith("BP_SliceDirector") or "Director" in [str(t) for t in d.tags]:

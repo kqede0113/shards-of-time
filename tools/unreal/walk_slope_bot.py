@@ -15,6 +15,8 @@ if os.path.exists(_wp):
     WAYPOINTS = [tuple(float(v) for v in l.split()) for l in open(_wp) if l.strip()]
 
 world = unreal.EditorLevelLibrary.get_game_world()
+import os as _os  # noqa: E402
+exec(open(_os.path.join(_os.path.dirname(__file__), "skip_event_movie.py"), encoding="utf-8").read(), {"unreal": unreal, "WORLD": world})  # オープニングを飛ばす
 pawn = unreal.GameplayStatics.get_player_character(world, 0)
 for a in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.Actor):
     n = a.get_class().get_name()

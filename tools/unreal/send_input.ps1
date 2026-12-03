@@ -1,5 +1,5 @@
-# 単体起動のゲームのウィンドウを前に出し、本物の入力（左クリック / キー）を送る（入力の確かめ用）
-# 使い方: powershell -File tools/unreal/send_input.ps1 click   または  key Q
+﻿# 単体起動のゲームのウィンドウを前に出し、本物の入力（左クリック / キー）を送る（入力の確かめ用）
+# 使い方: powershell -File tools/unreal/send_input.ps1 click   または  key Q   または  key Escape
 param([string]$kind, [string]$key = "")
 Add-Type @"
 using System; using System.Runtime.InteropServices;
@@ -20,5 +20,5 @@ $r = New-Object W+RECT
 [W]::SetCursorPos([int](($r.L + $r.R) / 2), [int](($r.T + $r.B) / 2)) | Out-Null
 Start-Sleep -Milliseconds 200
 if ($kind -eq "click") { [W]::mouse_event(2, 0, 0, 0, 0); Start-Sleep -Milliseconds 80; [W]::mouse_event(4, 0, 0, 0, 0) }
-else { $v = [byte][char]$key.ToUpper(); [W]::keybd_event($v, 0, 0, 0); Start-Sleep -Milliseconds 80; [W]::keybd_event($v, 0, 2, 0) }
+else { if ($key -eq "Escape") { $v = [byte]0x1B } else { $v = [byte][char]$key.ToUpper() }; [W]::keybd_event($v, 0, 0, 0); Start-Sleep -Milliseconds 80; [W]::keybd_event($v, 0, 2, 0) }
 "sent $kind $key to $($p.MainWindowTitle)"

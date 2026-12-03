@@ -7,6 +7,8 @@ import unreal
 
 step = sys.argv[1] if len(sys.argv) > 1 else "state"
 world = unreal.EditorLevelLibrary.get_game_world()
+import os as _os  # noqa: E402
+exec(open(_os.path.join(_os.path.dirname(__file__), "skip_event_movie.py"), encoding="utf-8").read(), {"unreal": unreal, "WORLD": world})  # オープニングを飛ばす
 out = ["step=" + step]
 
 

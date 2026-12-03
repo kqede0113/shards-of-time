@@ -25,6 +25,8 @@ WAYPOINTS = [
 ]
 
 world = unreal.EditorLevelLibrary.get_game_world()
+import os as _os  # noqa: E402
+exec(open(_os.path.join(_os.path.dirname(__file__), "skip_event_movie.py"), encoding="utf-8").read(), {"unreal": unreal, "WORLD": world})  # オープニングを飛ばす
 pawn = unreal.GameplayStatics.get_player_character(world, 0)
 em = unreal.GameplayStatics.get_all_actors_with_tag(world, "EraManager")
 em = em[0] if em else None

@@ -4,6 +4,8 @@ import os
 import unreal
 
 w = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_game_world()
+import os as _os  # noqa: E402
+exec(open(_os.path.join(_os.path.dirname(__file__), "skip_event_movie.py"), encoding="utf-8").read(), {"unreal": unreal, "WORLD": w})  # オープニングを飛ばす
 pc = unreal.GameplayStatics.get_player_character(w, 0)
 ctl = unreal.GameplayStatics.get_player_controller(w, 0)
 for d in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.Actor):

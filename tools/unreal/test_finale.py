@@ -21,6 +21,8 @@ if not argv:  # run_in_editor.py から流すときは Saved/test_finale_step.tx
     argv = open(_p, encoding="utf-8").read().split() if os.path.exists(_p) else []
 step = argv[0] if argv else "state"
 world = unreal.EditorLevelLibrary.get_game_world()
+import os as _os  # noqa: E402
+exec(open(_os.path.join(_os.path.dirname(__file__), "skip_event_movie.py"), encoding="utf-8").read(), {"unreal": unreal, "WORLD": world})  # オープニングを飛ばす
 out = ["step=" + " ".join(argv)]
 
 
