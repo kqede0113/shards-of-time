@@ -4,6 +4,7 @@
 #     kill   … fx_enemy.txt の敵（fx_enemy_kill.py で地上に出しておく）を 0.4 秒で撃破（分解）
 #     combo  … カエデを歩かせ、0.4 / 1.05 / 1.7 秒に攻撃（3 段コンボ）。カメラは横から
 #     rin06  … そのまま撮る（カメラは cam.py で RIN-06 に向けておく）
+#     era<N> … 0.3 秒に時代を N（0 過去 / 1 現代 / 2 未来 / 3 廃墟）へ切り替える（BP_EraShowcase の分解と作り直しを撮る）
 import os
 import unreal
 
@@ -35,6 +36,11 @@ def tick(dt):
         t = unreal.GameplayStatics.get_time_seconds(w) - st["t0"]
         if scene == "kill" and st["hits"] == 0 and t >= 0.4 and enemy:
             enemy.call_method("EnemyHit", (9999.0,))
+            st["hits"] = 1
+        if scene.startswith("era") and st["hits"] == 0 and t >= 0.3:
+            for d in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.Actor):
+                if d.get_class().get_name().startswith("BP_EraManager"):
+                    d.call_method("SetEra", (int(scene[3:]),))
             st["hits"] = 1
         if scene == "combo":
             pc.add_movement_input(unreal.Vector(1, 0, 0), 0.45, False)

@@ -1,0 +1,6 @@
+(fn RevealShowcase ()
+  (bind cur (変数|デフォルト|LastEraを取得))
+  (for a (アクタ|GetAllActorswithTag "Showcase")
+    (bind e (演算|Integer|SelectInt 0 (演算|Integer|SelectInt 1 (演算|Integer|SelectInt 2 3 (アクタ|ActorHasTag a "Era_Future")) (アクタ|ActorHasTag a "Era_Present")) (アクタ|ActorHasTag a "Era_Past")))
+    (if (== e cur)
+      (レンダリング|SetVisibility :self (アクタ|GetComponentbyClass :self a :ComponentClass "/Script/Engine.StaticMeshComponent") :bNewVisibility true :bPropagateToChildren true))))
