@@ -61,6 +61,30 @@ def one(cls, x, y, a, ao=""):
     return e
 
 
+# シーケンスから動かす値は、マテリアルパラメータコレクション MPC_Cinematic（VanishSpread / VanishGlow）で渡す（インスタンスの値に足す）
+MPCP = "/Game/ShardsOfTime/Materials/Cinematic/MPC_Cinematic"
+if not eal.does_asset_exist(MPCP):
+    at.create_asset("MPC_Cinematic", CIN, unreal.MaterialParameterCollection, unreal.MaterialParameterCollectionFactoryNew())
+mpc = unreal.load_asset(MPCP)
+params = list(mpc.get_editor_property("scalar_parameters"))
+have = [str(x.get_editor_property("parameter_name")) for x in params]
+for nm in ("VanishSpread", "VanishGlow"):
+    if nm not in have:
+        sp_ = unreal.CollectionScalarParameter()
+        sp_.set_editor_property("parameter_name", nm)
+        sp_.set_editor_property("default_value", 0.0)
+        params.append(sp_)
+mpc.set_editor_property("scalar_parameters", params)
+eal.save_loaded_asset(mpc)
+
+
+def mpcp(name, x, y):
+    e = E(unreal.MaterialExpressionCollectionParameter, x, y)
+    e.set_editor_property("collection", mpc)
+    e.set_editor_property("parameter_name", name)
+    return e
+
+
 X, Y = -1600, 1400
 pos0 = E(unreal.MaterialExpressionPreSkinnedPosition, X - 250, Y)
 # 頂点シェーダーでしか読めないので、補間して画素へ渡す（UE 5.8）
@@ -78,7 +102,7 @@ nz.set_editor_property("output_max", 1.0)
 mel.connect_material_expressions(pos, "", nz, "Position")
 dn = op(unreal.MaterialExpressionAdd, X + 500, Y + 120, d, op(unreal.MaterialExpressionMultiply, X + 400, Y + 220, nz, sp("NoiseAmp", X + 250, Y + 360, 12.0)))
 # trans: 0 = そのまま、1 = いちばん透けた（Spread の内側へ Soft cm で上がる）
-front = op(unreal.MaterialExpressionSubtract, X + 700, Y + 120, sp("Spread", X + 500, Y + 20, 0.0), dn)
+front = op(unreal.MaterialExpressionSubtract, X + 700, Y + 120, op(unreal.MaterialExpressionAdd, X + 600, Y + 20, sp("Spread", X + 450, Y - 40, 0.0), mpcp("VanishSpread", X + 450, Y + 40)), dn)
 trans = one(unreal.MaterialExpressionSaturate, X + 1000, Y + 120, op(unreal.MaterialExpressionDivide, X + 850, Y + 120, front, sp("Soft", X + 700, Y + 260, 18.0)))
 # 境目の光: front が 0〜EdgeWidth のあいだ
 edge0 = one(unreal.MaterialExpressionSaturate, X + 1000, Y + 300, op(unreal.MaterialExpressionDivide, X + 850, Y + 300, front, sp("EdgeWidth", X + 700, Y + 380, 6.0)))
@@ -101,7 +125,7 @@ mel.connect_material_property(dither, "", unreal.MaterialProperty.MP_OPACITY_MAS
 gc = vp("GlowColor", X + 1300, Y + 500, unreal.LinearColor(1.0, 0.78, 0.45, 1))
 g = op(unreal.MaterialExpressionAdd, X + 1500, Y + 420, op(unreal.MaterialExpressionMultiply, X + 1400, Y + 380, trans, sc(X + 1300, Y + 440, 2.0)),
        op(unreal.MaterialExpressionMultiply, X + 1400, Y + 460, edge, sc(X + 1300, Y + 560, 9.0)))
-g2 = op(unreal.MaterialExpressionAdd, X + 1650, Y + 460, g, sp("Glow", X + 1500, Y + 560, 0.0))
+g2 = op(unreal.MaterialExpressionAdd, X + 1650, Y + 460, g, op(unreal.MaterialExpressionAdd, X + 1550, Y + 600, sp("Glow", X + 1400, Y + 560, 0.0), mpcp("VanishGlow", X + 1400, Y + 640)))
 emis = op(unreal.MaterialExpressionMultiply, X + 1800, Y + 480, gc, g2)
 prev = mel.get_material_property_input_node(m, unreal.MaterialProperty.MP_EMISSIVE_COLOR)
 if prev:
@@ -143,4 +167,26 @@ unreal.IKRetargetBatchOperation.duplicate_and_retarget(
 seq = unreal.load_asset(DIR + "/RTG_MM_Death_Front_01")
 eal.save_loaded_asset(seq)
 out.append("RTG_MM_Death_Front_01 len %.2f" % seq.get_play_length())
+open(unreal.Paths.project_saved_dir() + "setup_e02_assets.txt", "w", encoding="utf-8").write("\n".join(str(x) for x in out))
+
+
+# ---------------------------------------------------------------- 3. 音（E02 の声と、環境音・効果音。tools/audio/make_ambience.py）
+import os  # noqa: E402
+REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+sounds = [(os.path.join(REPO, "Art", "Audio", "Voice", "VO_suzune_05.wav"), "/Game/ShardsOfTime/Audio/Voice", "VO_suzune_05", False)]
+for nm, loop in (("AMB_Dawn", True), ("AMB_RainLight", True), ("AMB_HallHum", True), ("SFX_KakeraChime", False), ("SFX_LightScatter", False)):
+    sounds.append((os.path.join(REPO, "Art", "Audio", "Ambience", nm + ".wav"), "/Game/ShardsOfTime/Audio/Ambience", nm, loop))
+for path, dest, nm, loop in sounds:
+    t = unreal.AssetImportTask()
+    t.filename = path
+    t.destination_path = dest
+    t.destination_name = nm
+    t.automated = True
+    t.replace_existing = True
+    t.save = False
+    at.import_asset_tasks([t])
+    sw = unreal.load_asset(dest + "/" + nm)
+    sw.set_editor_property("looping", loop)
+    eal.save_loaded_asset(sw)
+    out.append("sound %s %.1fs loop=%s" % (nm, sw.get_editor_property("duration"), loop))
 open(unreal.Paths.project_saved_dir() + "setup_e02_assets.txt", "w", encoding="utf-8").write("\n".join(str(x) for x in out))

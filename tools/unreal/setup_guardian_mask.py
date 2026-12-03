@@ -133,7 +133,7 @@ out.append("material ok")
 #   番人の体は +Y が正面（顔の前面は y ≈ 19、z 158〜166。tools/blender/dump_mesh_verts.py で読んだ）。
 #   仮面の正面: 取り込んだメッシュの奥行き（y）が負の側へ伸びていれば、正面は +Y
 front_plus_y = bb.max.y < 0.5
-mask_comp = unreal.Transform(unreal.Vector(1.0, 20.8, 162.8), unreal.Rotator(0.0, 0.0, 0.0 if front_plus_y else 180.0), unreal.Vector(0.92, 0.92, 0.92))
+mask_comp = unreal.Transform(unreal.Vector(1.0, 20.8, 162.8), unreal.Rotator(pitch=0.0, yaw=0.0 if front_plus_y else 180.0, roll=0.0), unreal.Vector(0.92, 0.92, 0.92))
 sk = unreal.load_asset(SK)
 tmp = unreal.get_editor_subsystem(unreal.EditorActorSubsystem).spawn_actor_from_class(unreal.SkeletalMeshActor, unreal.Vector(0, 0, -60000))
 tmp.skeletal_mesh_component.set_skeletal_mesh_asset(sk)
@@ -197,7 +197,7 @@ ad.set_editor_property("saved_looping", True)
 ad.set_editor_property("saved_playing", True)
 ad.set_editor_property("saved_play_rate", 0.6)       # 止まった時間の中の、ゆっくりした息
 body.set_editor_property("animation_data", ad)
-body.set_editor_property("relative_rotation", unreal.Rotator(0, -90, 0))   # 体の +Y を、アクタの前（+X）へ
+body.set_editor_property("relative_rotation", unreal.Rotator(pitch=0.0, yaw=-90.0, roll=0.0))   # 体の +Y を、アクタの前（+X）へ（Rotator の位置引数は roll, pitch, yaw）
 for nm in ("Mask", "BladeR", "BladeL"):
     c, have = ensure_comp(cin, nm, unreal.StaticMeshComponent)
     if nm == "Mask":
