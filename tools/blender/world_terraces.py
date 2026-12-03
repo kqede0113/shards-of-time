@@ -398,15 +398,20 @@ def plaza_dial(k, era, rng):
             k.blk("Brass", x, y, h_ + 0.25, w_ * 0.6, w_ * 0.6, 0.18, a)
             if big:
                 k.cyl("Brass", (x, y, h_ + 0.43), 0.35, 0.05, 0.9, 8)
-        elif era == "Present":   # 時計柱（鉄の柱の上に、両面の文字盤）
-            hh = 4.0 if big else 2.8
-            fr = 0.55 if big else 0.4
-            k.cyl("SteelGray", (x, y, 0), 0.45, 0.45, 0.2, 12)
-            k.cyl("SteelGray", (x, y, 0.2), 0.12, 0.1, hh - 0.2, 10)
-            k.cyl("SteelGray", (x, y, hh), fr + 0.08, fr + 0.08, 0.22, 20, (90, 0, a))     # 文字盤の縁（柱の向きは塔の方）
-            k.cyl("White", (x, y, hh), fr, fr, 0.26, 20, (90, 0, a))                       # 両面の文字盤
-            k.box("SteelGray", (x, y, hh + 0.02), (0.05, 0.3, fr * 0.6), (0, 0, a))         # 針（止まって見えないよう、ふつうの向き）
-            k.cyl("SteelGray", (x, y, hh + fr + 0.05), 0.1, 0.04, 0.35, 8)
+        elif era == "Present":   # 時計柱（r22b: 細くて標識に見えたので、太い柱と石の台座、柱頭の箱に両面の文字盤）
+            hh = 4.0 if big else 3.0
+            fr = 0.6 if big else 0.48
+            k.blk("PConcrete", x, y, 0, 1.3, 1.3, 0.35, a)                                   # 台座（2 段）
+            k.blk("PConcrete", x, y, 0.35, 0.95, 0.95, 0.45, a)
+            k.cyl("SteelGray", (x, y, 0.8), 0.24, 0.2, hh - 0.8, 12)                           # 柱（太め、上へすぼまる）
+            k.cyl("SteelGray", (x, y, 0.8), 0.34, 0.34, 0.25, 12)                              # 柱の根の帯
+            k.blk("SteelGray", x, y, hh, 0.5, 2 * fr + 0.3, 2 * fr + 0.3, a)                  # 柱頭の箱（文字盤をはさむ）
+            for sgn in (-1, 1):   # 両面の文字盤（塔の向きと反対の向き）
+                fx, fy = x + math.cos(math.radians(a)) * sgn * 0.26, y + math.sin(math.radians(a)) * sgn * 0.26
+                k.cyl("White", (fx, fy, hh + fr + 0.15), fr, fr, 0.04, 20, (0, 90, a))
+                k.box("SteelGray", (fx + math.cos(math.radians(a)) * sgn * 0.03, fy + math.sin(math.radians(a)) * sgn * 0.03, hh + fr + 0.3), (0.03, 0.05, fr * 0.55), (0, 0, a))
+            k.blk("SteelGray", x, y, hh + 2 * fr + 0.3, 0.6, 2 * fr + 0.45, 0.12, a)          # 箱のふた
+            k.cyl("SteelGray", (x, y, hh + 2 * fr + 0.42), 0.1, 0.03, 0.4, 8)
         elif era == "Future":   # 光る柱
             hh = 4.6 if big else 3.6
             k.cyl("MetalDark", (x, y, 0), 0.6, 0.6, 0.3, 12)
