@@ -5,6 +5,8 @@
 #     combo  … カエデを歩かせ、0.4 / 1.05 / 1.7 秒に攻撃（3 段コンボ）。カメラは横から
 #     rin06  … そのまま撮る（カメラは cam.py で RIN-06 に向けておく）
 #     vanish<タグ> … 0.3 秒に、そのタグの物を地下（z -90000）へ移す（進行役がカケラを取らせるときと同じ消し方。BP_EraShowcase の分解を撮る）
+#     guard  … 過去の時代で、衛兵を 7m 先からカエデへ歩かせ（間合いで攻撃）、4.0 秒に被弾（30）、5.2 秒にやられ（とどめ）。カメラは斜め横から
+#     umb / bat … 傘（現代）/ コウモリ（過去）を 6m 先からカエデへ進ませ、2.4 秒に被弾（10）。骨なしの敵の手続き的な動き（跳ね / 揺れ）を撮る
 #     era<N> … 0.3 秒に時代を N（0 過去 / 1 現代 / 2 未来 / 3 廃墟）へ切り替える（BP_EraShowcase の分解と作り直しを撮る）
 import os
 import unreal
@@ -25,6 +27,25 @@ if scene == "kill":
     for a in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.load_class(None, "/Game/ShardsOfTime/Blueprints/BP_Enemy.BP_Enemy_C")):
         if key in a.get_name():
             enemy = a
+if scene == "guard":
+    for d in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.Actor):
+        if d.get_class().get_name().startswith("BP_EraManager"):
+            d.call_method("SetEra", (0,))
+    pc.set_actor_location(unreal.Vector(-2400, 0, 100), False, True)
+    enemy = [a for a in unreal.GameplayStatics.get_all_actors_with_tag(w, "EnemyPast") if "Guard" in a.get_name()][0]
+    enemy.set_actor_location(unreal.Vector(-1700, 0, 5), False, True)
+    enemy.set_actor_hidden_in_game(False)
+    unreal.GameplayStatics.get_player_controller(w, 0).set_control_rotation(unreal.Rotator(roll=0.0, pitch=-8.0, yaw=55.0))
+if scene in ("umb", "bat"):
+    era_i, tag, key = (1, "EnemyPresent", "Umbrella") if scene == "umb" else (0, "EnemyPast", "Bat")
+    for d in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.Actor):
+        if d.get_class().get_name().startswith("BP_EraManager"):
+            d.call_method("SetEra", (era_i,))
+    pc.set_actor_location(unreal.Vector(-2400, 0, 100), False, True)
+    enemy = [a for a in unreal.GameplayStatics.get_all_actors_with_tag(w, tag) if key in a.get_name()][0]
+    enemy.set_actor_location(unreal.Vector(-1800, 0, 15 if scene == "umb" else 5), False, True)
+    enemy.set_actor_hidden_in_game(False)
+    unreal.GameplayStatics.get_player_controller(w, 0).set_control_rotation(unreal.Rotator(roll=0.0, pitch=-8.0, yaw=55.0))
 if scene == "combo":
     unreal.GameplayStatics.get_player_controller(w, 0).set_control_rotation(unreal.Rotator(roll=0.0, pitch=-8.0, yaw=125.0))
 unreal.SystemLibrary.execute_console_command(w, "slomo 0.1")
@@ -47,6 +68,16 @@ def tick(dt):
             for a in unreal.GameplayStatics.get_all_actors_with_tag(w, scene[6:]):
                 a.set_actor_location(unreal.Vector(0, 0, -90000), False, True)
             st["hits"] = 1
+        if scene in ("umb", "bat") and enemy and st["hits"] == 0 and t >= 2.4:
+            enemy.call_method("EnemyHit", (10.0,))
+            st["hits"] = 1
+        if scene == "guard" and enemy:
+            if st["hits"] == 0 and t >= 4.0:
+                enemy.call_method("EnemyHit", (30.0,))
+                st["hits"] = 1
+            if st["hits"] == 1 and t >= 5.2:
+                enemy.call_method("EnemyHit", (999.0,))
+                st["hits"] = 2
         if scene == "combo":
             pc.add_movement_input(unreal.Vector(1, 0, 0), 0.45, False)
             if st["hits"] < 3 and t >= HITS[st["hits"]]:

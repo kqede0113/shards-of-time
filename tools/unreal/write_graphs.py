@@ -23,7 +23,10 @@ for fn in sorted(os.listdir(DIR)):
         continue
     bp_name, graph, _ = fn.split(".")
     code = open(os.path.join(DIR, fn), encoding="utf-8").read()
-    gpath = "%s%s.%s:%s" % (BP, bp_name, bp_name, graph)
+    # 1 行目が ";; path: /Game/..." なら、Blueprints フォルダの外の BP（アニメ BP など）に書く
+    first = code.splitlines()[0] if code else ""
+    base = first.split("path:", 1)[1].strip().rstrip("/") + "/" if first.startswith(";; path:") else BP
+    gpath = "%s%s.%s:%s" % (base, bp_name, bp_name, graph)
     try:
         g = unreal.load_object(None, gpath)
         # write_graph_dsl と同じ処理を、例外がそのまま上がる形で呼ぶ（ツール呼び出しの外だと失敗が握りつぶされるため）
@@ -38,11 +41,11 @@ for fn in sorted(os.listdir(DIR)):
         if len(back) < len(code) * 0.4:
             raise RuntimeError("書き込み後のグラフが短すぎる（%d / %d 文字）。DSL のノード名を見直す" % (len(back), len(code)))
         out.append("OK   %s (%d chars)" % (fn, len(back)))
-        done.add(bp_name)
+        done.add(base + bp_name)
     except Exception as e:
         out.append("FAIL %s: %s" % (fn, str(e)[:600]))
 for b in sorted(done):
-    bp = unreal.load_asset(BP + b)
+    bp = unreal.load_asset(b)
     unreal.BlueprintEditorLibrary.compile_blueprint(bp)
     unreal.EditorAssetLibrary.save_loaded_asset(bp)
     out.append("compiled %s status=%s" % (b, bp.get_editor_property("status")))
