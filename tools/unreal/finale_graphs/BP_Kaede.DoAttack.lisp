@@ -15,6 +15,9 @@
             (elif (== nxt 3)
               (アニメーション|モンタージュ|MontagePlay :self ai :MontageToPlay "/Game/ShardsOfTime/Characters/Kaede2/Retarget/Anims/AM_Kaede_Combo3.AM_Kaede_Combo3" :InPlayRate 1.2 :InTimeToStartMontageAt 0.0 :bStopAllMontages true))))
         ;; 当たる瞬間（手の速さがいちばん大きいコマ 0.40 / 0.40 / 0.80 秒を再生の速さ 1.35 / 1.35 / 1.2 で割った時刻）にダメージ
+        ;; 剣の光の軌跡（SlashTrail）を振り始めから光らせ、当たる瞬間の 0.15 秒あとに消す（EndSlashTrail は ApplyComboHit が掛ける）
+        (ユーティリティ|タイム|ClearTimerbyFunctionName :FunctionName "EndSlashTrail")
+        (コンポーネント|アクティベート|SetActive :self (変数|デフォルト|SlashTrailを取得) :bNewActive true :bReset true)
         (ユーティリティ|タイム|ClearTimerbyFunctionName :FunctionName "ApplyComboHit")
         (ユーティリティ|タイム|SetTimerbyFunctionName :FunctionName "ApplyComboHit" :Time (演算|Float|SelectFloat 0.67 0.296 (== nxt 3)) :bLooping false)
         (変数|デフォルト|SetComboIdx nxt)
