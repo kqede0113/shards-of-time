@@ -1,0 +1,56 @@
+# r23: 動きの短い動画を撮る（プレイ中）。ゲームの時間を 1/10 にして、毎コマ画面（Shot）を保存する。
+#   ゲームの時計で何秒ぶん撮れたかを Saved/fx_record.txt に書き、tools/unreal/fx_record.sh が ffmpeg で実時間の速さの mp4 にする
+#   Saved/fx_record_cfg.txt: "<場面> <撮る秒数（ゲームの時計）>"。場面:
+#     kill   … fx_enemy.txt の敵（fx_enemy_kill.py で地上に出しておく）を 0.4 秒で撃破（分解）
+#     combo  … カエデを歩かせ、0.4 / 1.05 / 1.7 秒に攻撃（3 段コンボ）。カメラは横から
+#     rin06  … そのまま撮る（カメラは cam.py で RIN-06 に向けておく）
+import os
+import unreal
+
+w = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_game_world()
+S = unreal.Paths.project_saved_dir()
+scene, dur = open(os.path.join(S, "fx_record_cfg.txt")).read().split()[:2]
+dur = float(dur)
+pc = unreal.GameplayStatics.get_player_character(w, 0)
+for d in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.Actor):
+    n = d.get_class().get_name()
+    if n.startswith("BP_FinaleDirector") or n.startswith("BP_SliceDirector") or "Director" in [str(t) for t in d.tags]:
+        d.set_actor_tick_enabled(False)
+unreal.GameplayStatics.get_player_camera_manager(w, 0).stop_camera_fade()
+enemy = None
+if scene == "kill":
+    key = open(os.path.join(S, "fx_enemy.txt")).read().split()[0]
+    for a in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.load_class(None, "/Game/ShardsOfTime/Blueprints/BP_Enemy.BP_Enemy_C")):
+        if key in a.get_name():
+            enemy = a
+if scene == "combo":
+    unreal.GameplayStatics.get_player_controller(w, 0).set_control_rotation(unreal.Rotator(roll=0.0, pitch=-8.0, yaw=125.0))
+unreal.SystemLibrary.execute_console_command(w, "slomo 0.1")
+st = {"t0": unreal.GameplayStatics.get_time_seconds(w), "n": 0, "hits": 0, "done": False}
+HITS = [0.4, 1.05, 1.7]
+
+
+def tick(dt):
+    try:
+        t = unreal.GameplayStatics.get_time_seconds(w) - st["t0"]
+        if scene == "kill" and st["hits"] == 0 and t >= 0.4 and enemy:
+            enemy.call_method("EnemyHit", (9999.0,))
+            st["hits"] = 1
+        if scene == "combo":
+            pc.add_movement_input(unreal.Vector(1, 0, 0), 0.45, False)
+            if st["hits"] < 3 and t >= HITS[st["hits"]]:
+                pc.call_method("DoAttack")
+                st["hits"] += 1
+        unreal.SystemLibrary.execute_console_command(w, "Shot")
+        st["n"] += 1
+        if t >= dur:
+            unreal.SystemLibrary.execute_console_command(w, "slomo 1")
+            open(os.path.join(S, "fx_record.txt"), "w").write("%d %.3f" % (st["n"], t))
+            unreal.unregister_slate_post_tick_callback(st["h"])
+    except Exception as e:
+        unreal.SystemLibrary.execute_console_command(w, "slomo 1")
+        open(os.path.join(S, "fx_record.txt"), "w").write("ERR %r" % e)
+        unreal.unregister_slate_post_tick_callback(st["h"])
+
+
+st["h"] = unreal.register_slate_post_tick_callback(tick)
