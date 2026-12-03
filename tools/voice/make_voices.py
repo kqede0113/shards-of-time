@@ -2,7 +2,7 @@
 #
 # 先に VOICEVOX のエンジンを立てておく（この PC の場合）:
 #   %LOCALAPPDATA%\Programs\VOICEVOX\vv-engine\run.exe --host 127.0.0.1 --port 50021
-# 使い方（リポジトリ直下で）: python tools/voice/make_voices.py
+# 使い方（リポジトリ直下で）: python tools/voice/make_voices.py   （一部だけ: VOICE_ONLY=suzune_05 python tools/voice/make_voices.py）
 #
 # 調声の方針（楓さんの指定）: イントネーションと間（休止）を中心に
 #   - intonation … 抑揚の大きさ（VOICEVOX の intonationScale）
@@ -73,7 +73,10 @@ def reverb(x, sr):
 
 
 done = []
+ONLY = [x for x in os.environ.get("VOICE_ONLY", "").split(",") if x]   # 2026-12-03: 一部だけ作る（例 VOICE_ONLY=suzune_05）
 for ln in spec["lines"]:
+    if ONLY and ln["id"] not in ONLY:
+        continue
     p = dict(BASE[ln["who"]])
     p.update({k: v for k, v in ln.items() if k in ("speed", "pitch", "intonation", "volume", "pause", "pre", "post_sil")})
     q = json.loads(post("/audio_query", {"text": ln["read"], "speaker": SPEAKER[ln["who"]]}))

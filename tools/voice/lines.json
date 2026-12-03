@@ -1,30 +1,209 @@
 {
- "_説明": "仮ボイスの台本。subtitle は画面の字幕と一字一句同じにする（BP_VoiceDirector が字幕の変化を見て、同じ文の声を鳴らす）。read は読ませる文（間は「、」で入れる）。調声はイントネーション（intonation）と間（pause, pre, post）を中心に。声の割り当ては CLAUDE.md",
- "_話者": {"kaede": 2, "rin": 14, "guardian": 2},
- "_人ごとの既定": {
-  "kaede": {"speed": 1.0, "pitch": 0.0, "intonation": 1.0, "volume": 0.85},
-  "rin": {"speed": 0.97, "pitch": 0.0, "intonation": 1.1, "volume": 1.0},
-  "guardian": {"speed": 0.84, "pitch": -0.07, "intonation": 0.7, "volume": 1.0, "post": "guardian"}
- },
- "lines": [
-  {"id": "suzune_01", "who": "rin", "subtitle": "鈴音「今年こそ、一緒に6時の鐘を聞こうね」", "read": "今年こそ、一緒に、6時の鐘を、聞こうね", "intonation": 1.25, "pause": 0.6},
-  {"id": "suzune_02", "who": "rin", "subtitle": "鈴音「ほら、時計台、もうすぐだよ」", "read": "ほら、時計台、もうすぐだよ", "intonation": 1.2, "speed": 1.03},
-  {"id": "suzune_03", "who": "rin", "subtitle": "鈴音「どうしたの？ 急ごう」", "read": "どうしたの？　急ごう", "pause": 1.2},
-  {"id": "suzune_04", "who": "rin", "subtitle": "鈴音「……カエデ？」", "read": "カエデ？", "pre": 0.6, "intonation": 0.8, "speed": 0.85, "volume": 0.8},
-  {"id": "kaede_01", "who": "kaede", "subtitle": "（……ここは？）", "read": "ここは？", "pre": 0.5, "speed": 0.9, "intonation": 0.85},
-  {"id": "rin_01", "who": "rin", "subtitle": "リン「……あなた、鐘の音で来たの？」", "read": "あなた、鐘の音で、来たの？", "pre": 0.5, "pause": 0.8, "intonation": 1.0},
-  {"id": "rin_02", "who": "rin", "subtitle": "リン「来る……お願い、止めて」", "read": "来る、、お願い、止めて", "pause": 1.4, "speed": 1.05, "intonation": 1.3},
-  {"id": "rin_03", "who": "rin", "subtitle": "リン「この苗、どこかに植えてあげて」", "read": "この苗、どこかに、植えてあげて", "intonation": 1.1, "pause": 0.7},
-  {"id": "kaede_02", "who": "kaede", "subtitle": "（……届かない）", "read": "届かない", "pre": 0.5, "speed": 0.92, "intonation": 0.8},
-  {"id": "kaede_03", "who": "kaede", "subtitle": "（……あの苗？）", "read": "あの苗？", "pre": 0.5, "speed": 0.9, "intonation": 1.0},
-  {"id": "kaede_04", "who": "kaede", "subtitle": "（……鐘が、鳴らない）", "read": "鐘が、、鳴らない", "pre": 0.5, "pause": 1.4, "speed": 0.9, "intonation": 0.75},
-  {"id": "guardian_01", "who": "guardian", "subtitle": "番人「……また来たのか。帳尻は、何度やっても合わない」", "read": "また来たのか。、帳尻は、何度やっても、合わない", "pre": 0.7, "pause": 1.3},
-  {"id": "guardian_02", "who": "guardian", "subtitle": "番人「……私を倒したら、あなたの大切な人も消える」", "read": "私を倒したら、、あなたの、大切な人も、消える", "pre": 0.6, "pause": 1.2},
-  {"id": "guardian_03", "who": "guardian", "subtitle": "番人「……もう、手は引いてやれない」", "read": "もう、、手は、引いてやれない", "pre": 0.8, "pause": 1.5, "intonation": 0.6},
-  {"id": "guardian_04", "who": "guardian", "subtitle": "番人「……見てこい。その先を」", "read": "見てこい。、その先を", "pre": 0.6, "pause": 1.4},
-  {"id": "guardian_05", "who": "guardian", "subtitle": "番人「……時計が動くなら、それでいい」", "read": "時計が、動くなら、、それでいい", "pre": 0.7, "pause": 1.3, "intonation": 0.6},
-  {"id": "rin_crystal", "who": "rin", "subtitle": "「……カエデ。今年こそ、一緒に6時の鐘を聞こうね」", "read": "カエデ。、今年こそ、一緒に、6時の鐘を、聞こうね", "pre": 0.8, "pause": 1.1, "intonation": 1.15, "speed": 0.92, "post": "crystal"},
-  {"id": "kaede_05", "who": "kaede", "subtitle": "（……まだ、終わっていない）", "read": "まだ、終わっていない", "pre": 0.4, "pause": 0.9, "intonation": 0.9},
-  {"id": "kaede_06", "who": "kaede", "subtitle": "（……誰か、いた気がする）", "read": "誰か、、いた気がする", "pre": 0.6, "pause": 1.3, "speed": 0.88, "intonation": 0.7}
- ]
+  "_説明": "仮ボイスの台本。subtitle は画面の字幕と一字一句同じにする（BP_VoiceDirector が字幕の変化を見て、同じ文の声を鳴らす）。read は読ませる文（間は「、」で入れる）。調声はイントネーション（intonation）と間（pause, pre, post）を中心に。声の割り当ては CLAUDE.md",
+  "_話者": {
+    "kaede": 2,
+    "rin": 14,
+    "guardian": 2
+  },
+  "_人ごとの既定": {
+    "kaede": {
+      "speed": 1.0,
+      "pitch": 0.0,
+      "intonation": 1.0,
+      "volume": 0.85
+    },
+    "rin": {
+      "speed": 0.97,
+      "pitch": 0.0,
+      "intonation": 1.1,
+      "volume": 1.0
+    },
+    "guardian": {
+      "speed": 0.84,
+      "pitch": -0.07,
+      "intonation": 0.7,
+      "volume": 1.0,
+      "post": "guardian"
+    }
+  },
+  "lines": [
+    {
+      "id": "suzune_01",
+      "who": "rin",
+      "subtitle": "鈴音「今年こそ、一緒に6時の鐘を聞こうね」",
+      "read": "今年こそ、一緒に、6時の鐘を、聞こうね",
+      "intonation": 1.25,
+      "pause": 0.6
+    },
+    {
+      "id": "suzune_02",
+      "who": "rin",
+      "subtitle": "鈴音「ほら、時計台、もうすぐだよ」",
+      "read": "ほら、時計台、もうすぐだよ",
+      "intonation": 1.2,
+      "speed": 1.03
+    },
+    {
+      "id": "suzune_03",
+      "who": "rin",
+      "subtitle": "鈴音「どうしたの？ 急ごう」",
+      "read": "どうしたの？　急ごう",
+      "pause": 1.2
+    },
+    {
+      "id": "suzune_04",
+      "who": "rin",
+      "subtitle": "鈴音「……カエデ？」",
+      "read": "カエデ？",
+      "pre": 0.6,
+      "intonation": 0.8,
+      "speed": 0.85,
+      "volume": 0.8
+    },
+    {
+      "id": "suzune_05",
+      "who": "rin",
+      "subtitle": "鈴音「カエデ！」",
+      "read": "カエデ！",
+      "intonation": 1.4,
+      "speed": 1.08,
+      "volume": 1.1,
+      "pre": 0.05
+    },
+    {
+      "id": "kaede_01",
+      "who": "kaede",
+      "subtitle": "（……ここは？）",
+      "read": "ここは？",
+      "pre": 0.5,
+      "speed": 0.9,
+      "intonation": 0.85
+    },
+    {
+      "id": "rin_01",
+      "who": "rin",
+      "subtitle": "リン「……あなた、鐘の音で来たの？」",
+      "read": "あなた、鐘の音で、来たの？",
+      "pre": 0.5,
+      "pause": 0.8,
+      "intonation": 1.0
+    },
+    {
+      "id": "rin_02",
+      "who": "rin",
+      "subtitle": "リン「来る……お願い、止めて」",
+      "read": "来る、、お願い、止めて",
+      "pause": 1.4,
+      "speed": 1.05,
+      "intonation": 1.3
+    },
+    {
+      "id": "rin_03",
+      "who": "rin",
+      "subtitle": "リン「この苗、どこかに植えてあげて」",
+      "read": "この苗、どこかに、植えてあげて",
+      "intonation": 1.1,
+      "pause": 0.7
+    },
+    {
+      "id": "kaede_02",
+      "who": "kaede",
+      "subtitle": "（……届かない）",
+      "read": "届かない",
+      "pre": 0.5,
+      "speed": 0.92,
+      "intonation": 0.8
+    },
+    {
+      "id": "kaede_03",
+      "who": "kaede",
+      "subtitle": "（……あの苗？）",
+      "read": "あの苗？",
+      "pre": 0.5,
+      "speed": 0.9,
+      "intonation": 1.0
+    },
+    {
+      "id": "kaede_04",
+      "who": "kaede",
+      "subtitle": "（……鐘が、鳴らない）",
+      "read": "鐘が、、鳴らない",
+      "pre": 0.5,
+      "pause": 1.4,
+      "speed": 0.9,
+      "intonation": 0.75
+    },
+    {
+      "id": "guardian_01",
+      "who": "guardian",
+      "subtitle": "番人「……また来たのか。帳尻は、何度やっても合わない」",
+      "read": "また来たのか。、帳尻は、何度やっても、合わない",
+      "pre": 0.7,
+      "pause": 1.3
+    },
+    {
+      "id": "guardian_02",
+      "who": "guardian",
+      "subtitle": "番人「……私を倒したら、あなたの大切な人も消える」",
+      "read": "私を倒したら、、あなたの、大切な人も、消える",
+      "pre": 0.6,
+      "pause": 1.2
+    },
+    {
+      "id": "guardian_03",
+      "who": "guardian",
+      "subtitle": "番人「……もう、手は引いてやれない」",
+      "read": "もう、、手は、引いてやれない",
+      "pre": 0.8,
+      "pause": 1.5,
+      "intonation": 0.6
+    },
+    {
+      "id": "guardian_04",
+      "who": "guardian",
+      "subtitle": "番人「……見てこい。その先を」",
+      "read": "見てこい。、その先を",
+      "pre": 0.6,
+      "pause": 1.4
+    },
+    {
+      "id": "guardian_05",
+      "who": "guardian",
+      "subtitle": "番人「……時計が動くなら、それでいい」",
+      "read": "時計が、動くなら、、それでいい",
+      "pre": 0.7,
+      "pause": 1.3,
+      "intonation": 0.6
+    },
+    {
+      "id": "rin_crystal",
+      "who": "rin",
+      "subtitle": "「……カエデ。今年こそ、一緒に6時の鐘を聞こうね」",
+      "read": "カエデ。、今年こそ、一緒に、6時の鐘を、聞こうね",
+      "pre": 0.8,
+      "pause": 1.1,
+      "intonation": 1.15,
+      "speed": 0.92,
+      "post": "crystal"
+    },
+    {
+      "id": "kaede_05",
+      "who": "kaede",
+      "subtitle": "（……まだ、終わっていない）",
+      "read": "まだ、終わっていない",
+      "pre": 0.4,
+      "pause": 0.9,
+      "intonation": 0.9
+    },
+    {
+      "id": "kaede_06",
+      "who": "kaede",
+      "subtitle": "（……誰か、いた気がする）",
+      "read": "誰か、、いた気がする",
+      "pre": 0.6,
+      "pause": 1.3,
+      "speed": 0.88,
+      "intonation": 0.7
+    }
+  ]
 }
