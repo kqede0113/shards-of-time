@@ -7,6 +7,7 @@ OUT=Saved/fps_sweep.txt
 : > $OUT
 UE="/c/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor.exe"
 run(){
+  if [ -n "$ONLY" ] && ! echo ",$ONLY," | grep -q ",$1,"; then return; fi
   LOG="$(cygpath -w $TEMP)\sweep_$1.log"; rm -f "$TEMP/sweep_$1.log"
   "$UE" "$(pwd -W)/ShardsOfTime.uproject" -game -fullscreen -ResX=1920 -ResY=1200 -nosplash -NoSound \
     -ExecCmds="r.ScreenPercentage 126.5,r.VSync 0,t.MaxFPS 0,$2,EnableCheats,Ghost,$3,csvprofile frames=1800" -abslog="$LOG" > /dev/null 2>&1 &
@@ -19,6 +20,8 @@ run(){
   f=$(ls -t Saved/Profiling/CSV/*.csv | head -1)
   echo "$1 | $(python tools/unreal/csv_summary.py "$f" | tail -1 | cut -c13-140) | GPU使用率 $G CPU $C%" >> $OUT
 }
+# r22b: ONLY="present_plaza" のように名前を渡すと、その所だけ測る（結果は Saved/fps_sweep_only.txt）
+if [ -n "$ONLY" ]; then OUT=Saved/fps_sweep_only.txt; : > $OUT; fi
 for e in 0:past 1:present 2:future 3:ruins; do
   n=${e#*:}; k="ke * SetEra ${e%%:*}"
   run ${n}_plaza "$k" "BugItGo -2500 -2500 250 0 45"
