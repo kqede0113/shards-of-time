@@ -22,6 +22,10 @@
 		{
 			"Name": "AllToolsets",
 			"Enabled": true
+		},
+		{
+			"Name": "Chiffon",
+			"Enabled": true
 		}
 	]
 }

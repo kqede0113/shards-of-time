@@ -38,3 +38,4 @@ tools/unreal/finale_graphs/only.txt
 
 # Poly Haven の木の元データ（200MB 超。tools/cc0/fetch_polyhaven.py で取り直せる。減らした FBX は Art/Export/CC0 に入れる）
 Art/CC0/polyhaven/jacaranda_tree/*.bin
+Plugins/Chiffon/Images/

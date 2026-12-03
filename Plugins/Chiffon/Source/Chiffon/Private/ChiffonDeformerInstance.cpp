@@ -1,0 +1,218 @@
+#include "ChiffonDeformerInstance.h"
+#include "ChiffonRender.h"
+#include "ChiffonCpuSolver.h"
+#include "ChiffonFrameBindings.h"
+#if WITH_EDITOR
+#include "ChiffonFrameProbe.h"
+#endif
+#include "Misc/ScopeLock.h"
+#include "RenderingThread.h"
+#include "ChiffonSimulation.h"
+#include "Components/SkinnedMeshComponent.h"
+#include "Engine/World.h"
+#include "ChiffonDeformer.h"
+#include "ChiffonSetting.h"
+#include "ChiffonCookCache.h"
+#include "Engine/SkeletalMesh.h"
+
+void UChiffonDeformerInstance::Initialize(USkinnedMeshComponent* Component, UChiffonDeformer* Deformer)
+{
+	FrameBindings = MakeShared<FChiffonFrameBindings>();
+	ComponentId = Component->GetPrimitiveSceneId();
+	SourceComponent = Component;
+	SourceDeformer = Deformer;
+	SimulationInput = BuildChiffonInstanceData(Deformer, Component);
+	EarlyPoseHandle = Component->RegisterOnBoneTransformsFinalizedDelegate(
+		FOnBoneTransformsFinalizedMultiCast::FDelegate::CreateUObject(this, &UChiffonDeformerInstance::OnBonesFinalized));
+#if WITH_EDITOR
+	bValidateEarly = Component->ComponentHasTag(TEXT("ChiffonValidateEarly"));
+	if (Component->ComponentHasTag(TEXT("ChiffonFrameProbe")) && FParse::Param(FCommandLine::Get(), TEXT("ChiffonFrameProbe")))
+	{
+		FrameProbeHandle = Component->RegisterOnBoneTransformsFinalizedDelegate(FOnBoneTransformsFinalizedMultiCast::FDelegate::CreateUObject(this, &UChiffonDeformerInstance::OnProbeBonesFinalized));
+	}
+#endif
+}
+
+float UChiffonDeformerInstance::GetUpdateDelta(const UWorld* World) const
+{
+	if (!World || LastUpdateTime < 0) return 0;
+	if (LastUpdateFrame == GFrameCounter) return LastUpdateDelta;
+	const double Now = World->GetTimeSeconds();
+	return GFrameCounter == LastUpdateFrame + 1 || Now <= LastUpdateTime ? World->GetDeltaSeconds() : float(Now - LastUpdateTime);
+}
+
+void UChiffonDeformerInstance::OnBonesFinalized()
+{
+	if (!IsInGameThread()) return;
+#if WITH_EDITOR
+	if (ComparisonFrame == GFrameCounter && ComparisonStep >= ChiffonComparisonLength) return;
+	if (bValidateEarly) ValidationPoseQpc = FPlatformTime::Cycles64();
+#endif
+	auto* Deformer = SourceDeformer.Get();
+	auto* Component = SourceComponent.Get();
+	if (!Deformer || ResolveChiffonSolver(Deformer->SolverMode, Deformer->bUseMorphTargetsForSimulation) == EChiffonSolverMode::GPUNormal || !Component || !RenderState || !SimulationInput ||
+		Component->GetMeshDeformerInstance() != this || !SimulationInput->LODs.Contains(Component->GetPredictedLODLevel())) return;
+	FChiffonFrame Frame = FrameBindings->Capture(*Component, *Deformer);
+	Frame.PoseFrame = GFrameCounter;
+	Frame.PoseSerial = ++EarlyPoseSerial;
+#if WITH_EDITOR
+	Frame.NotificationQpc = ValidationPoseQpc;
+	Frame.bCollectPreviewPerformance = bCollectPreviewPerformance;
+#endif
+	if (Frame.SolverMode == EChiffonSolverMode::CPUAsync)
+	{
+		PrepareChiffonCpu(CpuContext, *Component, *SimulationInput, Frame, GetUpdateDelta(Component->GetWorld()), false);
+		return;
+	}
+	EnqueueChiffonEarlySolver(RenderState, Component->GetPredictedLODLevel(), GetUpdateDelta(Component->GetWorld()), MoveTemp(Frame));
+}
+
+#if WITH_EDITOR
+void UChiffonDeformerInstance::OnProbeBonesFinalized()
+{
+	USkinnedMeshComponent* Component = SourceComponent.Get();
+	if (Component && Component->GetMeshDeformerInstance() == this && RenderState && SourceDeformer.IsValid() && SimulationInput && IsInGameThread())
+	{
+		const uint64 NotificationTime = FPlatformTime::Cycles64();
+		FChiffonFrame Frame;
+		if (ChiffonProbeNeedsPose()) Frame = FrameBindings->Capture(*Component, *SourceDeformer.Get());
+		Frame.ProbeSerial = ++ProbePoseSerial;
+		CaptureChiffonFrameProbe(*Component, RenderState, MoveTemp(Frame), NotificationTime, ProbeSkinCache);
+	}
+}
+#endif
+
+FString UChiffonDeformerInstance::GetExecutionStatus() const
+{
+	if (!RenderState) return TEXT("Waiting for simulation");
+	FChiffonRenderState::FExecution Status;
+	{
+		FScopeLock Lock(&RenderState->ExecutionMutex);
+		Status = RenderState->Execution;
+	}
+	if (Status.Actual.IsNone()) return TEXT("Waiting for simulation");
+	const TCHAR* Modes[] = { TEXT("GPU Auto"), TEXT("GPU Normal"), TEXT("GPU Early"), TEXT("CPU Async") };
+	const TCHAR* Queues[] = { TEXT("Auto"), TEXT("ON"), TEXT("OFF") };
+	const FString Reason = Status.Reason.IsNone() ? FString() : FString::Printf(TEXT(" (%s)"), *Status.Reason.ToString());
+	const FString QueueReason = Status.QueueReason.IsNone() ? FString() : FString::Printf(TEXT(" (%s)"), *Status.QueueReason.ToString());
+	return FString::Printf(TEXT("Solver: %s -> %s%s\nAsync Compute: %s -> %s%s"), Modes[uint8(Status.Requested)],
+		*Status.Actual.ToString(), *Reason, Queues[uint8(Status.Queue)], Status.bAsync ? TEXT("ON") : TEXT("OFF"), *QueueReason);
+}
+
+UChiffonDeformer* UChiffonDeformerInstance::GetSourceDeformer() const
+{
+	return SourceDeformer.Get();
+}
+
+#if WITH_EDITOR
+void UChiffonDeformerInstance::TakePreviewFrames(TArray<FChiffonPreviewFrame>& Out)
+{
+	if (!RenderState) return;
+	FScopeLock Lock(&RenderState->PreviewPerformanceMutex);
+	Swap(Out, RenderState->ReadyFrames);
+	RenderState->ReadyFrames.Reset();
+}
+
+FChiffonPreviewPerformance UChiffonDeformerInstance::GetPreviewPerformance() const
+{
+	if (!RenderState) return {};
+	FScopeLock Lock(&RenderState->PreviewPerformanceMutex);
+	return RenderState->PreviewPerformance;
+}
+#endif
+
+void UChiffonDeformerInstance::AllocateResources()
+{
+	if (!RenderState)
+	{
+		RenderState = MakeShared<FChiffonRenderState, ESPMode::ThreadSafe>();
+		RenderState->Input = SimulationInput;
+		UE_LOG(LogTemp, Display, TEXT("Chiffon M1 instance allocated: %s"), *GetPathName());
+	}
+}
+
+void UChiffonDeformerInstance::ReleaseResources()
+{
+	CpuContext.Reset();
+	if (RenderState)
+	{
+		ENQUEUE_RENDER_COMMAND(ChiffonRelease)(
+			[State = MoveTemp(RenderState)](FRHICommandListImmediate& RHICmdList)
+			{
+				UE_LOG(LogTemp, Display, TEXT("Chiffon M1 state released: vertices=%u"), State->VertexCount);
+				State->bReleased = true;
+				State->ParticlePositions.SafeRelease();
+			});
+	}
+}
+
+void UChiffonDeformerInstance::BeginDestroy()
+{
+	if (EarlyPoseHandle.IsValid() && SourceComponent.IsValid())
+		SourceComponent->UnregisterOnBoneTransformsFinalizedDelegate(EarlyPoseHandle);
+#if WITH_EDITOR
+	if (FrameProbeHandle.IsValid() && SourceComponent.IsValid())
+	{
+		SourceComponent->UnregisterOnBoneTransformsFinalizedDelegate(FrameProbeHandle);
+	}
+#endif
+	ReleaseResources();
+	Super::BeginDestroy();
+}
+
+void UChiffonDeformerInstance::EnqueueWork(const FEnqueueWorkDesc& InDesc)
+{
+	if (InDesc.WorkLoadType == WorkLoad_Update && InDesc.Scene)
+	{
+		AllocateResources();
+		const USkinnedMeshComponent* Component = SourceComponent.Get();
+		const UWorld* World = Component ? Component->GetWorld() : nullptr;
+		FChiffonFrame Frame;
+		if (Component && SourceDeformer.IsValid() && SimulationInput && !SimulationInput->LODs.IsEmpty())
+		{
+			Frame = FrameBindings->Capture(*Component, *SourceDeformer.Get());
+		}
+#if WITH_EDITOR
+		if (ComparisonFrame == GFrameCounter)
+		{
+			Frame.ComparisonStep = ComparisonStep;
+			Frame.ComparisonRun = ComparisonRun;
+		}
+		Frame.bCollectPreviewPerformance = bCollectPreviewPerformance;
+		Frame.NotificationQpc = ValidationPoseQpc;
+		Frame.ProbeGeneration = GFrameCounter;
+		Frame.ProbeSerial = ProbePoseSerial;
+#endif
+		// Time since the previous update of this instance. The engine does not call EnqueueWork on every
+		// frame (low frame rates, throttled viewports); using only this frame's delta would drop that time.
+		Frame.PoseFrame = GFrameCounter;
+		Frame.PoseSerial = EarlyPoseSerial;
+		const float DeltaSeconds = GetUpdateDelta(World);
+		bool bPrepareCpu = ResolveChiffonSolver(Frame.SolverMode, Frame.bUseMorphTargets) == EChiffonSolverMode::CPUAsync;
+#if WITH_EDITOR
+		bPrepareCpu &= Frame.ComparisonStep < ChiffonComparisonLength;
+#endif
+		if (bPrepareCpu && Component && SimulationInput)
+			PrepareChiffonCpu(CpuContext, *Component, *SimulationInput, Frame, DeltaSeconds, true);
+		else CpuContext.Reset();
+		if (World)
+		{
+			LastUpdateDelta = DeltaSeconds;
+			LastUpdateTime = World->GetTimeSeconds();
+			LastUpdateFrame = GFrameCounter;
+		}
+		EnqueueChiffonSkinning(InDesc.Scene, ComponentId, RenderState, DeltaSeconds, MoveTemp(Frame), InDesc.FallbackDelegate);
+	}
+	else if (InDesc.WorkLoadType == WorkLoad_Update)
+	{
+		ENQUEUE_RENDER_COMMAND(ChiffonNoSceneFallback)([Fallback = InDesc.FallbackDelegate](FRHICommandListImmediate& RHICmdList)
+		{
+			Fallback.ExecuteIfBound();
+		});
+	}
+}
+
+EMeshDeformerOutputBuffer UChiffonDeformerInstance::GetOutputBuffers() const
+{
+	return EMeshDeformerOutputBuffer::SkinnedMeshPosition | EMeshDeformerOutputBuffer::SkinnedMeshTangents;
+}

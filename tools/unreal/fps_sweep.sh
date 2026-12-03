@@ -30,4 +30,6 @@ for e in 0:past 1:present 2:future 3:ruins; do
   run ${n}_paddies "$k" "BugItGo -45000 25000 3000 -35 45"   # 西の棚田（上から。東の畑の座標では BugItGo が効かず、広場の近くのままだった）
   run ${n}_bird "$k" "BugItGo -95000 -62000 32000 -17 33"
 done
+# 2026-12-03: カエデが画面に映った状態（Chiffon の髪と裾が動く）。BugItGo を使わず、始めの三人称のカメラのまま
+run kaede_start "ke * SetEra 0" "stat none"
 echo DONE >> $OUT

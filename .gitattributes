@@ -37,3 +37,6 @@
 *.json text eol=lf
 *.uproject text eol=lf
 *.sh  text eol=lf
+
+# プラグインのバイナリ（Chiffon など）
+*.dll filter=lfs diff=lfs merge=lfs -text

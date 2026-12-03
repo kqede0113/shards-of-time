@@ -1,0 +1,121 @@
+#include "ChiffonSetting.h"
+#include "ChiffonDeformer.h"
+#include "ChiffonCooker.h"
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+#include "IDetailTreeNode.h"
+#include "IPropertyRowGenerator.h"
+#include "Widgets/SWidget.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FChiffonTuningPresetTest, "Chiffon.Editor.TuningPresets",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FChiffonTuningPresetTest::RunTest(const FString& Parameters)
+{
+	const auto& Presets = UChiffonCookLibrary::GetBuiltInTuningPresets();
+	if (!TestTrue(TEXT("KeepShape presets lead the menu"), Presets.Num() >= 2)) return false;
+	TestEqual(TEXT("First preset"), Presets[0].Value.Name, FString(TEXT("KeepShape1")));
+	TestEqual(TEXT("Second preset"), Presets[1].Value.Name, FString(TEXT("KeepShape2")));
+	UChiffonDeformer* Deformer = NewObject<UChiffonDeformer>();
+	UChiffonSetting* Setting = NewObject<UChiffonSetting>(Deformer);
+	TestEqual(TEXT("New settings match the default preset"), UChiffonCookLibrary::FindMatchingTuningPreset(*Setting).ToString(), Presets[0].Key.ToString());
+	TestEqual(TEXT("New cards have no skin position spring"), Setting->SkinPositionStiffness, 0.f);
+	TestEqual(TEXT("Shape iterations inherit the solver count"), Setting->ShapeIterations, -1);
+	TestEqual(TEXT("Skin position iterations inherit the solver count"), Setting->SkinPositionIterations, -1);
+	TestEqual(TEXT("New setting damping"), Setting->Damping, 0.2f);
+	TestEqual(TEXT("New card inherits substeps"), Setting->Substeps, 0);
+	TestEqual(TEXT("New solver substeps"), Deformer->Substeps, 2);
+	TestEqual(TEXT("New deformer iterations"), GetDefault<UChiffonDeformer>()->SolverIterations, 2);
+	TestEqual(TEXT("New solver shape iterations"), Deformer->ShapeIterations, 2);
+	TestEqual(TEXT("New solver skin position iterations"), Deformer->SkinPositionIterations, 2);
+	TestEqual(TEXT("New solver stretch iteration limit"), Deformer->MaxStretchIterations, 2);
+	TestEqual(TEXT("New solver uses interleaved capsule push-out"), Deformer->CapsulePushOutIterations, -1);
+	TestEqual(TEXT("New solver mesh push-out iterations"), Deformer->MeshPushOutIterations, 1);
+	UChiffonSetting* Hair = NewObject<UChiffonSetting>(Deformer);
+	Hair->Substeps = 4;
+	TArray<FVector4f> Groups;
+	Setting->AppendSolverParameters(Groups);
+	Hair->AppendSolverParameters(Groups);
+	TestEqual(TEXT("Shared solver buffer uses inherited substeps for the first card"), Groups[1].W, 2.f);
+	TestEqual(TEXT("Shared solver buffer uses overridden substeps for the second card"), Groups[3].W, 4.f);
+	Deformer->Substeps = 6;
+	TestEqual(TEXT("Inherited card follows edited solver"), Setting->GetEffectiveSubsteps(), 6);
+	TestEqual(TEXT("Overridden card keeps its own count"), Hair->GetEffectiveSubsteps(), 4);
+	UChiffonCookLibrary::ApplyTuningPreset(*Hair, Presets[0].Value);
+	TestEqual(TEXT("Preset restores substep inheritance"), Hair->GetEffectiveSubsteps(), 6);
+	Deformer->ShapeIterations = 5;
+	Deformer->SkinPositionIterations = 0;
+	TestTrue(TEXT("Card inherits independent solver defaults"), Deformer->GetSpringIterations(*Setting) == FIntPoint(5, 0));
+	Setting->SkinPositionIterations = 3;
+	TestTrue(TEXT("Card overrides only skin"), Deformer->GetSpringIterations(*Setting) == FIntPoint(5, 3));
+	Setting->ShapeIterations = 0;
+	Setting->SkinPositionIterations = -1;
+	Deformer->SkinPositionIterations = 7;
+	TestTrue(TEXT("Card can disable shape and resume inheriting skin"), Deformer->GetSpringIterations(*Setting) == FIntPoint(0, 7));
+	Setting->ShapeIterations = -1;
+	Setting->Gravity = FVector(0, 0, -980);
+	Setting->MaxDistance = 123;
+	UChiffonCookLibrary::ApplyTuningPreset(*Setting, Presets[1].Value);
+	TestTrue(TEXT("KeepShape2 applies zero gravity"), Setting->Gravity.IsZero());
+	TestEqual(TEXT("KeepShape2 restores with shape 0.8"), Setting->ShapeStiffness, 0.8f);
+	TestEqual(TEXT("KeepShape2 stretch"), Setting->Stiffness, 1.f);
+	TestEqual(TEXT("KeepShape2 bend"), Setting->BendStiffness, 1.f);
+	TestEqual(TEXT("KeepShape2 damping"), Setting->Damping, 0.2f);
+	TestEqual(TEXT("Preset keeps garment-specific max distance"), Setting->MaxDistance, 123.f);
+	TestEqual(TEXT("Applied preset matches"), UChiffonCookLibrary::FindMatchingTuningPreset(*Setting).ToString(), Presets[1].Key.ToString());
+	Setting->Gravity = FVector(1, 2, 3);
+	TestTrue(TEXT("Changing gravity makes the preset custom"), UChiffonCookLibrary::FindMatchingTuningPreset(*Setting).IsEmpty());
+	FChiffonTuningPreset Custom = Presets[1].Value;
+	Custom.ShapeIterations = 8; Custom.SkinPositionIterations = 0;
+	Custom.Gravity = FVector(4, 5, 6); Custom.Substeps = 32;
+	UChiffonCookLibrary::ApplyTuningPreset(*Setting, Custom);
+	TestEqual(TEXT("Custom shape iterations"), Setting->ShapeIterations, 8);
+	TestEqual(TEXT("Custom skin iterations"), Setting->SkinPositionIterations, 0);
+	TestTrue(TEXT("Custom gravity is applied"), Setting->Gravity.Equals(Custom.Gravity));
+	TestEqual(TEXT("Old preset substeps are limited to 16"), Setting->Substeps, 16);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FChiffonLightweightCardDetailsTest, "Chiffon.Editor.LightweightCardDetails",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FChiffonLightweightCardDetailsTest::RunTest(const FString& Parameters)
+{
+	auto* Owner = NewObject<UChiffonDeformer>();
+	auto* Card = NewObject<UChiffonSetting>(Owner);
+	Card->bSelfCollision = Card->bSelfCollisionInLightweightMode = true;
+	Card->bEdgeCollision = Card->bContinuousCollisionDetection = true;
+	auto& Properties = FModuleManager::LoadModuleChecked<FPropertyEditorModule>(TEXT("PropertyEditor"));
+	auto Rows = Properties.CreatePropertyRowGenerator(FPropertyRowGeneratorArgs());
+	Rows->SetObjects({Card});
+	const TArray<FName> StandardOnly = { TEXT("BendStiffness"), TEXT("CollisionGroups"), TEXT("BodyComponentTag"),
+		TEXT("bCollideWithBodySections"), TEXT("bContinuousCollisionDetection"), TEXT("bEdgeCollision"), TEXT("bEdgeContactsBordersOnly") };
+	const TArray<FName> BothModes = { TEXT("ShapeStiffness"), TEXT("bSelfCollision"), TEXT("bSelfCollisionInLightweightMode"), TEXT("bPhysicsAssetCollision") };
+	TMap<FName, TSharedPtr<SWidget>> Widgets;
+	TArray<TSharedRef<IDetailTreeNode>> Pending = Rows->GetRootTreeNodes();
+	while (!Pending.IsEmpty())
+	{
+		auto Node = Pending.Pop();
+		const FName Name = Node->GetNodeName();
+		if (StandardOnly.Contains(Name) || BothModes.Contains(Name))
+			Widgets.Add(Name, Node->CreateNodeWidgets().ValueWidget);
+		if (Node->GetNodeType() != EDetailNodeType::Item)
+		{
+			TArray<TSharedRef<IDetailTreeNode>> Children;
+			Node->GetChildren(Children, true);
+			Pending.Append(Children);
+		}
+	}
+	if (!TestEqual(TEXT("All card controls are present"), Widgets.Num(), StandardOnly.Num() + BothModes.Num())) return false;
+	for (bool bLightweight : {false, true, false})
+	{
+		Owner->bLightweightMode = bLightweight;
+		for (const auto& Pair : Widgets)
+		{
+			if (!TestTrue(*Pair.Key.ToString(), Pair.Value.IsValid())) return false;
+			Pair.Value->UpdateAllAttributes();
+			TestEqual(*Pair.Key.ToString(), Pair.Value->IsEnabled(), !bLightweight || BothModes.Contains(Pair.Key));
+		}
+	}
+	return !HasAnyErrors();
+}
+#endif

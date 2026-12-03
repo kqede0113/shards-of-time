@@ -1,0 +1,110 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Animation/MeshDeformerInstance.h"
+#include "PrimitiveComponentId.h"
+#include "ChiffonDeformerInstance.generated.h"
+
+/** Most recent half-second window of this preview character's complete Chiffon GPU work. */
+struct FChiffonPreviewPerformance
+{
+	double AverageMs = 0;
+	double PeakMs = 0;
+	double UpdatedAt = 0;
+	uint32 Particles = 0;
+	uint32 OriginalParticles = 0;
+	uint32 Samples = 0;
+	bool bSupported = true;
+	double GraphicsBusyMs = 0, ComputeBusyMs = 0;
+	double GraphicsWaitMs = 0, ComputeWaitMs = 0;
+	double CpuSolveMs = 0, RenderWaitMs = 0;
+	FName Solver;
+	bool bAsync = false;
+};
+
+#if WITH_EDITOR
+struct FChiffonPreviewFrame
+{
+	uint64 Frame = 0;
+	int32 ComparisonStep = INDEX_NONE;
+	uint64 ComparisonRun = 0;
+	double ClothMs = -1, GraphicsWait = -1, ComputeWait = -1, CpuMs = -1, RenderWait = -1;
+	FName Solver;
+	bool bAsync = false, bReplayed = false;
+};
+
+// A measured live sequence and two replays of the exact same rendered positions and tangents.
+inline constexpr int32 ChiffonComparisonLength = 64;
+#endif
+
+struct FChiffonFrameBindings;
+struct FChiffonRenderState;
+struct FChiffonInstanceData;
+class USkinnedMeshComponent;
+class UChiffonDeformer;
+
+UCLASS()
+class CHIFFON_API UChiffonDeformerInstanceSettings : public UMeshDeformerInstanceSettings
+{
+	GENERATED_BODY()
+};
+
+UCLASS(Transient)
+class CHIFFON_API UChiffonDeformerInstance : public UMeshDeformerInstance
+{
+	GENERATED_BODY()
+
+public:
+	void Initialize(USkinnedMeshComponent* Component, UChiffonDeformer* Deformer);
+#if WITH_EDITOR
+	void SetCollectPreviewPerformance(bool bEnabled) { bCollectPreviewPerformance = bEnabled; }
+	FChiffonPreviewPerformance GetPreviewPerformance() const;
+	void TakePreviewFrames(TArray<FChiffonPreviewFrame>& Out);
+	void SetPreviewComparison(uint64 Run, int32 Step)
+	{
+		ComparisonRun = Run; ComparisonStep = Step; ComparisonFrame = GFrameCounter;
+	}
+#endif
+	UFUNCTION(BlueprintPure, Category="Chiffon")
+	FString GetExecutionStatus() const;
+
+	UChiffonDeformer* GetSourceDeformer() const;
+	virtual void AllocateResources() override;
+	virtual void ReleaseResources() override;
+	virtual void BeginDestroy() override;
+	virtual void EnqueueWork(const FEnqueueWorkDesc& InDesc) override;
+	virtual EMeshDeformerOutputBuffer GetOutputBuffers() const override;
+	virtual UMeshDeformerInstance* GetInstanceForSourceDeformer() override { return this; }
+
+#if WITH_EDITORONLY_DATA
+	virtual bool RequestReadbackDeformerGeometry(TUniquePtr<FMeshDeformerGeometryReadbackRequest> InRequest) override { return false; }
+#endif
+
+private:
+#if WITH_EDITOR
+	uint64 ComparisonRun = 0, ComparisonFrame = MAX_uint64;
+	int32 ComparisonStep = INDEX_NONE;
+	bool bCollectPreviewPerformance = false;
+	FDelegateHandle FrameProbeHandle;
+	TSharedPtr<const struct FProbeSkinSource> ProbeSkinCache;
+	uint64 ProbePoseSerial = 0;
+	bool bValidateEarly = false;
+	uint64 ValidationPoseQpc = 0;
+	void OnProbeBonesFinalized();
+#endif
+	TSharedPtr<struct FChiffonCpuContext> CpuContext;
+	FDelegateHandle EarlyPoseHandle;
+	uint64 EarlyPoseSerial = 0;
+	void OnBonesFinalized();
+	float GetUpdateDelta(const UWorld* World) const;
+	TSharedPtr<FChiffonFrameBindings> FrameBindings;
+	FPrimitiveComponentId ComponentId;
+	TWeakObjectPtr<USkinnedMeshComponent> SourceComponent;
+	TWeakObjectPtr<UChiffonDeformer> SourceDeformer;
+	TSharedPtr<const FChiffonInstanceData, ESPMode::ThreadSafe> SimulationInput;
+	TSharedPtr<FChiffonRenderState, ESPMode::ThreadSafe> RenderState;
+	/** World time and frame of the previous update, so frames that skip EnqueueWork still advance the simulation. */
+	double LastUpdateTime = -1.0;
+	float LastUpdateDelta = 0.f;
+	uint64 LastUpdateFrame = 0;
+};

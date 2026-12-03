@@ -1,0 +1,644 @@
+#include "ChiffonSimulation.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+#include "ChiffonDeformer.h"
+#include "ChiffonSetting.h"
+#include "ChiffonFrameBindings.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "HAL/IConsoleManager.h"
+#include "Misc/AutomationTest.h"
+#include "Misc/CommandLine.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Parse.h"
+#include "RenderGraphBuilder.h"
+#include "RenderGraphUtils.h"
+#include "RenderingThread.h"
+#include "RHICommandList.h"
+#include <cmath>
+
+namespace
+{
+// Two triangulated strips with real dihedral constraints, partial pins and different groups.
+TSharedPtr<FChiffonSimulationData, ESPMode::ThreadSafe> MakeOptimizationMesh(int32 Side)
+{
+	auto Data = MakeShared<FChiffonSimulationData, ESPMode::ThreadSafe>();
+	Data->Name = TEXT("OptimizationMesh");
+	Data->NumGroups = 2;
+	struct FEdge { uint32 A, B; TArray<uint32> Opposite; };
+	TMap<uint64, FEdge> Edges;
+	for (uint32 Group = 0; Group < 2; ++Group)
+	{
+		const uint32 Base = Data->Particles.Num();
+		for (int32 Y = 0; Y < Side; ++Y) for (int32 X = 0; X < Side; ++X)
+		{
+			const uint32 P = Data->Particles.Num();
+			Data->RestPositions.Emplace(Group * 100.f + X * 0.5f, 0, -Y * 0.5f);
+			const float Mask = Y == 0 ? 0.f : Y == 1 ? 0.5f : 1.f;
+			uint32 Bits; FMemory::Memcpy(&Bits, &Mask, sizeof(Bits));
+			Data->Particles.Add({ P, Group, Bits, Bits });
+			Data->RenderToParticle.Add(P);
+			Data->Tethers.Emplace(-1, 0);
+		}
+		auto Face = [&](uint32 A, uint32 B, uint32 C)
+		{
+			Data->Faces.Add({ A, B, C, Group + 1 });
+			Data->FaceEdges.Add(0);
+			const uint32 V[] = { A, B, C };
+			for (int32 K = 0; K < 3; ++K)
+			{
+				const uint32 Low = FMath::Min(V[K], V[(K + 1) % 3]), High = FMath::Max(V[K], V[(K + 1) % 3]);
+				FEdge& E = Edges.FindOrAdd((uint64(Low) << 32) | High);
+				E.A = Low; E.B = High; E.Opposite.Add(V[(K + 2) % 3]);
+			}
+		};
+		for (int32 Y = 0; Y + 1 < Side; ++Y) for (int32 X = 0; X + 1 < Side; ++X)
+		{
+			const uint32 A = Base + Y * Side + X;
+			Face(A, A + 1, A + Side); Face(A + 1, A + Side + 1, A + Side);
+		}
+	}
+	TArray<uint64> Keys; Edges.GetKeys(Keys); Keys.Sort();
+	TArray<FChiffonGPUConstraint> Distances, Bends;
+	for (uint64 Key : Keys)
+	{
+		const FEdge& E = Edges[Key];
+		Distances.Add({ { E.A, E.B, 0, 0 }, FVector4f(FVector3f::Distance(Data->RestPositions[E.A], Data->RestPositions[E.B]), 0, 0, 0) });
+		if (E.Opposite.Num() == 2) Bends.Add({ { E.A, E.B, E.Opposite[0], E.Opposite[1] }, FVector4f(0, 1, 0, 0) });
+	}
+	auto Color = [&](const TArray<FChiffonGPUConstraint>& Constraints, int32 Corners)
+	{
+		TArray<TSet<int32>> Used; Used.SetNum(Data->Particles.Num());
+		TArray<TArray<FChiffonGPUConstraint>> Colors;
+		for (const auto& C : Constraints)
+		{
+			const uint32 V[] = { C.Indices.X, C.Indices.Y, C.Indices.Z, C.Indices.W };
+			int32 ColorIndex = 0;
+			for (;; ++ColorIndex)
+			{
+				bool bConflict = false;
+				for (int32 K = 0; K < Corners; ++K) bConflict |= Used[V[K]].Contains(ColorIndex);
+				if (!bConflict) break;
+			}
+			if (Colors.Num() <= ColorIndex) Colors.SetNum(ColorIndex + 1);
+			Colors[ColorIndex].Add(C);
+			for (int32 K = 0; K < Corners; ++K) Used[V[K]].Add(ColorIndex);
+		}
+		for (const auto& List : Colors)
+		{
+			Data->ColorRanges.Emplace(Data->Constraints.Num(), List.Num());
+			Data->Constraints.Append(List);
+		}
+	};
+	Color(Distances, 2); Data->NumDistanceColors = Data->ColorRanges.Num(); Color(Bends, 4);
+	TArray<TArray<uint32>> Adjacency; Adjacency.SetNum(Data->Particles.Num());
+	for (int32 C = 0; C < Data->Constraints.Num(); ++C)
+	{
+		const auto& Constraint = Data->Constraints[C];
+		const uint32 V[] = { Constraint.Indices.X, Constraint.Indices.Y, Constraint.Indices.Z, Constraint.Indices.W };
+		for (int32 K = 0; K < (Constraint.Rest.Y > 0 ? 4 : 2); ++K) Adjacency[V[K]].Add(C * 4 + K);
+	}
+	for (const auto& List : Adjacency)
+	{
+		Data->AdjacencyRanges.Add({ uint32(Data->Adjacency.Num()), uint32(List.Num()), 0, 0 });
+		Data->Adjacency.Append(List);
+	}
+	// A UV seam duplicate checks that render scatter remains unchanged.
+	Data->RenderToParticle.Add(Side + 1);
+	return Data;
+}
+
+struct FOptimizationRun
+{
+	TArray<TArray<FVector4f>> Particles;
+	TArray<TArray<FVector3f>> Render;
+	TArray<double> Times;
+	bool bOK = true;
+};
+
+enum class ELightweightTest { Standard, Lightweight, SwitchMode, SwitchReference };
+
+FOptimizationRun RunOptimizationMesh(TSharedPtr<const FChiffonSimulationData, ESPMode::ThreadSafe> Data,
+	int32 Mode, bool bColored, int32 Scenario, int32 Frames, bool bReadback, int32 Fuse = 0, bool bTethers = false, bool bPerturb = false,
+	const TArray<FIntPoint>& SpringIterations = {}, ELightweightTest Lightweight = ELightweightTest::Standard) // Fuse: chiffon.FuseMask, 0 reference passes; bPerturb moves gravity and shape stiffness by one ulp
+{
+	TGuardConsoleVariable<int32> FusePasses(TEXT("chiffon.FusePasses"), Fuse != 0 ? 1 : 0, ECVF_SetByConsole);
+	TGuardConsoleVariable<int32> FuseMask(TEXT("chiffon.FuseMask"), Fuse != 0 ? Fuse : 15, ECVF_SetByConsole);
+	TGuardConsoleVariable<int32> Shape(TEXT("chiffon.CompactShape"), Mode == 4 ? 1 : Mode & 1, ECVF_SetByConsole);
+	TGuardConsoleVariable<int32> Early(TEXT("chiffon.EarlyStiffness"), Mode == 4 ? -1 : (Mode >> 1) & 1, ECVF_SetByConsole);
+	TGuardConsoleVariable<int32> Solver(TEXT("chiffon.SolverMode"), bColored ? 1 : 0, ECVF_SetByConsole);
+	TGuardConsoleVariable<int32> Tethers(TEXT("chiffon.Tethers"), -1, ECVF_SetByConsole);
+	TGuardConsoleVariable<int32> Simulate(TEXT("chiffon.Simulate"), 1, ECVF_SetByConsole);
+	TGuardConsoleVariable<int32> Collision(TEXT("chiffon.Collision"), -1, ECVF_SetByConsole);
+	FOptimizationRun Result;
+	ENQUEUE_RENDER_COMMAND(ChiffonOptimizationTest)([&](FRHICommandListImmediate& RHICmdList)
+	{
+		FChiffonFrame Frame;
+		Frame.SpringIterations = SpringIterations;
+		Frame.Iterations = 4; Frame.bColored = bColored; Frame.SolverGroups = { FVector4f(0, 0, -980, 0.05f), FVector4f(0.9f, 0.2f, 30, 4),
+		FVector4f(0, 0, -980, 0.05f), FVector4f(0.7f, 0, 30, 2) };
+		Frame.MotionGroups = { FVector4f(1, 0, 0, 1), FVector4f(1, 0, 1, 1) };
+		Frame.ShapeStiffness = { 0.6f, 0.35f }; Frame.TetherSlack = { 0.05f, -1.f };
+		Frame.Thickness = { 0.2f, 0.2f }; Frame.EdgeContacts = { 0, 0 };
+		Frame.CollisionRules.Init(0, 8);
+		Frame.Capsules = { FVector4f(2, 0, -3, 1), FVector4f(2, 0, -3, 0), FVector4f(102, 0, -3, 1), FVector4f(102, 0, -3, 0) };
+		if (bPerturb) Frame.SolverGroups[0].Z = std::nextafter(Frame.SolverGroups[0].Z, 0.f);
+		FChiffonSimulationState State;
+		const uint32 Count = Data->Particles.Num(), RenderCount = Data->RenderToParticle.Num();
+		TSharedPtr<FChiffonSimulationData, ESPMode::ThreadSafe> Tethered;
+		if (bTethers)
+		{
+			// Group 0 hangs from the half-pinned second row: anchors move, so the read order of the anchor matters.
+			Tethered = MakeShared<FChiffonSimulationData, ESPMode::ThreadSafe>(*Data);
+			const int32 Side = FMath::RoundToInt(FMath::Sqrt(float(Count / 2)));
+			for (int32 P = 2 * Side; P < Side * Side; ++P)
+			{
+				const int32 Anchor = Side + P % Side;
+				const float Length = FVector3f::Distance(Data->RestPositions[P], Data->RestPositions[Anchor]);
+				uint32 Bits; FMemory::Memcpy(&Bits, &Length, sizeof(Bits));
+				Tethered->Tethers[P] = FIntPoint(Anchor, int32(Bits));
+			}
+			Data = Tethered;
+		}
+		auto Pool = RHICreateRenderQueryPool(RQT_AbsoluteTime, Frames * 2);
+		TArray<FRHIPooledRenderQuery> Queries;
+		TArray<TUniquePtr<FRHIGPUBufferReadback>> Readbacks, RenderReadbacks;
+		for (int32 Tick = 0; Tick < Frames; ++Tick)
+		{
+			// Log one warmed-up dispatch count per benchmark run.
+			if (!bReadback && Tick == 15)
+				State.DispatchLogRequest = INDEX_NONE;
+			const bool bSwitchInterval = Tick >= Frames / 3 && Tick < 2 * Frames / 3;
+			Frame.bLightweightMode = Lightweight == ELightweightTest::Lightweight ||
+				(Lightweight == ELightweightTest::SwitchMode && bSwitchInterval);
+			if (Lightweight == ELightweightTest::SwitchMode || Lightweight == ELightweightTest::SwitchReference)
+			{
+				// The explicit reference disables exactly the constraints skipped by the profile.
+				Frame.SolverGroups[1].Y = Lightweight == ELightweightTest::SwitchReference && bSwitchInterval ? 0.f : 0.2f;
+				Frame.bTriangleCollision = bSwitchInterval;
+				Frame.CollisionRules[1] = Frame.bTriangleCollision;
+			}
+			if (Scenario == 1) { Frame.SolverGroups[1].Y = 0; Frame.SolverGroups[3].Y = 0; }
+			if (Scenario == 2)
+			{
+				// Live settings toggle both zero stiffness and kinematic endpoints without a reset.
+				Frame.SolverGroups[1].X = Tick % 24 < 12 ? 0 : 0.9f;
+				Frame.SolverGroups[1].Y = Tick % 20 < 10 ? 0 : 0.2f;
+				Frame.SolverGroups[3].Y = Tick % 18 < 9 ? 0.3f : 0;
+				Frame.ShapeStiffness[0] = Tick < 12 ? 0 : Tick < 24 ? 1 : 0.6f;
+				Frame.ShapeStiffness[1] = Tick >= 36 && Tick < 48 ? 1 : 0.35f;
+				Frame.SolverGroups[1].W = Tick < 30 ? 1 : 4;
+			}
+			TArray<FVector4f> Skin;
+			for (int32 V = 0; V < int32(RenderCount); ++V)
+			{
+				const uint32 P = Data->RenderToParticle[V];
+				FVector3f X = Data->RestPositions[P];
+				X.Y = 2.f * FMath::Sin(Tick * 0.11f) + 0.4f * FMath::Sin(X.Z * 0.3f + Tick * 0.17f);
+				X.X += FMath::Sin(Tick * 0.13f);
+				Skin.Emplace(X, 1);
+			}
+			FRDGBuilder GraphBuilder(RHICmdList);
+			auto* Targets = CreateStructuredBuffer(GraphBuilder, TEXT("Optimization.Skin"), sizeof(FVector4f), Skin.Num(), Skin.GetData(), Skin.Num() * sizeof(FVector4f));
+			auto* Output = GraphBuilder.CreateBuffer(FRDGBufferDesc::CreateBufferDesc(4, RenderCount * 3), TEXT("Optimization.Output"));
+			GraphBuilder.ConvertToExternalBuffer(Output);
+			auto* Tangents = GraphBuilder.CreateBuffer(FRDGBufferDesc::CreateBufferDesc(8, RenderCount * 2), TEXT("Optimization.Tangents"));
+			Queries.Add(Pool->AllocateQuery()); Queries.Add(Pool->AllocateQuery());
+			FRHIRenderQuery* Begin = Queries[2 * Tick].GetQuery(); FRHIRenderQuery* End = Queries[2 * Tick + 1].GetQuery();
+			GraphBuilder.AddPass(RDG_EVENT_NAME("Optimization.Begin"), ERDGPassFlags::None, [Begin](FRHICommandList& Cmd) { Cmd.EndRenderQuery(Begin); });
+			State.LastFrame = MAX_uint64;
+			const float Dt = Scenario == 2 && Tick % 8 < 2 ? 1.f / 120.f : Scenario == 2 && Tick % 8 == 2 ? 1.f / 30.f : 1.f / 60.f;
+			Frame.SkinPositionRanges.Reset();
+			for (float Shape : Frame.ShapeStiffness) Frame.SkinPositionRanges.Emplace(Shape, Shape);
+			const TArray<float> Shapes = Frame.ShapeStiffness;
+			if (bPerturb) for (float& Shape : Frame.ShapeStiffness) if (Shape > 0 && Shape < 1) Shape = std::nextafter(Shape, 1.f);
+			AddChiffonSimulationPasses(GraphBuilder, ERHIFeatureLevel::SM6, State, Data, Targets, Output, Tangents, nullptr, Dt, Tick == 0, Frame);
+			Frame.ShapeStiffness = Shapes;
+			GraphBuilder.AddPass(RDG_EVENT_NAME("Optimization.End"), ERDGPassFlags::None, [End](FRHICommandList& Cmd) { Cmd.EndRenderQuery(End); });
+			if (bReadback)
+			{
+				auto Readback = MakeUnique<FRHIGPUBufferReadback>(TEXT("Optimization.Particles"));
+				AddEnqueueCopyPass(GraphBuilder, Readback.Get(), GraphBuilder.RegisterExternalBuffer(State.Positions), Count * sizeof(FVector4f));
+				Readbacks.Add(MoveTemp(Readback));
+				auto RenderReadback = MakeUnique<FRHIGPUBufferReadback>(TEXT("Optimization.Render"));
+				AddEnqueueCopyPass(GraphBuilder, RenderReadback.Get(), Output, RenderCount * 3 * sizeof(float));
+				RenderReadbacks.Add(MoveTemp(RenderReadback));
+			}
+			GraphBuilder.Execute();
+		}
+		RHICmdList.SubmitAndBlockUntilGPUIdle();
+		for (int32 Tick = 0; Tick < Frames; ++Tick)
+		{
+			uint64 Begin = 0, End = 0;
+			Result.bOK &= RHIGetRenderQueryResult(Queries[2 * Tick].GetQuery(), Begin, true) && RHIGetRenderQueryResult(Queries[2 * Tick + 1].GetQuery(), End, true) && End >= Begin;
+			if (!Result.bOK) break;
+			Result.Times.Add(double(End - Begin) / 1000.0);
+			if (bReadback)
+			{
+				if (!Readbacks[Tick]->IsReady() || !RenderReadbacks[Tick]->IsReady()) { Result.bOK = false; break; }
+				const auto* P = static_cast<const FVector4f*>(Readbacks[Tick]->Lock(Count * sizeof(FVector4f)));
+				Result.Particles.AddDefaulted_GetRef().Append(P, Count); Readbacks[Tick]->Unlock();
+				const auto* R = static_cast<const float*>(RenderReadbacks[Tick]->Lock(RenderCount * 3 * sizeof(float)));
+				auto& Render = Result.Render.AddDefaulted_GetRef();
+				for (uint32 V = 0; V < RenderCount; ++V) Render.Emplace(R[3 * V], R[3 * V + 1], R[3 * V + 2]);
+				RenderReadbacks[Tick]->Unlock();
+			}
+		}
+	});
+	FlushRenderingCommands();
+	return Result;
+}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FChiffonStepClockTest, "Chiffon.Solver.AdaptiveStepClock", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FChiffonStepClockTest::RunTest(const FString& Parameters)
+{
+	TestEqual(TEXT("Default update limit"), GetDefault<UChiffonDeformer>()->MaxUpdatesPerFrame, 1);
+	FChiffonFrameUpdateBudget LegacyBudget;
+	FChiffonStepClock LegacyClock;
+	TestEqual(TEXT("Old limit of eight grants four updates"), LegacyBudget.Advance(LegacyClock, .25f, 8).Count, 4);
+	TestEqual(TEXT("Old limit cannot grant more work in the same frame"), LegacyBudget.Advance(LegacyClock, .25f, 8).Count, 0);
+	for (int32 Rate : {30, 55, 60, 90, 120})
+	{
+		FChiffonStepClock Clock;
+		int32 Updates = 0;
+		double Simulated = 0;
+		for (int32 Frame = 0; Frame < Rate * 4; ++Frame)
+		{
+			const auto Plan = Clock.Advance(1.f / Rate, Rate == 30 ? 2 : 1);
+			Updates += Plan.Count;
+			Simulated += Plan.Step * Plan.Count;
+			TestTrue(TEXT("Update budget"), Plan.Count <= (Rate == 30 ? 2 : 1));
+			TestTrue(TEXT("Safe dt"), Plan.Step > 0 && Plan.Step <= .020001f);
+		}
+		TestEqual(TEXT("Updates over four seconds"), Updates, (Rate == 55 ? 55 : 60) * 4);
+		TestTrue(TEXT("Elapsed time conserved"), FMath::Abs(Simulated + Clock.Remainder - 4.) < 1.e-5);
+	}
+
+	FChiffonStepClock Clock;
+	for (int32 I = 0; I < 32; ++I)
+	{
+		const auto Plan = Clock.Advance(I % 2 ? .01683f : .01650f, 1);
+		TestEqual(TEXT("Jitter uses the nominal tick"), Plan.Step, 1.f / 60);
+	}
+	FChiffonStepClock Transition;
+	Transition.Advance(1.f / 120, 2);
+	const auto Slower = Transition.Advance(1.f / 55, 2);
+	TestEqual(TEXT("Partial fast frame does not force a second tick at 55 FPS"), Slower.Count, 1);
+	TestTrue(TEXT("Transition retains unconsumed time"), Slower.Remainder > 0.0);
+	FChiffonFrameUpdateBudget SharedBudget;
+	FChiffonStepClock EarlyClock, ReplacementClock;
+	TestEqual(TEXT("Early pose spends one update"), SharedBudget.Advance(EarlyClock, 1.f / 60, 2).Count, 1);
+	TestEqual(TEXT("Replacement pose gets the remaining update"), SharedBudget.Advance(ReplacementClock, 1.f / 30, 2).Count, 1);
+	TestEqual(TEXT("Repeated work cannot exceed the same frame budget"), SharedBudget.Advance(ReplacementClock, 1.f / 60, 2).Count, 0);
+	const auto Hitch = Clock.Advance(.25f, 1);
+	TestEqual(TEXT("Hitch respects one update"), Hitch.Count, 1);
+	TestEqual(TEXT("Hitch clamps dt"), Hitch.Step, .020f);
+	TestEqual(TEXT("Current pose reached"), Hitch.PoseFraction(1), 1.f);
+	TestEqual(TEXT("No extra update without elapsed time"), Clock.Advance(0, 1).Count, 0);
+	const auto Next = Clock.Advance(1.f / 60, 1);
+	TestEqual(TEXT("No backlog after the hitch"), Next.Step, 1.f / 60);
+	TestTrue(TEXT("Verlet velocity adapts to the new dt"), FMath::IsNearlyEqual(Next.FirstVelocityScale, Next.Step / Hitch.Step));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FChiffonSpringIterationsTest, "Chiffon.Solver.SpringIterations", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FChiffonSpringIterationsTest::RunTest(const FString& Parameters)
+{
+	if (!IsFeatureLevelSupported(GMaxRHIShaderPlatform, ERHIFeatureLevel::SM6)) { AddError(TEXT("Requires an SM6 GPU.")); return false; }
+	const auto Data = MakeOptimizationMesh(5);
+	constexpr int32 Frames = 12;
+	for (bool bColored : { false, true })
+	{
+		for (int32 Fuse : { 0, 1 })
+		{
+			auto Run = [&](FIntPoint FirstCard)
+			{
+				return RunOptimizationMesh(Data, 0, bColored, 0, Frames, true, Fuse, false, false, { FirstCard, FIntPoint(1, 1) });
+			};
+			const auto Reference = Run(FIntPoint(1, 1));
+			if (!TestTrue(TEXT("Reference budget readback"), Reference.bOK && Reference.Particles.Num() == Frames)) return false;
+			for (FIntPoint Counts : { FIntPoint(8, 1), FIntPoint(1, 8) })
+			{
+				const auto Changed = Run(Counts);
+				if (!TestTrue(TEXT("Separate budget readback"), Changed.bOK && Changed.Particles.Num() == Frames)) return false;
+				float MaxChange[2] = {};
+				for (int32 Tick = 0; Tick < Frames; ++Tick)
+					for (int32 P = 0; P < Data->Particles.Num(); ++P)
+					{
+						const uint32 Group = Data->Particles[P].Y;
+						const float Delta = FVector3f(Changed.Particles[Tick][P] - Reference.Particles[Tick][P]).Size();
+						MaxChange[Group] = FMath::Max(MaxChange[Group], Delta);
+					}
+				TestTrue(TEXT("Increasing either spring budget changes the selected card"), MaxChange[0] > 1.e-5f);
+				TestTrue(TEXT("The other card keeps its own budget"), MaxChange[1] < 1.e-5f);
+			}
+		}
+	}
+	return !HasAnyErrors();
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FChiffonSolverOptimizationTest, "Chiffon.Solver.OptimizationEquivalence", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FChiffonSolverOptimizationTest::RunTest(const FString& Parameters)
+{
+	if (!IsFeatureLevelSupported(GMaxRHIShaderPlatform, ERHIFeatureLevel::SM6)) { AddError(TEXT("Requires an SM6 GPU.")); return false; }
+	const auto Data = MakeOptimizationMesh(9);
+	for (bool bColored : { false, true }) for (int32 Scenario : { 0, 1, 2 })
+	{
+		const auto Reference = RunOptimizationMesh(Data, 0, bColored, Scenario, 72, true);
+		if (!TestTrue(TEXT("Reference readback completes"), Reference.bOK && Reference.Particles.Num() == 72)) return false;
+		for (int32 Mode : { 1, 2, 3, 4 })
+		{
+			const auto Optimized = RunOptimizationMesh(Data, Mode, bColored, Scenario, 72, true);
+			if (!TestTrue(TEXT("Optimized readback completes"), Optimized.bOK && Optimized.Particles.Num() == 72)) return false;
+			float MaxParticle = 0, MaxRender = 0, MaxSeam = 0;
+			for (int32 T = 0; T < 72; ++T)
+			{
+				for (int32 P = 0; P < Data->Particles.Num(); ++P)
+				{
+					const auto& A = Reference.Particles[T][P]; const auto& B = Optimized.Particles[T][P];
+					if (!TestTrue(TEXT("Finite particles"), !A.ContainsNaN() && !B.ContainsNaN())) return false;
+					MaxParticle = FMath::Max(MaxParticle, FVector3f(A - B).Size());
+				}
+				for (int32 V = 0; V < Data->RenderToParticle.Num(); ++V)
+				{
+					const auto& A = Reference.Render[T][V]; const auto& B = Optimized.Render[T][V];
+					if (!TestTrue(TEXT("Finite render output"), !A.ContainsNaN() && !B.ContainsNaN())) return false;
+					MaxRender = FMath::Max(MaxRender, FVector3f(A - B).Size());
+				}
+				MaxSeam = FMath::Max(MaxSeam, FVector3f::Distance(Optimized.Render[T].Last(), Optimized.Render[T][10]));
+			}
+			AddInfo(FString::Printf(TEXT("Optimization colored=%d scenario=%d mode=%d particleCm=%.9f renderCm=%.9f seamCm=%.9f"), bColored, Scenario, Mode, MaxParticle, MaxRender, MaxSeam));
+			TestTrue(TEXT("Particle and render motion agree within 0.01 mm"), MaxParticle < 0.001f && MaxRender < 0.001f);
+			TestTrue(TEXT("Welded seam remains exact"), MaxSeam == 0);
+		}
+	}
+	return !HasAnyErrors();
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FChiffonLightweightSelfCollisionTest, "Chiffon.Solver.LightweightSelfCollision", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FChiffonLightweightSelfCollisionTest::RunTest(const FString& Parameters)
+{
+	auto* Mesh = NewObject<USkeletalMeshComponent>();
+	auto* Owner = NewObject<UChiffonDeformer>();
+	auto* Hair = NewObject<UChiffonSetting>(Owner);
+	auto* Jacket = NewObject<UChiffonSetting>(Owner);
+	Owner->Settings = { Hair, Jacket };
+	Owner->bAllowUnsimulatedMeshCollision = true;
+	for (UChiffonSetting* Card : Owner->Settings)
+	{
+		Card->bSelfCollision = Card->bCollideWithBodySections = true;
+		Card->bContinuousCollisionDetection = Card->bEdgeCollision = true;
+		Card->bEdgeContactsBordersOnly = false;
+	}
+	Hair->CollisionGroups.Add(1);
+	Jacket->CollisionGroups.Add(0);
+	Owner->bLightweightMode = true;
+	FChiffonFrameBindings Bindings;
+	TestFalse(TEXT("No mesh passes without an opt-in"), Bindings.Capture(*Mesh, *Owner).bTriangleCollision);
+	Jacket->bSelfCollisionInLightweightMode = true;
+	const FChiffonFrame Light = Bindings.Capture(*Mesh, *Owner);
+	TestTrue(TEXT("One opt-in enables shared mesh passes"), Light.bTriangleCollision);
+	TestTrue(TEXT("Only jacket sees itself"), Light.CollisionRules == TArray<uint32>({0,0,0,0, 0,0,1,0}));
+	TestTrue(TEXT("No lightweight card runs edge contacts or CCD, including the opted-in jacket"), Light.EdgeContacts == TArray<uint32>({0,0}) && Light.ContinuousContacts == Light.EdgeContacts);
+	Jacket->bSelfCollision = false;
+	TestFalse(TEXT("Self Collision must also be enabled"), Bindings.Capture(*Mesh, *Owner).bTriangleCollision);
+	Jacket->bSelfCollision = true;
+	Jacket->Mode = EChiffonCardMode::Follow;
+	TestFalse(TEXT("Follower cannot request mesh passes"), Bindings.Capture(*Mesh, *Owner).bTriangleCollision);
+	Jacket->Mode = EChiffonCardMode::Simulate;
+	Owner->bLightweightMode = false;
+	const FChiffonFrame Standard = Bindings.Capture(*Mesh, *Owner);
+	TestTrue(TEXT("Standard mode restores per-card edge contacts and CCD"), Standard.EdgeContacts == TArray<uint32>({1,1}) && Standard.ContinuousContacts == Standard.EdgeContacts);
+	TestTrue(TEXT("Standard mode restores body and other-card rules"), Standard.CollisionRules == TArray<uint32>({1,1,1,0, 1,1,1,0}));
+	return !HasAnyErrors();
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FChiffonLightweightModeTest, "Chiffon.Solver.LightweightMode", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FChiffonLightweightModeTest::RunTest(const FString& Parameters)
+{
+	const auto* Defaults = GetDefault<UChiffonDeformer>();
+	TestTrue(TEXT("Lightweight mode by default"), Defaults->bLightweightMode);
+	TestFalse(TEXT("Self collision in lightweight mode requires a card opt-in"), GetDefault<UChiffonSetting>()->bSelfCollisionInLightweightMode);
+	TestTrue(TEXT("New cards limit stretch"), GetDefault<UChiffonSetting>()->bUseTethers);
+	TestEqual(TEXT("Default stretch allowance"), GetDefault<UChiffonSetting>()->MaxStretch, 0.f);
+	TestTrue(TEXT("Default stretch correction is active"), Defaults->bCoarseToFineStretch && Defaults->MaxStretchIterations > 0);
+	const auto Data = MakeOptimizationMesh(9);
+	for (bool bColored : {false, true}) for (int32 Fuse : {0, 15})
+	{
+		const auto Reference = RunOptimizationMesh(Data, 4, bColored, 0, 36, true, Fuse, true, false, {}, ELightweightTest::SwitchReference);
+		const auto Actual = RunOptimizationMesh(Data, 4, bColored, 0, 36, true, Fuse, true, false, {}, ELightweightTest::SwitchMode);
+		if (!TestTrue(TEXT("GPU readbacks complete"), Reference.bOK && Actual.bOK && Actual.Render.Num() == 36 && Reference.Render.Num() == 36)) return false;
+		for (int32 Tick = 0; Tick < 36; ++Tick)
+		{
+			for (int32 V = 0; V < Data->RenderToParticle.Num(); ++V)
+				if (!TestTrue(TEXT("Switching preserves motion and active constraints"), Actual.Render[Tick][V].Equals(Reference.Render[Tick][V], 0.001f))) return false;
+		}
+	}
+	if (FParse::Param(FCommandLine::Get(), TEXT("ChiffonLightweightBenchmark")))
+	{
+		const auto Large = MakeOptimizationMesh(71);
+		TArray<double> Times[2];
+		for (int32 Mode : {0, 1, 1, 0})
+		{
+			const auto Run = RunOptimizationMesh(Large, 4, false, 0, 48, false, 15, true, false, {},
+				Mode ? ELightweightTest::Lightweight : ELightweightTest::Standard);
+			if (!TestTrue(TEXT("Benchmark completed"), Run.bOK && Run.Times.Num() == 48)) return false;
+			Times[Mode].Append(Run.Times.GetData() + 16, 32);
+		}
+		for (int32 Mode = 0; Mode < 2; ++Mode)
+		{
+			Times[Mode].Sort();
+			AddInfo(FString::Printf(TEXT("Lightweight=%d particles=%d GPU median=%.4f ms p95=%.4f ms samples=%d"), Mode,
+				Large->Particles.Num(), Times[Mode][32], Times[Mode][60], Times[Mode].Num()));
+		}
+	}
+	return !HasAnyErrors();
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FChiffonSolverOptimizationBenchmark, "Chiffon.Solver.OptimizationBenchmark", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FChiffonSolverOptimizationBenchmark::RunTest(const FString& Parameters)
+{
+	FString Path;
+	if (!FParse::Value(FCommandLine::Get(), TEXT("ChiffonOptimizationCSV="), Path)) { AddInfo(TEXT("No benchmark output requested; skipped.")); return true; }
+	if (!IsFeatureLevelSupported(GMaxRHIShaderPlatform, ERHIFeatureLevel::SM6)) { AddError(TEXT("Requires an SM6 GPU.")); return false; }
+	FString CSV(TEXT("side,particles,scenario,round,mode,frame,gpu_ms\n"));
+	for (int32 Side : { 18, 71 })
+	{
+		const auto Data = MakeOptimizationMesh(Side);
+		for (int32 Scenario : { 0, 1 })
+		{
+			TArray<double> Times[5];
+			for (int32 Round = 0; Round < 4; ++Round) for (int32 Slot = 0; Slot < 5; ++Slot)
+			{
+				const int32 Mode = Round % 2 ? 4 - Slot : Slot;
+				const auto Run = RunOptimizationMesh(Data, Mode, false, Scenario, 48, false);
+				if (!TestTrue(TEXT("Benchmark queries complete"), Run.bOK && Run.Times.Num() == 48)) return false;
+				for (int32 T = 16; T < 48; ++T)
+				{
+					Times[Mode].Add(Run.Times[T]);
+					CSV += FString::Printf(TEXT("%d,%d,%d,%d,%d,%d,%.6f\n"), Side, Data->Particles.Num(), Scenario, Round, Mode, T, Run.Times[T]);
+				}
+			}
+			for (int32 Mode = 0; Mode < 5; ++Mode)
+			{
+				Times[Mode].Sort();
+				AddInfo(FString::Printf(TEXT("Optimization benchmark particles=%d scenario=%d mode=%d n=%d medianMs=%.6f p95Ms=%.6f"),
+					Data->Particles.Num(), Scenario, Mode, Times[Mode].Num(), Times[Mode][Times[Mode].Num() / 2], Times[Mode][FMath::FloorToInt(Times[Mode].Num() * 0.95f)]));
+			}
+		}
+	}
+	return TestTrue(TEXT("Benchmark CSV saved"), FFileHelper::SaveStringToFile(CSV, *Path));
+}
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FChiffonFusedPassesTest, "Chiffon.Solver.FusedPasses", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FChiffonFusedPassesTest::RunTest(const FString& Parameters)
+{
+	if (!IsFeatureLevelSupported(GMaxRHIShaderPlatform, ERHIFeatureLevel::SM6)) { AddError(TEXT("Requires an SM6 GPU.")); return false; }
+	const auto Data = MakeOptimizationMesh(9);
+	for (int32 Mask : { 1, 2, 18, 15 })
+	{
+		const auto Reference = RunOptimizationMesh(Data, 4, false, 0, 4, true, 0);
+		const auto Partial = RunOptimizationMesh(Data, 4, false, 0, 4, true, Mask);
+		float Diff[4] = { 0, 0, 0, 0 };
+		int32 Worst = INDEX_NONE, Differing = 0;
+		for (int32 T = 0; T < 4 && Reference.bOK && Partial.bOK; ++T) for (int32 P = 0; P < Data->Particles.Num(); ++P)
+		{
+			const float D = FVector3f(Reference.Particles[T][P] - Partial.Particles[T][P]).Size();
+			if (T == 0 && D > 0) ++Differing;
+			if (T == 0 && D > Diff[0]) Worst = P;
+			Diff[T] = FMath::Max(Diff[T], D);
+		}
+		AddInfo(FString::Printf(TEXT("Fuse mask=%d frame0Cm=%.9f frame1Cm=%.9f frame2Cm=%.9f frame3Cm=%.9f frame0Differing=%d worst=%d"), Mask, Diff[0], Diff[1], Diff[2], Diff[3], Differing, Worst));
+		if (Worst != INDEX_NONE)
+		{
+			const FVector4f& A = Reference.Particles[0][Worst]; const FVector4f& B = Partial.Particles[0][Worst];
+			AddInfo(FString::Printf(TEXT("Fuse mask=%d worst reference=(%.7f %.7f %.7f %.3f) fused=(%.7f %.7f %.7f %.3f)"), Mask, A.X, A.Y, A.Z, A.W, B.X, B.Y, B.Z, B.W));
+		}
+	}
+	for (bool bTethers : { false, true }) for (bool bColored : { false, true }) for (int32 Scenario : { 0, 1, 2 })
+	{
+		const auto Reference = RunOptimizationMesh(Data, 4, bColored, Scenario, 72, true, 0, bTethers);
+		const auto Fused = RunOptimizationMesh(Data, 4, bColored, Scenario, 72, true, 15, bTethers);
+		const auto Repeat = RunOptimizationMesh(Data, 4, bColored, Scenario, 72, true, 0, bTethers);
+		const auto Perturbed = RunOptimizationMesh(Data, 4, bColored, Scenario, 72, true, 0, bTethers, true);
+		if (!TestTrue(TEXT("Readbacks complete"), Reference.bOK && Fused.bOK && Repeat.bOK && Reference.Particles.Num() == 72 && Fused.Particles.Num() == 72 && Repeat.Particles.Num() == 72)) return false;
+		float MaxParticle = 0, MaxRender = 0, MaxSeam = 0, MaxRepeat = 0, MaxPerturbed = 0;
+		int32 FirstFused = INDEX_NONE, FirstRepeat = INDEX_NONE;
+		float FrameDiff[3] = { 0, 0, 0 };
+		for (int32 T = 0; T < 72; ++T)
+		{
+			for (int32 P = 0; P < Data->Particles.Num(); ++P)
+			{
+				const float Repeated = FVector3f(Reference.Particles[T][P] - Repeat.Particles[T][P]).Size();
+				const float Merged = FVector3f(Reference.Particles[T][P] - Fused.Particles[T][P]).Size();
+				MaxRepeat = FMath::Max(MaxRepeat, Repeated);
+				MaxPerturbed = FMath::Max(MaxPerturbed, FVector3f(Reference.Particles[T][P] - Perturbed.Particles[T][P]).Size());
+				if (Repeated > 0 && FirstRepeat == INDEX_NONE) FirstRepeat = T;
+				if (Merged > 1.e-5f && FirstFused == INDEX_NONE) FirstFused = T;
+				if (T < 3) FrameDiff[T] = FMath::Max(FrameDiff[T], Merged);
+			}
+			for (int32 P = 0; P < Data->Particles.Num(); ++P)
+			{
+				const auto& A = Reference.Particles[T][P]; const auto& B = Fused.Particles[T][P];
+				if (!TestTrue(TEXT("Finite particles"), !A.ContainsNaN() && !B.ContainsNaN())) return false;
+				MaxParticle = FMath::Max(MaxParticle, FVector3f(A - B).Size());
+			}
+			for (int32 V = 0; V < Data->RenderToParticle.Num(); ++V)
+				MaxRender = FMath::Max(MaxRender, FVector3f(Reference.Render[T][V] - Fused.Render[T][V]).Size());
+			MaxSeam = FMath::Max(MaxSeam, FVector3f::Distance(Fused.Render[T].Last(), Fused.Render[T][10]));
+		}
+		AddInfo(FString::Printf(TEXT("Fused passes tethers=%d colored=%d scenario=%d particleCm=%.9f renderCm=%.9f seamCm=%.9f firstFusedFrame=%d referenceRepeatCm=%.9f firstRepeatFrame=%d frame0Cm=%.9f frame1Cm=%.9f frame2Cm=%.9f oneUlpInputCm=%.9f"),
+			bTethers, bColored, Scenario, MaxParticle, MaxRender, MaxSeam, FirstFused, MaxRepeat, FirstRepeat, FrameDiff[0], FrameDiff[1], FrameDiff[2], MaxPerturbed));
+		// Bitwise equality is not expected: the pose spring is ill-conditioned (large Alpha), so a different
+		// instruction choice for the same source grows like any one-ulp input change. The reference pin pass
+		// also reads tether anchors while other threads write them; the fused pass reads a fixed copy.
+		TestTrue(TEXT("Reference repeats exactly"), MaxRepeat == 0);
+		const float Tolerance = FMath::Max(0.001f, 2.f * MaxPerturbed) + (bTethers ? 0.05f : 0.f);
+		TestTrue(TEXT("Fused passes stay within the solver's one-ulp sensitivity"), MaxParticle < Tolerance && MaxRender < Tolerance);
+		TestTrue(TEXT("Welded seam remains exact"), MaxSeam == 0);
+	}
+	return !HasAnyErrors();
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FChiffonFusedPassesBenchmark, "Chiffon.Solver.FusedPassesBenchmark", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FChiffonFusedPassesBenchmark::RunTest(const FString& Parameters)
+{
+	FString Path;
+	if (!FParse::Value(FCommandLine::Get(), TEXT("ChiffonFusedCSV="), Path)) { AddInfo(TEXT("No benchmark output requested; skipped.")); return true; }
+	if (!IsFeatureLevelSupported(GMaxRHIShaderPlatform, ERHIFeatureLevel::SM6)) { AddError(TEXT("Requires an SM6 GPU.")); return false; }
+	FString CSV(TEXT("side,particles,colored,round,fuse,frame,gpu_ms\n"));
+	for (int32 Side : { 18, 30, 71 }) for (bool bColored : { false, true })
+	{
+		const auto Data = MakeOptimizationMesh(Side);
+		TArray<double> Times[2];
+		for (int32 Round = 0; Round < 6; ++Round) for (int32 Slot = 0; Slot < 2; ++Slot)
+		{
+			const int32 Fuse = Round % 2 ? 1 - Slot : Slot;
+			const auto Run = RunOptimizationMesh(Data, 4, bColored, 0, 48, false, Fuse ? 15 : 0);
+			if (!TestTrue(TEXT("Benchmark queries complete"), Run.bOK && Run.Times.Num() == 48)) return false;
+			for (int32 T = 16; T < 48; ++T)
+			{
+				Times[Fuse].Add(Run.Times[T]);
+				CSV += FString::Printf(TEXT("%d,%d,%d,%d,%d,%d,%.6f\n"), Side, Data->Particles.Num(), bColored, Round, Fuse, T, Run.Times[T]);
+			}
+		}
+		for (int32 Fuse = 0; Fuse < 2; ++Fuse)
+		{
+			Times[Fuse].Sort();
+			AddInfo(FString::Printf(TEXT("Fused benchmark particles=%d colored=%d fuse=%d n=%d medianMs=%.6f p95Ms=%.6f"),
+				Data->Particles.Num(), bColored, Fuse, Times[Fuse].Num(), Times[Fuse][Times[Fuse].Num() / 2], Times[Fuse][FMath::FloorToInt(Times[Fuse].Num() * 0.95f)]));
+		}
+	}
+	return TestTrue(TEXT("Benchmark CSV saved"), FFileHelper::SaveStringToFile(CSV, *Path));
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FChiffonInactiveCardsTest, "Chiffon.Solver.InactiveCards", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FChiffonInactiveCardsTest::RunTest(const FString& Parameters)
+{
+	auto* Mesh = NewObject<USkeletalMeshComponent>();
+	auto* Owner = NewObject<UChiffonDeformer>();
+	auto* Skirt = NewObject<UChiffonSetting>(Owner);
+	auto* Ribbon = NewObject<UChiffonSetting>(Owner);
+	Owner->Settings = { Skirt, Ribbon };
+	Owner->bLightweightMode = false;
+	Skirt->bSelfCollision = false;
+	Skirt->Substeps = 1;
+	Skirt->CollisionGroups.Add(1);
+	Ribbon->Substeps = 16;
+	Ribbon->bSelfCollision = Ribbon->bEdgeCollision = true;
+	FChiffonFrameBindings Bindings;
+	const FChiffonFrame On = Bindings.Capture(*Mesh, *Owner);
+	TestEqual(TEXT("An enabled card uses its substeps"), On.SolverGroups[3].W, 16.f);
+	TestTrue(TEXT("An enabled card collides"), On.bTriangleCollision);
+	Ribbon->bEnabled = false;
+	const FChiffonFrame Off = Bindings.Capture(*Mesh, *Owner);
+	TestEqual(TEXT("Groups keep their indices"), Off.MotionGroups.Num(), 2);
+	TestEqual(TEXT("A card that is off does not raise the substeps"), Off.SolverGroups[3].W, 1.f);
+	TestFalse(TEXT("A card that is off needs no contact passes, as receiver or as target"), Off.bTriangleCollision);
+	TestFalse(TEXT("A card that is off needs no edge contacts"), Off.EdgeContacts.Contains(1u) || Off.EdgeContacts.Contains(2u));
+	TestEqual(TEXT("Vertices of a card that is off follow the skin until the next cook"), Off.SkinStrength(1, 1.f), 1.f);
+	Ribbon->bEnabled = true;
+	TestTrue(TEXT("Turning it back on restores its contacts"), Bindings.Capture(*Mesh, *Owner).CollisionRules == On.CollisionRules);
+	return !HasAnyErrors();
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FChiffonRejectedFrameTest, "Chiffon.Solver.RejectedFrame", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FChiffonRejectedFrameTest::RunTest(const FString& Parameters)
+{
+	if (!IsFeatureLevelSupported(GMaxRHIShaderPlatform, ERHIFeatureLevel::SM6)) { AddError(TEXT("Requires an SM6 GPU.")); return false; }
+	const TSharedPtr<const FChiffonSimulationData, ESPMode::ThreadSafe> Data = MakeOptimizationMesh(3);
+	bool bHistory = true;
+	ENQUEUE_RENDER_COMMAND(ChiffonRejectedFrame)([&](FRHICommandListImmediate& Cmd)
+	{
+		FRDGBuilder Graph(Cmd);
+		FChiffonSimulationState State;
+		// The groups of the frame do not match the cooked groups: nothing may be allocated, or the next frame would
+		// treat a history that no pass has written as valid.
+		AddChiffonSimulationPasses(Graph, GMaxRHIFeatureLevel, State, Data, nullptr, nullptr, nullptr, nullptr, 1.f / 60, false, FChiffonFrame());
+		bHistory = State.Positions.IsValid() || State.Data.IsValid();
+		Graph.Execute();
+	});
+	FlushRenderingCommands();
+	TestFalse(TEXT("A rejected frame leaves no history"), bHistory);
+	return !HasAnyErrors();
+}
+#endif

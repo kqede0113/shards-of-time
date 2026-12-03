@@ -7,6 +7,7 @@
 #     vanish<タグ> … 0.3 秒に、そのタグの物を地下（z -90000）へ移す（進行役がカケラを取らせるときと同じ消し方。BP_EraShowcase の分解を撮る）
 #     guard  … 過去の時代で、衛兵を 7m 先からカエデへ歩かせ（間合いで攻撃）、4.0 秒に被弾（30）、5.2 秒にやられ（とどめ）。カメラは斜め横から
 #     umb / bat … 傘（現代）/ コウモリ（過去）を 6m 先からカエデへ進ませ、2.4 秒に被弾（10）。骨なしの敵の手続き的な動き（跳ね / 揺れ）を撮る
+#     cloth … カエデを走らせて止め、逆へ走らせて止め、攻撃（Chiffon の髪とジャケットの裾の揺れを撮る）。カメラは斜め後ろから近く
 #     era<N> … 0.3 秒に時代を N（0 過去 / 1 現代 / 2 未来 / 3 廃墟）へ切り替える（BP_EraShowcase の分解と作り直しを撮る）
 import os
 import unreal
@@ -46,6 +47,14 @@ if scene in ("umb", "bat"):
     enemy.set_actor_location(unreal.Vector(-1800, 0, 15 if scene == "umb" else 5), False, True)
     enemy.set_actor_hidden_in_game(False)
     unreal.GameplayStatics.get_player_controller(w, 0).set_control_rotation(unreal.Rotator(roll=0.0, pitch=-8.0, yaw=55.0))
+if scene == "cloth":
+    for d in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.Actor):
+        if d.get_class().get_name().startswith("BP_EraManager"):
+            d.call_method("SetEra", (0,))   # 過去の広場（日なた）
+    pc.set_actor_location(unreal.Vector(-2400, 0, 100), False, True)
+    unreal.GameplayStatics.get_player_controller(w, 0).set_control_rotation(unreal.Rotator(roll=0.0, pitch=-6.0, yaw=100.0))
+    for c in pc.get_components_by_class(unreal.SpringArmComponent):
+        c.set_editor_property("target_arm_length", 230.0)
 if scene == "combo":
     unreal.GameplayStatics.get_player_controller(w, 0).set_control_rotation(unreal.Rotator(roll=0.0, pitch=-8.0, yaw=125.0))
 unreal.SystemLibrary.execute_console_command(w, "slomo 0.1")
@@ -83,6 +92,14 @@ def tick(dt):
             if st["hits"] < 3 and t >= HITS[st["hits"]]:
                 pc.call_method("DoAttack")
                 st["hits"] += 1
+        if scene == "cloth":
+            if t < 1.4:
+                pc.add_movement_input(unreal.Vector(1, 0, 0), 1.0, False)
+            elif 2.3 < t < 3.5:
+                pc.add_movement_input(unreal.Vector(-1, 0.3, 0), 1.0, False)
+            if st["hits"] == 0 and t >= 4.3:
+                pc.call_method("DoAttack")
+                st["hits"] = 1
         unreal.SystemLibrary.execute_console_command(w, "Shot")
         st["n"] += 1
         if t >= dur:
