@@ -14,5 +14,8 @@ for ia_name, key_name in pairs:
     key.set_editor_property("key_name", key_name)
     if (ia_name, key_name) not in existing:
         imc.map_key(ia, key)
-unreal.EditorAssetLibrary.save_loaded_asset(imc)
+# 2026-12-03: save_loaded_asset は「変更あり」の印が付いていないと保存しない。map_key では印が付かず、
+#   11/30 に流したときもファイルに残らず、コミットもされていなかった（左クリック・E・Q・V が効かない原因）。印を付けて必ず保存する
+imc.modify()
+unreal.EditorAssetLibrary.save_asset("/Game/Input/IMC_Default", False)
 unreal.log("[setup_input] mapped %d" % len(pairs))
