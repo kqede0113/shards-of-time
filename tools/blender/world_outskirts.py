@@ -127,12 +127,25 @@ def field(k, era, ctx, cx, cy, sx, sy, ang, rng):
                         w.normal_flip()
                     w.material_index = didx
                 los.append((lo, expect))
-            for a in range(4):   # r22: 角のすき間（隣り合う 2 辺の斜面のあいだの三角）をふさぐ。キャラが落ち込んで動けなくなった
-                w = bm.faces.new((top[(a + 1) % 4], los[(a + 1) % 4][0][0], los[a][0][1]))
-                w.normal_update()
-                if w.normal.dot(los[a][1] + los[(a + 1) % 4][1]) < 0:
-                    w.normal_flip()
-                w.material_index = didx
+            for a in range(4):   # r22: 角のすき間（隣り合う 2 辺の斜面のあいだ）をふさぐ。キャラが落ち込んで動けなくなった
+                # 三角 1 枚だと斜めの向きの傾きが 48.5 度になって上れなかったので、角から斜め外へ点を足して 2 枚に（斜めも 38.7 度）
+                b_ = (a + 1) % 4
+                tc = top[b_]
+                pa, pb = los[a][0][1], los[b_][0][0]
+                (lxc, lyc) = c[b_]
+                oxa, oya = out_dir[a]
+                oxb, oyb = out_dir[b_]
+                dx_, dy_ = (oxa + oxb) / math.sqrt(2), (oya + oyb) / math.sqrt(2)
+                lz = min(pa.co.z, pb.co.z)
+                run_ = (tc.co.z - lz) * 1.25
+                pd = V(lxc + dx_ * run_, lyc + dy_ * run_, lz)
+                exp_c = los[a][1] + los[b_][1]
+                for tri in ((tc, pa, pd), (tc, pd, pb)):
+                    w = bm.faces.new(tri)
+                    w.normal_update()
+                    if w.normal.dot(exp_c) < 0:
+                        w.normal_flip()
+                    w.material_index = didx
     # r22: 作物そのもの（稲の株・麦の穂・葉物の玉・枯れた茎・水耕の葉）は UE で HISM で並べる（tools/unreal/place_crops.py）。
     #   そのために畑の場所・向き・ます目の高さ（地面の面、cm）・種類を placements.json の "fields" に書く
     ctx.setdefault("fields_out", []).append({"era": era, "slot": slot, "c": [round(cx * 100), round(cy * 100)], "s": [round(sx * 100), round(sy * 100)],
