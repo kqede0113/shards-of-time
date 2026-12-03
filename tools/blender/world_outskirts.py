@@ -95,6 +95,7 @@ def field(k, era, ctx, cx, cy, sx, sy, ang, rng):
             f = bm.faces.new(top)
             f.material_index = idx
             out_dir = ((0.0, -1.0), (1.0, 0.0), (0.0, 1.0), (-1.0, 0.0))   # 辺 a の外向き（畑のローカル）
+            los = []
             for a in range(4):   # 縁の土の段（畑岸）。r21: 垂直の壁ではなく外へ寝かせた斜面にして、歩いて上り下りできるように（44.77 度未満）
                 (lx0, ly0), (lx1, ly1) = c[a], c[(a + 1) % 4]
                 ox, oy = out_dir[a]
@@ -115,6 +116,13 @@ def field(k, era, ctx, cx, cy, sx, sy, ang, rng):
                 w = bm.faces.new((top[a], top[(a + 1) % 4], lo[1], lo[0]))
                 w.normal_update()
                 if w.normal.z < 0:   # r21: 寝かせた斜面は表を上に（裏返しだと当たり判定が天井になり、上れなかった）
+                    w.normal_flip()
+                w.material_index = didx
+                los.append(lo)
+            for a in range(4):   # r22: 角のすき間（隣り合う 2 辺の斜面のあいだの三角）をふさぐ。キャラが落ち込んで動けなくなった
+                w = bm.faces.new((top[(a + 1) % 4], los[(a + 1) % 4][0], los[a][1]))
+                w.normal_update()
+                if w.normal.z < 0:
                     w.normal_flip()
                 w.material_index = didx
     # r22: 作物そのもの（稲の株・麦の穂・葉物の玉・枯れた茎・水耕の葉）は UE で HISM で並べる（tools/unreal/place_crops.py）。

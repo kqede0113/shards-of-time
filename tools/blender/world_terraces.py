@@ -415,9 +415,10 @@ def plaza_dial(k, era, rng):
             k.cyl("NeonCyan", (x, y, hh * 0.55), 0.42, 0.42, 0.08, 16)
             k.cyl("NeonCyan", (x, y, hh + 0.3), 0.46, 0.46, 0.1, 16)
         else:   # 折れた柱と結晶
-            hh = rng.uniform(2.3, 3.4) * (1.25 if big else 1.0)
-            k.blk("RStoneDark", x, y, 0, 1.1, 1.1, 0.35, a)
-            k.box("RStoneDark", (x, y, hh / 2 + 0.3), (0.7, 0.7, hh), (rng.uniform(-6, 6), rng.uniform(-6, 6), a))
+            hh = rng.uniform(3.2, 4.2) * (1.15 if big else 1.0)   # 既存の大きな結晶の群れに埋もれないよう、太く高く
+            k.blk("RStoneDark", x, y, 0, 1.3, 1.3, 0.4, a)
+            k.box("RStoneDark", (x, y, hh / 2 + 0.35), (0.95, 0.95, hh), (rng.uniform(-5, 5), rng.uniform(-5, 5), a))
+            crystal_cluster(_F(k, x, y), 0, 0, hh + 0.1, random.Random(h + 31), 0.55, out=0)   # 折れた頂から伸びる結晶
             k.box("RStoneDark", (x + rng.uniform(-1.6, 1.6), y + rng.uniform(-1.6, 1.6), 0.3), (0.65, 0.65, rng.uniform(1.0, 1.6)), (82, 0, rng.uniform(0, 180)))   # 折れて落ちた先
             if big or h % 2 == 0:
                 crystal_cluster(_F(k, x, y), 0, 0, 0.3, random.Random(h + 7), 1.1 if big else 0.8, out=0)
