@@ -59,9 +59,9 @@ elif step == "spare":  # 選択で E（見逃す）
     em.call_method("TryInteract", (pc.get_actor_location(),))
 elif step == "finish":  # 選択で左クリック（とどめ）
     pc.call_method("DoAttack")
-elif step == "voice":  # 廃墟: 結晶の大木の根元へ行き、声の結晶を E で調べる
-    pc.set_actor_location(unreal.Vector(-500, -900, 120), False, True)
-    em.call_method("TryInteract", (unreal.Vector(-500, -900, 120),))
+elif step == "voice":  # 廃墟: 声の結晶（塔の前 -15m, -7m。マップ設計.md）の横へ行き、E で調べる
+    pc.set_actor_location(unreal.Vector(-1300, -700, 120), False, True)
+    em.call_method("TryInteract", (unreal.Vector(-1300, -700, 120),))
 elif step == "q":  # Q（時代を渡る）
     em.call_method("SwitchEra")
 elif step == "look":  # 廃墟の通りを、塔を背にして南へ見る位置
