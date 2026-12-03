@@ -4,6 +4,8 @@
 #   畑: 過去 = 麦畑と田んぼ／現代 = 田んぼとビニールハウス／未来 = 水耕のドームと太陽光の畑／廃墟 = 荒れた畑と結晶
 #   build_world.py から呼ぶ。地形の高さなどは関数で受け取る（ctx）。座標は UE の m
 import math
+
+from mathutils import Vector
 import random
 
 from world_districts import Kit, L
@@ -115,17 +117,20 @@ def field(k, era, ctx, cx, cy, sx, sy, ang, rng):
                     lo.append(V(px_, py_, lo_z))
                 # r22: 四隅の高さがそろわない四角形は、三角形に割ると片方が下を向くことがあった（当たり判定をすり抜けて畑の縁の下に挟まった）。
                 #   三角形 2 枚で作り、1 枚ずつ表を上に（r21: 裏返しだと当たり判定が天井になり、上れなかった）
+                # 表の向きは「外向きかつ上向き」で決める（壁に近い面は上向きだけでは決まらず、内側を向いた面を外からすり抜けた）
+                owx, owy = L(0.0, 0.0, ang, ox, oy)
+                expect = Vector((owx, -owy, 0.8))
                 for tri in ((top[a], top[(a + 1) % 4], lo[1]), (top[a], lo[1], lo[0])):
                     w = bm.faces.new(tri)
                     w.normal_update()
-                    if w.normal.z < 0:
+                    if w.normal.dot(expect) < 0:
                         w.normal_flip()
                     w.material_index = didx
-                los.append(lo)
+                los.append((lo, expect))
             for a in range(4):   # r22: 角のすき間（隣り合う 2 辺の斜面のあいだの三角）をふさぐ。キャラが落ち込んで動けなくなった
-                w = bm.faces.new((top[(a + 1) % 4], los[(a + 1) % 4][0], los[a][1]))
+                w = bm.faces.new((top[(a + 1) % 4], los[(a + 1) % 4][0][0], los[a][0][1]))
                 w.normal_update()
-                if w.normal.z < 0:
+                if w.normal.dot(los[a][1] + los[(a + 1) % 4][1]) < 0:
                     w.normal_flip()
                 w.material_index = didx
     # r22: 作物そのもの（稲の株・麦の穂・葉物の玉・枯れた茎・水耕の葉）は UE で HISM で並べる（tools/unreal/place_crops.py）。
