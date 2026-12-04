@@ -37,21 +37,32 @@ st = {"done": False, "world": None}
 # 撮っている間は、ゲームの進行役（スライスの進行・終盤の進行・イベントムービー）を止める（2026-12-05）
 #   止めないと、始めにオープニング（E01）が重なって流れたり、進行役が時代を切り替えたりする。
 #   MRQ の PIE のワールドができたら、オープニングを飛ばし、進行役の毎コマの処理を切る（下見の tools と同じやり方）
+#   ゲームの鈴音（タグ Follower の NPC_Suzune）とプレイヤーも隠す（2026-12-05。E02 で、消えたはずのリンが倒れたカエデの後ろへ歩いてきていた）
 def quiet_directors(dt):
     w = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_game_world()
-    if not w or st["world"] == w.get_name():
+    if not w or st.get("pawn") == w.get_name():
         return
-    n = 0
-    for d in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.Actor):
-        cn = d.get_class().get_name()
-        if cn.startswith("BP_EventMovie"):
-            d.call_method("SkipMovie")
-        if cn.startswith(("BP_SliceDirector", "BP_FinaleDirector", "BP_EventMovie")):
-            d.set_actor_tick_enabled(False)
-            n += 1
-    if n:
-        st["world"] = w.get_name()
-        unreal.log("render_movie: quieted %d directors in %s" % (n, w.get_name()))
+    if st["world"] != w.get_name():
+        n = 0
+        hid = 0
+        for d in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.Actor):
+            cn = d.get_class().get_name()
+            if cn.startswith("BP_EventMovie"):
+                d.call_method("SkipMovie")
+            if cn.startswith(("BP_SliceDirector", "BP_FinaleDirector", "BP_EventMovie")):
+                d.set_actor_tick_enabled(False)
+                n += 1
+            if unreal.Name("Follower") in list(d.tags):
+                d.set_actor_hidden_in_game(True)
+                hid += 1
+        if n:
+            st["world"] = w.get_name()
+            unreal.log("render_movie: quieted %d directors, hid %d followers in %s" % (n, hid, w.get_name()))
+    pw = unreal.GameplayStatics.get_player_pawn(w, 0)
+    if pw and st["world"] == w.get_name():       # プレイヤーは少しあとに生まれるので、見つかるまで毎コマ探す
+        pw.set_actor_hidden_in_game(True)
+        st["pawn"] = w.get_name()
+        unreal.log("render_movie: hid player pawn %s" % pw.get_name())
 
 
 st["tick"] = unreal.register_slate_post_tick_callback(quiet_directors)
@@ -59,7 +70,7 @@ st["tick"] = unreal.register_slate_post_tick_callback(quiet_directors)
 
 def finished(executor, success):
     unreal.unregister_slate_post_tick_callback(st["tick"])
-    open(os.path.join(S, "render_movie_done.txt"), "w").write("success %s quieted %s" % (success, st["world"]))
+    open(os.path.join(S, "render_movie_done.txt"), "w").write("success %s quieted %s pawn hidden %s" % (success, st["world"], st.get("pawn")))
 
 
 ex = sub.render_queue_with_executor(unreal.MoviePipelinePIEExecutor)

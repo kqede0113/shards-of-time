@@ -1,10 +1,12 @@
 # E02「リンが消える」のカエデの動き（2026-12-05）。新しい形は作らず、UE 同梱のマネキンの動き（カエデへリターゲット済み）を組み替える
-#   AS_Kaede_E02_Reach   … RTG_MM_Attack_01（踏み込み）を、右手を開き（指は基準の姿勢）、左腕は待機の姿勢にして「手を伸ばす」に。根は動かさない
+#   AS_Kaede_E02_Reach   … 歩き（RTG_MF_Unarmed_Walk_Fwd）の脚で 1 歩半踏み出し、開いた右手をリンの胸へ伸ばす（IK。2026-12-05 作り直し）。根は動かさない
 #   AS_Kaede_E02_Stumble … RTG_MM_Death_Back_01（前へよろける。Death_Front は後ろへ倒れるので使わない）。根は動かさない
 #   AS_Kaede_E02_Prone   … 待機の姿勢から、うつぶせに倒れた姿勢（右手は前へ伸ばして手のひらを上に、左手は顔の横、顔は右へ向けて頬を床に）。
 #                          12 秒の長さで、5.0 秒から 0.6 秒かけて右手を握る（時報機の間で、カケラを包む）
 #   AS_Kaede_E02_PushUp  … うつぶせから、左手と、カケラを握った右のこぶしを床について上体を起こし、前を見る
 #   KAKERA_OFF / KAKERA_ROT … カケラを右の手のひらに乗せる位置と向き（hand_r の空間）を書き出す
+#   AS_Suzune_E02_Idle   … リンの待機（MM_Idle_Suzune）で、手のアップの間だけ右腕を少し外へ開き、手の甲を右前へ、指をゆるく開く
+#                          （手の向こうが上着でなく通りになるように。NPC/Cinematic に置く）
 #   根の前へ進む量は、シーケンスの方でアクタを動かして合わせる（build_e02_sequence.py が元のアニメから読む）
 #   顔の前 = メッシュの +Y、右 = -X、上 = +Z（カエデのスケルトン、マネキンと同じ骨の名前）
 # リポジトリ直下で（PIE は止めておく）: python tools/unreal/run_in_editor.py tools/unreal/build_e02_poses.py
@@ -259,18 +261,88 @@ IDLE0 = local_of_frame(idle, 0)
 RIGHT_FINGERS = [b for b in BONES if b.endswith("_r") and any(b.startswith(k) for k in ("index", "middle", "ring", "pinky", "thumb"))]
 LEFT_ARM = [b for b in BONES if b.endswith("_l") and any(b.startswith(k) for k in ("clavicle", "upperarm", "lowerarm", "hand", "index", "middle", "ring", "pinky", "thumb"))]
 
-# ---------------------------------------------------------------- 1. 手を伸ばす（踏み込み）
-att = unreal.load_asset(SRC + "RTG_MM_Attack_01")
-nf = AL.get_num_frames(att)
+cs0 = fk(IDLE0)
+HEAD_FWD = qrot(qconj(cs0["head"][1]), (0.0, 1.0, 0.0))     # 待機で顔が向く +Y を、頭の骨の向きで
+PALM_R = qrot(qconj(cs0["hand_r"][1]), (1.0, 0.0, 0.0))      # 待機の右の手のひらは体の方（+X）
+PALM_L = qrot(qconj(cs0["hand_l"][1]), (-1.0, 0.0, 0.0))
+SPINE = [b for b in ("spine_01", "spine_02", "spine_03", "spine_04", "spine_05") if b in BONES]
+
+
+def qaxis(axis, deg):
+    ax = norm(axis)
+    s = math.sin(math.radians(deg) / 2)
+    return (ax[0] * s, ax[1] * s, ax[2] * s, math.cos(math.radians(deg) / 2))
+
+
+def smooth(t):
+    t = min(1.0, max(0.0, t))
+    return t * t * (3 - 2 * t)
+
+
+def local_at(anim, t, fps=30.0):
+    """アニメの t 秒の姿勢（コマのあいだは補間）"""
+    nfr = AL.get_num_frames(anim)
+    x = min(max(0.0, t * fps), float(nfr))
+    f0 = int(math.floor(x))
+    f1 = min(nfr, f0 + 1)
+    u = x - f0
+    a, b = local_of_frame(anim, f0), local_of_frame(anim, f1)
+    return {k: (tuple(p + (q - p) * u for p, q in zip(a[k][0], b[k][0])), qslerp(a[k][1], b[k][1], u)) for k in BONES}
+
+
+# ---------------------------------------------------------------- 1. 手を伸ばす（2026-12-05 作り直し）
+#   前の版はマネキンの突き（Attack_01）を使っていて、当たる瞬間に胸が左へ 70〜120 度ねじれ、手はリンの横 50cm を通っていた（拳に見えた）
+#   いまの版: 脚は歩き（RTG_MF_Unarmed_Walk_Fwd。元の速さは足の裏の動きから 270cm/s）で 1 歩半踏み出し、
+#   体を前へ傾けながら、開いた右手をリンの胸へまっすぐ伸ばす（2 骨の IK）。手のひらは下、指は前。左腕は振りを小さく
+#   アクタの進み（REACH_V、REACH_ACC）は build_e02_sequence.py と同じ値にする
+walk = unreal.load_asset(SRC + "RTG_MF_Unarmed_Walk_Fwd")
+WALK_NAT = 270.0
+REACH_V, REACH_ACC, REACH_LEN = 150.0, 0.2, 1.0
+
+
+def reach_s(a):
+    """踏み出しの、アクタの進んだ距離（cm）"""
+    if a < REACH_ACC:
+        return REACH_V * a * a / (2 * REACH_ACC)
+    return REACH_V * (a - REACH_ACC / 2)
+
+
+PALM_DOWN = norm((0.3, 0.15, -1.0))       # 手のひらは下、少し体の中心（+X）と前へ
 frames = []
-for f in range(nf + 1):
-    loc = in_place(local_of_frame(att, f))
+nfr = int(round(REACH_LEN * 30))
+for f in range(nfr + 1):
+    a = f / 30.0
+    loc = in_place(local_at(walk, reach_s(a) / WALK_NAT))
+    for b in LEFT_ARM:                     # 左腕の振りは半分に
+        loc[b] = (loc[b][0], qslerp(loc[b][1], IDLE0[b][1], 0.5))
+    cs = fk(loc)
+    w = smooth((a - 0.04) / 0.5)           # 伸ばしていく割合
+    lean = 15.0 * w                        # 前へ傾く（度）
+    turn = -9.0 * w                        # 右肩を前へ（左へひねる）
+    for sb in SPINE:
+        rot_subtree(cs, sb, qaxis((1, 0, 0), -lean / len(SPINE)))
+        rot_subtree(cs, sb, qaxis((0, 0, 1), turn / len(SPINE)))
+    rot_subtree(cs, "neck_01", qaxis((1, 0, 0), lean * 0.55))       # 顔はリンへ（前を見る）
+    rot_subtree(cs, "neck_01", qaxis((0, 0, 1), -turn * 0.8))
+    S = cs["upperarm_r"][0]
+    target = (-3.0, S[1] + 62.0, 118.0)                              # リンの胸の高さ、体の中心の少し右
+    hand0 = cs["hand_r"][0]
+    ik2(cs, "upperarm_r", "lowerarm_r", "hand_r", tuple(p + (q - p) * w for p, q in zip(hand0, target)), (-0.45, -0.1, -1.0))
+    if w > 0.01:
+        armd = norm(sub(cs["hand_r"][0], cs["lowerarm_r"][0]))
+        cur = sub(cs["middle_01_r"][0], cs["hand_r"][0])
+        want = norm(add(armd, (0.0, 0.0, 0.12)))                    # 指は腕の先へ（手首を少し起こす）
+        rot_subtree(cs, "hand_r", qslerp((0, 0, 0, 1), qbetween(cur, want), w))
+        twist_about(cs, "hand_r", sub(cs["middle_01_r"][0], cs["hand_r"][0]), qrot(cs["hand_r"][1], PALM_R), PALM_DOWN, w)
+    loc = to_local(cs)
     for b in RIGHT_FINGERS:
-        loc[b] = (loc[b][0], qslerp(REF[b][1], IDLE0[b][1], 0.25))   # ほぼ開いた手（少しだけ曲げる）
-    for b in LEFT_ARM:
-        loc[b] = (loc[b][0], qslerp(loc[b][1], IDLE0[b][1], 0.85))    # 左腕は下ろす（少しだけ構えを残す）
+        loc[b] = (loc[b][0], qslerp(REF[b][1], IDLE0[b][1], 0.2))    # 開いた手（少しだけ曲げる）
     frames.append(loc)
-write_anim("AS_Kaede_E02_Reach", SRC + "RTG_MM_Attack_01", frames, rate=round(nf / att.get_play_length()))
+    if f in (0, 9, 15, 18, 21, 30):
+        c2 = fk(loc)
+        out.append("reach a %.2f s %.0f hand_r (%.0f, %.0f, %.0f) head (%.0f, %.0f, %.0f)" % (
+            a, reach_s(a), *c2["hand_r"][0], *c2["head"][0]))
+write_anim("AS_Kaede_E02_Reach", SRC + "RTG_MF_Unarmed_Walk_Fwd", frames, rate=30)
 
 # ---------------------------------------------------------------- 2. 前へよろける
 stb = unreal.load_asset(SRC + "RTG_MM_Death_Back_01")
@@ -279,10 +351,6 @@ write_anim("AS_Kaede_E02_Stumble", SRC + "RTG_MM_Death_Back_01", [in_place(local
            rate=round(nf / stb.get_play_length()))
 
 # ---------------------------------------------------------------- 3. うつぶせ
-cs0 = fk(IDLE0)
-HEAD_FWD = qrot(qconj(cs0["head"][1]), (0.0, 1.0, 0.0))     # 待機で顔が向く +Y を、頭の骨の向きで
-PALM_R = qrot(qconj(cs0["hand_r"][1]), (1.0, 0.0, 0.0))      # 待機の右の手のひらは体の方（+X）
-PALM_L = qrot(qconj(cs0["hand_l"][1]), (-1.0, 0.0, 0.0))
 cs = fk(IDLE0)
 rot_subtree(cs, "pelvis", qbetween((0, 0, 1), (0, 1, 0)))   # 頭が +Y、顔が下
 pel = cs["pelvis"][0]
@@ -321,6 +389,7 @@ PRONE = to_local(cs)
 CS_PRONE = {b: v for b, v in cs.items()}
 # 右の指: はじめは軽く丸めた手（カケラが手のひらに乗る）。GRIP_T 秒から GRIP_LEN 秒で、カケラを包むように握る
 #   握りこぶしは RTG_MM_Attack_01 の 1 コマ目（構えのこぶし）の指
+att = unreal.load_asset(SRC + "RTG_MM_Attack_01")      # こぶしの指の形だけ使う
 FIST = {b: local_of_frame(att, 0)[b][1] for b in RIGHT_FINGERS}
 GRIP_T, GRIP_LEN, PRONE_LEN = 5.0, 0.6, 12.0
 
@@ -384,6 +453,76 @@ cs = fk(PUSH)
 for b in ("pelvis", "spine_05", "head", "hand_r", "middle_01_r", "hand_l"):
     p = cs[b][0]
     out.append("pushup %-11s (%.0f, %.0f, %.0f)" % (b, p[0], p[1], p[2]))
+
+# ---------------------------------------------------------------- 5. リンの待機（手のアップ用。2026-12-05）
+#   待機（MM_Idle_Suzune）のままだと、右手が上着のすぐ横に下がっていて、手のアップで手の向こうが上着になった（透けても上着しか見えない）。
+#   止まってから右腕を肩から少し外へ開き（ABD_DEG 度）、肘を少し曲げ、手の甲をカメラ（右前）へ向けて、指をゆるく開く。
+#   これで手の向こうが通りになる。振り返る前（R_BACK0 秒から）に元の待機へ戻す
+#   時刻はシーケンスの時刻 - R_IDLE_T0（待機の区間の始まり）。元の待機は 0.8 倍で流していたので、その時刻の姿勢を読み、1 倍で書く
+#   ここから下は、リンのスケルトン（SK_Suzune。骨の名前はマネキンと同じ）に入れ替えて、上の道具を使う
+R_IDLE = unreal.load_asset("/Game/ShardsOfTime/Characters/NPC/Retarget/MM_Idle_Suzune")
+R_IDLE_T0, R_IDLE_RATE, R_IDLE_LEN = 7.1, 0.8, 9.0      # build_e02_sequence.py の R_STOP1 - 0.5 と同じ
+R_OPEN0, R_OPEN1, R_BACK0, R_BACK1 = 7.5, 8.5, 11.0, 11.9   # 腕を開く、戻す（シーケンスの時刻）
+R_FING0, R_FING1 = 8.6, 10.2                             # 指がゆっくりほどける
+ABD_DEG, ELBOW_DEG, PRONATE = 16.0, 12.0, norm((0.7, -0.7, 0.0))   # 手のひらは体の後ろ寄りへ（手の甲が右前を向く）
+ref_r = APE.get_reference_pose(R_IDLE.get_editor_property("skeleton"))
+BONES = [str(b) for b in APE.get_bone_names(ref_r)]
+PARENT = {}
+for b in BONES:
+    path = [str(x) for x in AL.find_bone_path_to_root(R_IDLE, b)]
+    PARENT[b] = path[1] if len(path) > 1 else None
+CHILDREN = {b: [] for b in BONES}
+for b, p in PARENT.items():
+    if p:
+        CHILDREN[p].append(b)
+DST = "/Game/ShardsOfTime/Characters/NPC/Cinematic"
+if not eal.does_directory_exist(DST):
+    eal.make_directory(DST)
+REF_R = local_of_pose(ref_r)
+R_FINGERS = [b for b in BONES if b.endswith("_r") and any(b.startswith(k) for k in ("index", "middle", "ring", "pinky", "thumb"))]
+cs_r0 = fk(local_of_frame(R_IDLE, 0))
+R_PALM = qrot(qconj(cs_r0["hand_r"][1]), (1.0, 0.0, 0.0))      # 待機の右の手のひらは体の方（+X）
+r_len = R_IDLE.get_play_length()
+r_fps = AL.get_num_frames(R_IDLE) / r_len
+
+
+def open_arm(cs, w):
+    """右腕を外へ開いて肘を曲げ、手の甲を右前へ（w = 0〜1）"""
+    if w < 1e-3:
+        return
+    sh = cs["upperarm_r"][0]
+    for sgn in (1.0, -1.0):          # 外（-X）へ開く向きを選ぶ
+        q = qaxis((0, 1, 0), sgn * ABD_DEG * w)
+        if qrot(q, sub(cs["hand_r"][0], sh))[0] < sub(cs["hand_r"][0], sh)[0]:
+            break
+    rot_subtree(cs, "upperarm_r", q)
+    el = cs["lowerarm_r"][0]
+    for sgn in (1.0, -1.0):          # 前（+Y）へ曲げる向きを選ぶ
+        q = qaxis((1, 0, 0), sgn * ELBOW_DEG * w)
+        if qrot(q, sub(cs["hand_r"][0], el))[1] > sub(cs["hand_r"][0], el)[1]:
+            break
+    rot_subtree(cs, "lowerarm_r", q)
+    twist_about(cs, "lowerarm_r", sub(cs["hand_r"][0], cs["lowerarm_r"][0]), qrot(cs["hand_r"][1], R_PALM), PRONATE, 0.6 * w)
+    twist_about(cs, "hand_r", sub(cs["middle_01_r"][0], cs["hand_r"][0]), qrot(cs["hand_r"][1], R_PALM), PRONATE, w)
+
+
+frames = []
+for f in range(int(R_IDLE_LEN * 30) + 1):
+    t = R_IDLE_T0 + f / 30.0
+    loc = local_at(R_IDLE, math.fmod((t - R_IDLE_T0) * R_IDLE_RATE, r_len), fps=r_fps)
+    w = smooth((t - R_OPEN0) / (R_OPEN1 - R_OPEN0)) * (1.0 - smooth((t - R_BACK0) / (R_BACK1 - R_BACK0)))
+    k = 0.45 * smooth((t - R_FING0) / (R_FING1 - R_FING0)) * (1.0 - smooth((t - R_BACK0) / (R_BACK1 - R_BACK0)))
+    cs = fk(loc)
+    open_arm(cs, w)
+    loc = to_local(cs)
+    for b in R_FINGERS:
+        loc[b] = (loc[b][0], qslerp(loc[b][1], REF_R[b][1], k))
+    frames.append(loc)
+    if f in (0, 45, 75, 120, 150, 180, 240):
+        c2 = fk(loc)
+        out.append("rin t %.2f w %.2f fingers %.2f hand_r (%.0f, %.0f, %.0f) pelvis (%.0f, %.0f, %.0f)" % (
+            t, w, k, *c2["hand_r"][0], *c2["pelvis"][0]))
+write_anim("AS_Suzune_E02_Idle", "/Game/ShardsOfTime/Characters/NPC/Retarget/MM_Idle_Suzune", frames, rate=30)
 
 open(unreal.Paths.project_saved_dir() + "build_e02_poses.txt", "w", encoding="utf-8").write("\n".join(out))
 print("\n".join(out))

@@ -1,14 +1,19 @@
 # E02「リンが消える」の Level Sequence（docs/イベントムービー.md の絵コンテ、2026-12-03 決定）
 #   /Game/ShardsOfTime/Cinematics/LS_RinVanish（60fps、37.5 秒）。文字なし。セリフは鈴音「カエデ！」だけ（絵コンテ）
 #   2026-12-05 直し: プレビューの問題（オープニングが重なる、手が届くタイミング、転ぶ向き、部屋の白い霧）と、MPC のキーの時刻
+#   2026-12-05 再直し（楓さんがコマ送りで見た 5 点）: 街を明るく（露出 +1.35 段と人物だけのライト）、手は光らずに透ける、
+#     手を伸ばす所と転ぶ所は右から全身を撮る、倒れた形が読めるように上から、最後の白へのフェードをやめる。
+#     あわせて、歩きの再生の速さを足の裏が滑らない値に、踏み出しは突きの動きをやめて手をリンへまっすぐ伸ばす形に
 #   1) 0〜7.9 秒     カエデが手前。リンと時計台へ歩く（後ろから）。カエデが先に止まり、リンは一歩先で止まる
-#   2) 7.9〜11.3 秒  リンの手のアップ。指先から透けていく（M_CharVanish: MPC_Cinematic.VanishSpread）。5時59分で世界が少し暗く、街の音が引く
+#   2) 7.9〜11.3 秒  リンの手のアップ（右前の低い所から、手の向こうに通り。右腕を少し外へ開いた待機 AS_Suzune_E02_Idle）。
+#                    手全体が少しずつ透けて、手の向こうの通りが見える（M_CharVanish: MPC_Cinematic.VanishSpread、Soft 30）。
+#                    5時59分で世界が少し暗く、街の音が引く
 #   3) 11.3〜14.5 秒 カエデの右肩越し。リンが振り返って「カエデ！」
-#   4) 14.5〜16.2 秒 横から。カエデが踏み込んで手を伸ばす（AS_Kaede_E02_Reach）。手がリンに届く瞬間（15.6）にリンが光の欠片になって散る
-#   5) 16.2〜23.6 秒 手がすり抜け、カエデは前へよろけて（AS_Kaede_E02_Stumble）うつぶせに倒れる（AS_Kaede_E02_Prone）。光は上へ。
-#                    消えてから 6 秒ほどで細い雨。暗転
+#   4) 14.5〜16.2 秒 カエデの右から、引いた絵。カエデが踏み出して開いた右手を伸ばす（AS_Kaede_E02_Reach）。手がリンに届く瞬間にリンが光の欠片になって散る
+#   5) 16.2〜23.6 秒 同じ右の少し高い所から。手がすり抜け、カエデは前へよろけて（AS_Kaede_E02_Stumble）うつぶせに倒れる（AS_Kaede_E02_Prone）。
+#                    光は上へ。消えてから 6 秒ほどで細い雨。暗転
 #   6) 23.6〜37.5 秒 未来の塔の中・時報機の間。床の手にカケラ（一度だけ鳴る）。両手をついて起き上がる（AS_Kaede_E02_PushUp）。
-#                    目の前に仮面の番人（BP_GuardianCinematic。素顔は見せない）。最後は、試作の進行（過去へ）につながる、あたたかい白へ
+#                    目の前に仮面の番人（BP_GuardianCinematic。素顔は見せない）。最後まで部屋と番人を見せる（白へのフェードはしない）
 #   天気と光は心情の表（E02）どおり、さりげなく。雷なし。高さフォグは時報機の間（地下 200m）で真っ白になるので、部屋の間は隠す
 #   動きの元（tools/unreal/build_e02_poses.py）は根を動かさないので、前へ進む量は元のアニメの根の位置を読んでアクタを動かす
 # リポジトリ直下で（PIE は止めておく）: python tools/unreal/run_in_editor.py tools/unreal/build_e02_sequence.py
@@ -74,7 +79,6 @@ A = "/Game/ShardsOfTime/Characters/"
 CIN = A + "Kaede2/Cinematic/"
 WALK_K = unreal.load_asset(A + "Kaede2/Retarget/Anims/RTG_MF_Unarmed_Walk_Fwd")
 IDLE_K = unreal.load_asset(A + "Kaede2/Retarget/Anims/RTG_MM_Idle")
-REACH_SRC = unreal.load_asset(A + "Kaede2/Retarget/Anims/RTG_MM_Attack_01")
 STUMBLE_SRC = unreal.load_asset(A + "Kaede2/Retarget/Anims/RTG_MM_Death_Back_01")
 REACH_K = unreal.load_asset(CIN + "AS_Kaede_E02_Reach")
 STUMBLE_K = unreal.load_asset(CIN + "AS_Kaede_E02_Stumble")
@@ -82,6 +86,8 @@ PRONE_K = unreal.load_asset(CIN + "AS_Kaede_E02_Prone")
 PUSHUP_K = unreal.load_asset(CIN + "AS_Kaede_E02_PushUp")
 WALK_R = unreal.load_asset(A + "NPC/Retarget/MF_Unarmed_Walk_Fwd_Suzune")
 IDLE_R = unreal.load_asset(A + "NPC/Retarget/MM_Idle_Suzune")
+# 止まってからのリンの待機（build_e02_poses.py の 5。手のアップの間だけ右腕を少し外へ開く）。R_STOP1 - 0.5 秒から 1 倍で流す
+IDLE_R_E02 = unreal.load_asset(A + "NPC/Cinematic/AS_Suzune_E02_Idle")
 
 
 def bone_cs(anim, t, bone):
@@ -93,12 +99,17 @@ def root_y(anim, t):
     return bone_cs(anim, t, "root").y
 
 
-V = 125.0                       # 二人の歩く速さ（cm/s）。カエデの歩きは 92、鈴音は 145 なので再生の速さで合わせる
-K_RATE, R_RATE = V / 92.0, V / 145.0
-X0K, YK = -2950.0, -40.0        # カエデ（左、手前）
-X0R, YR = -2900.0, 45.0         # リン（右、半歩前）
+V = 150.0                       # 二人の歩く速さ（cm/s）
+# 歩きのアニメの元の速さ（床についた足の裏が止まって見える速さ）。PIE で足の位置を 0.1 秒ごとに測った（2026-12-05）。
+#   前の 92 / 145 では、床についた足が後ろへ 0.8〜2.4m/s 滑っていた（明るくすると目立つ）
+WALK_NAT_K, WALK_NAT_R = 270.0, 241.0
+K_RATE, R_RATE = V / WALK_NAT_K, V / WALK_NAT_R
 K_STOP0, K_STOP1 = 6.3, 6.9     # カエデが歩みをゆるめて止まる
 R_STOP0, R_STOP1 = 7.0, 7.6     # リンは一歩先で止まる
+XK_STOP, YK = -2125.0, -40.0    # カエデ（左、手前）の止まる所
+XR_STOP, YR = -1987.5, 45.0     # リン（右、半歩前）の止まる所
+X0K = XK_STOP - V * (K_STOP0 + (K_STOP1 - K_STOP0) / 2)
+X0R = XR_STOP - V * (R_STOP0 + (R_STOP1 - R_STOP0) / 2)
 
 
 def walk_x(x0, t, s0, s1):
@@ -118,29 +129,39 @@ face_r = math.degrees(math.atan2(YK - YR, xK - xR))      # リン → カエデ�
 D = math.hypot(xR - xK, YR - YK)
 out.append("stop K (%.0f,%.0f,%.0f) R (%.0f,%.0f,%.0f) D %.0f face_k %.1f face_r %.1f" % (xK, YK, gK, xR, YR, gR, D, face_k, face_r))
 
-# 踏み込み: 手（元のアニメの hand_r、根の動きを含む）がリンの胸の前（D - 18cm）へ届く時刻を、アニメの時間で探す
-REACH_T0, REACH_RATE = 14.75, 0.8
+# 踏み出し（AS_Kaede_E02_Reach、build_e02_poses.py）: その場の動きなので、アクタを REACH_V で進める（build_e02_poses.py と同じ値）
+#   手（その場の hand_r）＋アクタの進みが、リンの胸の前（D - 18cm）へ届く時刻を探す
+REACH_V, REACH_ACC = 150.0, 0.2
+
+
+def reach_s(a):
+    if a < REACH_ACC:
+        return REACH_V * a * a / (2 * REACH_ACC)
+    return REACH_V * (a - REACH_ACC / 2)
+
+
+REACH_T0 = 14.75
 a_contact = 0.0
-while a_contact < REACH_SRC.get_play_length() and bone_cs(REACH_SRC, a_contact, "hand_r").y < D - 18.0:
+while a_contact < REACH_K.get_play_length() - 0.2 and reach_s(a_contact) + bone_cs(REACH_K, a_contact, "hand_r").y < D - 18.0:
     a_contact += 1.0 / 60
-T_CONTACT = REACH_T0 + a_contact / REACH_RATE
-A_TO_STUMBLE = min(a_contact + 0.12, 0.92)                 # 届いてすぐ、よろけへ
-T_STUMBLE = REACH_T0 + A_TO_STUMBLE / REACH_RATE
+T_CONTACT = REACH_T0 + a_contact
+A_TO_STUMBLE = min(a_contact + 0.12, REACH_K.get_play_length() - 0.05)   # 届いてすぐ、よろけへ
+T_STUMBLE = REACH_T0 + A_TO_STUMBLE
 REACH_END = T_STUMBLE + 0.25
 STUMBLE_LEN = STUMBLE_SRC.get_play_length()
 T_PRONE = T_STUMBLE + 0.72                                  # よろけの途中から、うつぶせへ（0.38 秒で倒れる）
 STUMBLE_END = T_STUMBLE + min(STUMBLE_LEN, 1.1)
 base_reach = (xK, YK)
-base_stumble = mesh_to_world(base_reach, face_k, 0.0, root_y(REACH_SRC, A_TO_STUMBLE))
+base_stumble = mesh_to_world(base_reach, face_k, 0.0, reach_s(A_TO_STUMBLE))
 out.append("contact a %.2f t %.2f stumble %.2f prone %.2f" % (a_contact, T_CONTACT, T_STUMBLE, T_PRONE))
 
 
 def kaede_xy(t):
-    """カエデのアクタの位置（歩き → 止まる → 踏み込み → よろけ → 倒れる）"""
+    """カエデのアクタの位置（歩き → 止まる → 踏み出し → よろけ → 倒れる）"""
     if t < REACH_T0:
         return (walk_x(X0K, t, K_STOP0, K_STOP1), YK)
     if t < T_STUMBLE:
-        return mesh_to_world(base_reach, face_k, 0.0, root_y(REACH_SRC, (t - REACH_T0) * REACH_RATE))
+        return mesh_to_world(base_reach, face_k, 0.0, reach_s(t - REACH_T0))
     s = t - T_STUMBLE
     if s <= STUMBLE_LEN:
         return mesh_to_world(base_stumble, face_k, 0.0, root_y(STUMBLE_SRC, s))
@@ -287,6 +308,37 @@ def skel(label, mesh, t0, t1, material=None):
     return b
 
 
+def char_lit(b):
+    """人物のメッシュを、ライトのチャンネル 0（街）と 1（人物だけのライト）の両方で照らされるようにする"""
+    c = b.get_object_template().skeletal_mesh_component
+    lc = c.get_editor_property("lighting_channels")
+    lc.set_editor_property("channel0", True)
+    lc.set_editor_property("channel1", True)
+    c.set_editor_property("lighting_channels", lc)
+
+
+def char_light(label, t0, t1, keys, color, cd, radius=700.0, src=45.0, chars_only=True):
+    """人物だけを照らす点光源（チャンネル 1。道や壁は照らさないので、明るい輪が出ない）。keys: [(t, (x,y,z))]。明るさはカンデラ"""
+    b = spawn(unreal.PointLight, label)
+    lc = b.get_object_template().get_editor_property("point_light_component")
+    lc.set_editor_property("mobility", unreal.ComponentMobility.MOVABLE)
+    lc.set_editor_property("intensity_units", unreal.LightUnits.CANDELAS)
+    lc.set_editor_property("intensity", cd)
+    lc.set_editor_property("light_color", unreal.Color(r=int(color[0] * 255), g=int(color[1] * 255), b=int(color[2] * 255), a=255))
+    lc.set_editor_property("attenuation_radius", radius)
+    lc.set_editor_property("source_radius", src)
+    lc.set_editor_property("soft_source_radius", src)
+    lc.set_editor_property("cast_shadows", False)
+    lc.set_editor_property("use_inverse_squared_falloff", True)
+    ch = lc.get_editor_property("lighting_channels")
+    ch.set_editor_property("channel0", not chars_only)
+    ch.set_editor_property("channel1", True)
+    lc.set_editor_property("lighting_channels", ch)
+    spawn_range(b, t0, t1)
+    xform(b, [(t, p, (0, 0, 0)) for t, p in keys], t0, t1, interp="linear")
+    return b
+
+
 def cine_light(label, color, radius, scale, t0, t1):
     b = spawn(unreal.load_class(None, "/Game/ShardsOfTime/Blueprints/BP_CineLight.BP_CineLight_C"), label)
     tl = b.get_object_template()
@@ -300,6 +352,7 @@ def cine_light(label, color, radius, scale, t0, t1):
 # ---------------------------------------------------------------- カエデ（街）
 T_STREET_END = 23.65
 kaede = skel("Kaede", A + "Kaede2/SK_Kaede", 0.0, T_STREET_END)
+char_lit(kaede)
 keys = []
 t = 0.0
 while t <= T_STREET_END + 1e-6:
@@ -316,12 +369,24 @@ while t <= T_STREET_END + 1e-6:
 xform(kaede, keys, interp="linear")
 anim(kaede, WALK_K, 0.0, K_STOP1 + 0.05, rate=K_RATE, ease_out=0.55)
 anim(kaede, IDLE_K, K_STOP1 - 0.5, REACH_T0 + 0.18, row=1, ease_in=0.55, ease_out=0.18)
-anim(kaede, REACH_K, REACH_T0, REACH_END, rate=REACH_RATE, row=0, ease_in=0.18, ease_out=0.25)
+anim(kaede, REACH_K, REACH_T0, REACH_END, rate=1.0, row=0, ease_in=0.18, ease_out=0.25)
 anim(kaede, STUMBLE_K, T_STUMBLE, STUMBLE_END, row=1, ease_in=0.25, ease_out=STUMBLE_END - T_PRONE)
 anim(kaede, PRONE_K, T_PRONE, T_STREET_END, rate=0.01, row=2, ease_in=STUMBLE_END - T_PRONE)
 
 # ---------------------------------------------------------------- リン
 rin = skel("Suzune", A + "NPC/SK_Suzune", 0.0, T_CONTACT, material="/Game/ShardsOfTime/Materials/Cinematic/MI_SK_Suzune_Vanish")
+char_lit(rin)
+# 透けていく見た目（2026-12-05 直し）: 前は透けた所と境目が強く光り、手が真っ白な光の模様に見えた。
+#   いまは光をごく弱くして、透けた所から後ろ（街）が見えるようにする。境目だけ、あたたかい色でうっすら
+mel = unreal.MaterialEditingLibrary
+VMI = "/Game/ShardsOfTime/Materials/Cinematic/MI_SK_Suzune_Vanish"
+vmi = unreal.load_asset(VMI)
+# 2026-12-05 再直し: Soft 12 → 30。境目が手を食べていくように見えて、1 秒たらずで消えていた。広いほど、手全体が少しずつ透ける
+for nm, v in (("MaxTrans", 0.9), ("Soft", 30.0), ("NoiseAmp", 5.0), ("EdgeWidth", 2.5)):
+    mel.set_material_instance_scalar_parameter_value(vmi, nm, v)
+mel.set_material_instance_vector_parameter_value(vmi, "GlowColor", unreal.LinearColor(0.006, 0.0047, 0.0027, 1.0))
+mel.update_material_instance(vmi)
+out.append("vanish MI saved %s" % eal.save_asset(VMI, False))
 R_TURN0, R_TURN1 = 11.6, 12.5
 keys = []
 t = 0.0
@@ -338,10 +403,10 @@ while t <= T_CONTACT + 1e-6:
     t += 0.1 if R_TURN0 - 0.2 < t < R_TURN1 + 0.2 else 0.25
 xform(rin, keys, interp="linear")
 anim(rin, WALK_R, 0.0, R_STOP1 + 0.05, rate=R_RATE, ease_out=0.55)
-anim(rin, IDLE_R, R_STOP1 - 0.5, T_CONTACT, rate=0.8, row=1, ease_in=0.55)
+anim(rin, IDLE_R_E02, R_STOP1 - 0.5, T_CONTACT, rate=1.0, row=1, ease_in=0.55)
 
 # ---------------------------------------------------------------- リンの光、散る光、雨
-rl = cine_light("RinLight", unreal.LinearColor(1.0, 0.77, 0.47, 1.0), 480.0, 70.0, 7.9, T_CONTACT + 3.0)
+rl = cine_light("RinLight", unreal.LinearColor(1.0, 0.77, 0.47, 1.0), 480.0, 28.0, 7.9, T_CONTACT + 3.0)   # 露出を上げたぶん弱く（70 → 28）
 xform(rl, [(7.9, (xR, YR + 12, gR + 105), (0, 0, 0))])
 float_prop(rl, "Glow", [(7.9, 0.0), (9.0, 0.12), (11.3, 0.35), (14.5, 0.9), (T_CONTACT - 0.1, 1.5), (T_CONTACT, 4.5), (T_CONTACT + 1.3, 0.4), (T_CONTACT + 3.0, 0.0)])
 
@@ -391,7 +456,7 @@ for i, (t0, rate) in enumerate(((T_RAIN, 260.0), (T_RAIN + 1.0, 420.0))):
     xform(rn, [(t0, (xR, YR, gR + 600), (0, 0, 0))])
 
 # 街の明け方の、わずかな補い光（夜明け前の空の色。逆光で人物がつぶれないように）
-fill = cine_light("SkyFill", unreal.LinearColor(0.55, 0.65, 1.0, 1.0), 900.0, 22.0, 0.0, T_STREET_END)
+fill = cine_light("SkyFill", unreal.LinearColor(0.55, 0.65, 1.0, 1.0), 900.0, 9.0, 0.0, T_STREET_END)   # 露出を上げたぶん弱く（22 → 9）
 xform(fill, [(0.0, (xK - 420, -60, gK + 260), (0, 0, 0)), (7.0, (xK - 260, -40, gK + 260), (0, 0, 0)), (T_STREET_END, (xK - 80, -40, gK + 260), (0, 0, 0))])
 float_prop(fill, "Glow", [(0.0, 1.0), (T_STREET_END, 1.0)])
 
@@ -467,9 +532,10 @@ def ppv(label, prio, bias, temp, sat, weights):
     return b
 
 
-ppv("PP_Street", 5.0, 0.55, 6300.0, 1.0, [(0.0, 1.0), (T_STREET_END - 0.01, 1.0), (T_STREET_END, 0.0)])
-ppv("PP_559", 10.0, 0.3, 6500.0, 1.0, [(0.0, 0.0), (7.9, 0.0), (9.2, 1.0), (T_CONTACT, 1.0), (T_CONTACT + 2.5, 0.0)])
-ppv("PP_After", 11.0, 0.35, 7300.0, 0.92, [(0.0, 0.0), (T_CONTACT + 0.5, 0.0), (T_CONTACT + 3.5, 1.0), (T_STREET_END - 0.01, 1.0), (T_STREET_END, 0.0)])
+# 街の露出（2026-12-05 直し）: 前は 0.55 / 0.3 / 0.35 で、人物がほぼ黒い影だった。+1.35 段上げる（5時59分の -0.25 段、消えたあとの -0.15 段はそのまま）
+ppv("PP_Street", 5.0, 1.9, 6300.0, 1.0, [(0.0, 1.0), (T_STREET_END - 0.01, 1.0), (T_STREET_END, 0.0)])
+ppv("PP_559", 10.0, 1.65, 6500.0, 1.0, [(0.0, 0.0), (7.9, 0.0), (9.2, 1.0), (T_CONTACT, 1.0), (T_CONTACT + 2.5, 0.0)])
+ppv("PP_After", 11.0, 1.75, 7300.0, 0.92, [(0.0, 0.0), (T_CONTACT + 0.5, 0.0), (T_CONTACT + 3.5, 1.0), (T_STREET_END - 0.01, 1.0), (T_STREET_END, 0.0)])
 ppv("PP_Hall", 12.0, 0.35, 7600.0, 0.9, [(0.0, 0.0), (T_STREET_END - 0.01, 0.0), (T_STREET_END, 1.0), (END_T, 1.0)])
 
 
@@ -484,9 +550,22 @@ def mpc_track(path, keys_by_name):
             sec.add_scalar_parameter_key(nm, TK(t), v)
 
 
+def vs_keys(pts, step=0.25):
+    """折れ線 pts を step 秒ごとのキーに"""
+    res = []
+    for (t0, v0), (t1, v1) in zip(pts, pts[1:]):
+        n = max(1, int(round((t1 - t0) / step)))
+        res += [(t0 + (t1 - t0) * i / n, v0 + (v1 - v0) * i / n) for i in range(n)]
+    return res + [pts[-1]]
+
+
 mpc_track("/Game/ShardsOfTime/Materials/Cinematic/MPC_Cinematic", {
-    # -25 から始める（0 だと、手のひらの近くだけノイズで少し透けて光る）
-    "VanishSpread": [(0.0, -25.0), (8.1, -25.0), (11.3, 20.0), (12.6, 32.0), (14.5, 58.0), (T_CONTACT, 95.0), (T_CONTACT + 0.5, -25.0)],
+    # -8 から始める（模様のゆらぎ NoiseAmp は 5cm なので、これより下なら少しも透けない）。手のアップの間（8.8〜11.3 秒）に、手全体が少しずつ透ける
+    #   手のひらの透け具合（Soft 30）: 9.6 秒でうっすら、10.4 秒で 7 割、10.9 秒で 9 割（指先は半分）。「カエデ！」（12.6 秒）で手は消えて腕へ。
+    #   （1 回目の再直しでは 10.4 秒で半分の値にしたが、書き出すと 11 秒すぎまでほとんど透けて見えなかった）
+    #   届く瞬間も頭と体の半分は残す（130 まで上げると、手が届く前にリンが見えなくなり、何もない所へ手を伸ばして見えた）
+    #   キーの間は 3 次の補間なので、折れ線を 0.25 秒ごとのキーにする（前は 8.8〜10.3 秒がほとんど動かず、10.3〜10.9 秒で一気に消えた）
+    "VanishSpread": [(0.0, -8.0)] + vs_keys([(8.8, -8.0), (9.9, 12.0), (10.6, 24.0), (11.3, 30.0), (12.6, 40.0), (14.5, 62.0), (T_CONTACT, 90.0)]) + [(T_CONTACT + 0.5, -25.0)],
     # 体全体のうっすらした光は、ごく弱く（強いと石膏の像のように白く見えた）
     "VanishGlow": [(0.0, 0.0), (8.3, 0.0), (11.3, 0.02), (14.5, 0.06), (T_CONTACT, 0.2), (T_CONTACT + 0.5, 0.0)],
 })
@@ -524,23 +603,18 @@ audio(AU + "Ambience/AMB_Dawn", 0.0, T_CONTACT + 3.5, [(0.0, 0.0), (1.0, 1.0), (
 audio(AU + "Voice/VO_suzune_05", 12.6, 13.6)
 audio(AU + "Ambience/SFX_LightScatter", T_CONTACT - 0.05, T_CONTACT + 3.5)
 audio(AU + "Ambience/AMB_RainLight", T_RAIN - 0.4, T_STREET_END + 0.2, [(T_RAIN - 0.4, 0.0), (T_RAIN + 1.6, 0.7), (T_STREET_END - 0.6, 0.7), (T_STREET_END + 0.2, 0.0)], loop=True)
-audio(AU + "Ambience/AMB_HallHum", T_STREET_END + 0.3, END_T, [(T_STREET_END + 0.3, 0.0), (26.5, 0.8), (36.0, 0.8), (END_T, 0.0)], loop=True)
+audio(AU + "Ambience/AMB_HallHum", T_STREET_END + 0.3, END_T, [(T_STREET_END + 0.3, 0.0), (26.5, 0.8), (END_T, 0.8)], loop=True)
 audio(AU + "Ambience/SFX_KakeraChime", T_CHIME + 0.1, T_CHIME + 3.1)
 
-# ---------------------------------------------------------------- 暗転・あたたかい白
+# ---------------------------------------------------------------- 暗転（絵コンテのカット 5 の終わり）
+#   最後（36.3〜37.4 秒）にあった「あたたかい白」へのフェードはやめた（2026-12-05、白い霧に見えた）。最後まで時報機の間と仮面の番人を見せる。
+#   終わりに暗転や白へのフェードを入れるときは、楓さんに確かめてから
 fade = seq.add_track(unreal.MovieSceneFadeTrack)
 s1 = fade.add_section()
 s1.set_range(0, F(27.0).value)
 c1 = s1.get_all_channels()[0]
 for t, v in ((0.0, 1.0), (1.2, 0.0), (22.3, 0.0), (T_STREET_END, 1.0), (24.8, 1.0), (26.6, 0.0)):
     c1.add_key(F(t), v)
-s2 = fade.add_section()
-s2.set_range(F(36.3).value, F(END_T).value)
-s2.set_row_index(1)
-s2.set_editor_property("fade_color", unreal.LinearColor(1.0, 0.92, 0.75, 1.0))
-c2 = s2.get_all_channels()[0]
-for t, v in ((36.3, 0.0), (37.4, 1.0)):
-    c2.add_key(F(t), v)
 
 # ---------------------------------------------------------------- カメラ
 cut = seq.add_track(unreal.MovieSceneCameraCutTrack)
@@ -581,12 +655,28 @@ for tt in (0.0, 2.5, 5.0, 6.6, 7.9):
     kx_ = walk_x(X0K, tt, K_STOP0, K_STOP1)
     c1.append((tt, (kx_ - 265, -95, gK + 150), (kx_ + 700, 25, gK + 135)))
 camera("Cam1_Walk", 0.0, 7.9, c1, 30.0, 4.0, 290.0)
-# 2) リンの右手のアップ（右前から、手の高さ）。ゆっくり寄る
-H = bone_cs(IDLE_R, 0.0, "hand_r")
-HW = mesh_to_world((xR, YR), 0.0, H.x, H.y)
-HZ = gR + H.z
-camera("Cam2_Hand", 7.9, 11.3, [(7.9, (HW[0] + 92, HW[1] + 84, HZ + 22), (HW[0] - 4, HW[1], HZ - 6)),
-                               (11.3, (HW[0] + 76, HW[1] + 70, HZ + 18), (HW[0] - 4, HW[1], HZ - 6))], 45.0, 2.8, 125.0)
+# 人物だけを照らすライト（2026-12-05）。後ろ姿でも形が読めるように、カメラ側から弱い主光、時計台の側からあたたかい縁の光
+lk1 = []
+for tt in (0.0, 2.0, 4.0, 6.0, 6.6, 7.9):
+    kx_ = walk_x(X0K, tt, K_STOP0, K_STOP1)
+    lk1.append((tt, kx_))
+char_light("Key1", 0.0, 7.9, [(tt, (kx_ - 200, -190, gK + 240)) for tt, kx_ in lk1], (0.78, 0.86, 1.0), 25.0)
+char_light("Rim1", 0.0, 7.9, [(tt, (kx_ + 230, 10, gK + 210)) for tt, kx_ in lk1], (1.0, 0.74, 0.5), 16.0)
+# 2) リンの右手のアップ。右前の低い所から、ほぼ正面寄りに。ゆっくり寄る
+#   2026-12-05 再直し: 前は手の向こうがリン自身の上着で、透けても上着しか見えなかった。手は真っ白に飛んでいた。
+#   いまは右腕を少し外へ開いた待機（AS_Suzune_E02_Idle）で、手の向こうが通りになる向きから撮る。手の甲がカメラを向く。
+#   ライトは弱く（主 3 → 0.6cd、縁 2 → 0.4cd）。f/5.6 で、手の向こうの通りの形が少し分かるように
+T_HAND = 9.6 - (R_STOP1 - 0.5)                     # 腕を開ききった所（AS_Suzune_E02_Idle の時刻）
+H = bone_cs(IDLE_R_E02, T_HAND, "hand_r")
+HT = bone_cs(IDLE_R_E02, T_HAND, "middle_03_r")
+HW = mesh_to_world((xR, YR), 0.0, (H.x + HT.x) / 2, (H.y + HT.y) / 2)
+HZ = gR + (H.z + HT.z) / 2
+HL = (HW[0], HW[1], HZ)
+out.append("hand close-up: hand center (%.0f, %.0f, %.0f), rin (%.0f, %.0f)" % (HW[0], HW[1], HZ, xR, YR))
+camera("Cam2_Hand", 7.9, 11.3, [(7.9, (HW[0] + 65, HW[1] + 22, HZ - 8), HL),
+                               (11.3, (HW[0] + 57, HW[1] + 19, HZ - 7), HL)], 50.0, 5.6, 70.0)
+char_light("Key2", 7.9, 11.3, [(7.9, (HW[0] + 70, HW[1] + 30, HZ + 30))], (0.9, 0.92, 1.0), 0.6, radius=300.0, src=20.0)
+char_light("Rim2", 7.9, 11.3, [(7.9, (HW[0] - 50, HW[1] + 30, HZ + 20))], (1.0, 0.74, 0.5), 0.4, radius=250.0, src=15.0)
 # 3) カエデの右肩越しに、振り返るリン（カエデの頭は左の端に小さく、リンは右寄り）。少し引いて、頭が大きな黒い塊にならないように
 c3a = (xK - 220, YK + 45, gK + 158)
 c3b = (xK - 205, YK + 47, gK + 157)
@@ -598,23 +688,61 @@ def between(cam, w_rin):
 
 
 camera("Cam3_Turn", 11.3, 14.5, [(11.3, c3a, between(c3a, 0.68)), (14.5, c3b, between(c3b, 0.68))], 40.0, 2.8, math.dist(c3a, (xR, YR, gR + 128)))
-# 4) 横（左）から、踏み込んで手を伸ばす。カエデは画面の右から左へ。届く瞬間には、リンのいた所（光がほどける所）を真ん中に
-mid = ((xK + xR) / 2 + fk[0] * 20, (YK + YR) / 2 + fk[1] * 20)
-RIN_C = (xR - fk[0] * 10, YR - fk[1] * 10)
-c4a = (mid[0] + lk[0] * 360, mid[1] + lk[1] * 360, gK + 118)
-c4m = (mid[0] + lk[0] * 350 + fk[0] * 30, mid[1] + lk[1] * 350 + fk[1] * 30, gK + 117)
-c4b = (RIN_C[0] + lk[0] * 340 - fk[0] * 10, RIN_C[1] + lk[1] * 340 - fk[1] * 10, gK + 116)
-camera("Cam4_Reach", 14.5, 16.2, [(14.5, c4a, (mid[0], mid[1], gK + 112)),
-                                  (T_CONTACT - 0.15, c4m, (mid[0] + fk[0] * 45, mid[1] + fk[1] * 45, gK + 110)),
-                                  (16.2, c4b, (RIN_C[0], RIN_C[1], gR + 112))], 32.0, 4.0, 350.0)
-# 5) 斜め前の低い所から。リンのいた所で光がほどけて上へ消えていくのを少し追い、倒れたカエデへ戻って、ゆっくり寄りながら暗転
-END_XY = kaede_xy(T_STREET_END)
-c5 = (END_XY[0] + fk[0] * 210 + lk[0] * 150, END_XY[1] + fk[1] * 210 + lk[1] * 150, gK + 42)
-c5_in = (c5[0] + (END_XY[0] - c5[0]) * 0.3, c5[1] + (END_XY[1] - c5[1]) * 0.3, gK + 34)
-camera("Cam5_Fall", 16.2, T_STREET_END, [(16.2, c5, (xR, YR, gR + 85)),
-                                         (17.7, c5, (xR, YR, gR + 150)),
-                                         (19.6, c5, (END_XY[0], END_XY[1], gK + 24)),
-                                         (T_STREET_END, c5_in, (END_XY[0], END_XY[1], gK + 20))], 28.0, 4.0, 240.0)
+char_light("Key3", 11.3, 14.5, [(11.3, (xK - 60, YK + 140, gK + 235))], (0.9, 0.92, 1.0), 18.0)
+char_light("Rim3", 11.3, 14.5, [(11.3, (xK + 90, YK - 110, gK + 200))], (1.0, 0.74, 0.5), 10.0)
+
+# 4) と 5) はカエデの右（リンへ向いたときの右）から。右手が手前に来るので、開いた手が隠れない（2026-12-05 直し）
+#   前は左から撮っていて、カエデが画面の右の端に入り、腕と拳しか映らなかった。転ぶところは低い所から撮って頭が上で切れ、倒れたあとは黒い塊だった
+RR = (-lk[0], -lk[1])          # カエデの右
+K0 = (xK, YK)
+
+
+def along(s, side=0.0):
+    """カエデの止まった所から、リンの方へ s、右へ side（cm）"""
+    return (K0[0] + fk[0] * s + RR[0] * side, K0[1] + fk[1] * s + RR[1] * side)
+
+
+def clear_cam(look, cam, margin=35.0):
+    """見る所 → カメラのあいだに壁などがあれば、カメラを手前へ寄せる"""
+    hit = unreal.SystemLibrary.line_trace_single(world, unreal.Vector(*look), unreal.Vector(*cam), unreal.TraceTypeQuery.ECC_VISIBILITY,
+                                                 False, [], unreal.DrawDebugTrace.NONE, True)
+    if not hit:
+        return cam
+    tp = hit.to_tuple()
+    dist = math.dist(look, cam)
+    if not tp[0] or tp[3] <= 0:
+        return cam
+    k = max(0.3, (tp[3] - margin) / dist)
+    out.append("camera blocked by %s at %.0f of %.0f -> pulled in" % (tp[9].get_name() if tp[9] else None, tp[3], dist))
+    return tuple(a + (b - a) * k for a, b in zip(look, cam))
+
+
+# 4) 横（右）から、引いた絵。カエデ（左）が踏み出して、開いた右手をリン（右）へ伸ばす。届く瞬間、リンは光の欠片になって散る
+k4 = []
+for tt, s_, zl in ((14.5, 85.0, 92.0), (T_CONTACT, 110.0, 96.0), (16.2, 130.0, 92.0)):
+    lp = along(s_)
+    look4 = (lp[0], lp[1], gK + zl)
+    cp = along(s_, 430.0)
+    k4.append((tt, clear_cam(look4, (cp[0], cp[1], gK + 112)), look4))
+camera("Cam4_Reach", 14.5, 16.2, k4, 32.0, 5.6, 430.0)
+p = along(120.0, 220.0)
+char_light("Key4", 14.5, 16.2, [(14.5, (p[0], p[1], gK + 230))], (0.85, 0.9, 1.0), 22.0)
+p = along(120.0, -200.0)
+char_light("Rim4", 14.5, 16.2, [(14.5, (p[0], p[1], gK + 190))], (1.0, 0.74, 0.5), 14.0)
+# 5) 同じ右の、少し高い所から見下ろす。よろけて倒れるカエデの全身と、リンのいた所から上へほどける光。
+#    倒れたあとは、頭から足まで横に寝た形が分かるように、上から少し寄る。最後は暗転（絵コンテのとおり）
+k5 = []
+for tt, s_c, side, zc, s_l, zl in ((16.2, 215.0, 380.0, 240.0, 205.0, 70.0), (17.6, 250.0, 380.0, 245.0, 240.0, 85.0),
+                                   (19.6, 300.0, 360.0, 225.0, 305.0, 22.0), (T_STREET_END, 305.0, 300.0, 200.0, 310.0, 18.0)):
+    lp = along(s_l)
+    look5 = (lp[0], lp[1], gK + zl)
+    cp = along(s_c, side)
+    k5.append((tt, clear_cam(look5, (cp[0], cp[1], gK + zc)), look5))
+camera("Cam5_Fall", 16.2, T_STREET_END, k5, 26.0, 5.6, 400.0)
+p = along(290.0, 190.0)
+char_light("Key5", 16.2, T_STREET_END, [(16.2, (p[0], p[1], gK + 260))], (0.85, 0.9, 1.0), 26.0)
+p = along(320.0, -170.0)
+char_light("Rim5", 16.2, T_STREET_END, [(16.2, (p[0], p[1], gK + 70))], (1.0, 0.74, 0.5), 10.0)
 # 6a) 床の右手のひらと、そこにあるカケラ。右手は顔の前へ伸びていて、顔はこちら（右）を向いている。上から寄り、顔はぼかす
 HKp = (KH[0] + 82.0, KH[1] + 20.0, KH[2] + 6.0)          # うつぶせの手のひらの真ん中（build_e02_poses.py の prone palm center (-20, 82, 6)）。顔の向き +X、右 = +Y
 HEADp = (KH[0] + 48.0, KH[1] + 2.0, KH[2] + 10.0)
