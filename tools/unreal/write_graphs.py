@@ -3,6 +3,7 @@
 # リポジトリ直下で: python tools/unreal/run_in_editor.py tools/unreal/write_graphs.py
 #   特定のファイルだけ: 環境変数ではなく、下の ONLY を書き換えるか、ファイル名を finale_graphs/only.txt に書く
 import os
+import sys
 import traceback
 import unreal
 import toolset_registry
@@ -11,6 +12,8 @@ from editor_toolset.toolsets.blueprint import BlueprintTools
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIR = os.path.join(HERE, "finale_graphs")
+sys.path.insert(0, HERE)
+import sot_save  # noqa: E402  保存の前に読み取り専用（git-lfs の lockable）を外す
 BP = "/Game/ShardsOfTime/Blueprints/"
 only_file = os.path.join(DIR, "only.txt")
 only = None
@@ -47,6 +50,10 @@ for fn in sorted(os.listdir(DIR)):
 for b in sorted(done):
     bp = unreal.load_asset(b)
     unreal.BlueprintEditorLibrary.compile_blueprint(bp)
-    unreal.EditorAssetLibrary.save_loaded_asset(bp)
-    out.append("compiled %s status=%s" % (b, bp.get_editor_property("status")))
+    try:
+        sot_save.save_asset(bp)
+        saved = "saved"
+    except Exception as e:
+        saved = "NOT SAVED: %s" % e
+    out.append("compiled %s status=%s %s" % (b, bp.get_editor_property("status"), saved))
 print("\n".join(out))

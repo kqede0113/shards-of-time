@@ -1,0 +1,12 @@
+(fn CrystalPickup ()
+  ;; 廃墟で E を押したとき、400 以内の大きな結晶（タグ BigCrystal）を返す（しまう）。数は Crystals。11 個で真エンドへ
+  (if (and (変数|デフォルト|Pressedを取得) (== (クラス|BPEraManager|CurrentEraを取得 (変数|デフォルト|EraMgrを取得)) 3))
+    (bind ploc (Transformation|GetActorLocation (ゲーム|GetPlayerCharacter 0)))
+    (for c (アクタ|GetAllActorswithTag "BigCrystal")
+      (bind cl (Transformation|GetActorLocation c))
+      (bind (cx cy cz) (演算|ベクター|BreakVector cl))
+      (if (and (> cz -60000.0) (< (演算|ベクター|Distance2D(Vector) ploc cl) 400.0))
+        (Transformation|SetActorLocation c (+ cl (演算|ベクター|MakeVector 0.0 0.0 -100000.0)) false true)
+        (変数|デフォルト|SetCrystals (+ (変数|デフォルト|Crystalsを取得) 1))
+        (変数|デフォルト|SetPickupTime (ユーティリティ|タイム|GetGameTimeinSeconds))
+        (オーディオ|PlaySound2D :Sound "/Game/ShardsOfTime/Audio/Ambience/SFX_KakeraChime.SFX_KakeraChime")))))

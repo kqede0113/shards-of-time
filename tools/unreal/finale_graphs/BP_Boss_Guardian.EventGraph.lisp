@@ -1,4 +1,5 @@
 (event イベントBeginPlay
+  (変数|デフォルト|SetParkLoc (Transformation|GetActorLocation))
   (変数|デフォルト|SetHomeLoc (Transformation|GetActorLocation))
   (Transformation|AttachComponentToComponent :self (変数|デフォルト|BladeRを取得) :Parent (変数|キャラクター|Meshを取得) :SocketName "hand_r")
   (Transformation|AttachComponentToComponent :self (変数|デフォルト|BladeLを取得) :Parent (変数|キャラクター|Meshを取得) :SocketName "hand_l")

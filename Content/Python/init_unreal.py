@@ -36,6 +36,26 @@ try:
             _Sym("and"): "演算|ブーリアン|ANDBoolean",
             _Sym("or"): "演算|ブーリアン|ORBoolean",
         })
-        unreal.log("[ShardsOfTime] blueprint_dsl を日本語表示用に差し替えました（実行ピン、イベント、ブランチ、self、演算子）")
+        # 2026-12-05: 「ユーティリティ|配列|(コピー)を取得」のように、( ) のあとに文字が続くノード名は、
+        #   元の字句解析が ( ) の直後で名前を切ってしまう（「(コピー)」と「を取得」に分かれる）。
+        #   ( ) を一度ほかの括弧（⦅⦆）に置き換えてから解析し、名前と文字列の中で元に戻す
+        if not getattr(_dsl.tokenize, "_sot_patched", False):
+            import re as _re
+            _orig_tokenize = _dsl.tokenize
+            _GROUP = _re.compile(r'\(([^()\s";]*)\)(?=[^\s()";])')
+
+            def _sot_tokenize(text):
+                toks = _orig_tokenize(_GROUP.sub("⦅\\1⦆", text))
+                out = []
+                for t in toks:
+                    if isinstance(t, str) and ("⦅" in t or "⦆" in t):
+                        r = t.replace("⦅", "(").replace("⦆", ")")
+                        t = _Sym(r) if isinstance(t, _Sym) else r
+                    out.append(t)
+                return out
+
+            _sot_tokenize._sot_patched = True
+            _dsl.tokenize = _sot_tokenize
+        unreal.log("[ShardsOfTime] blueprint_dsl を日本語表示用に差し替えました（実行ピン、イベント、ブランチ、self、演算子、( ) を含むノード名）")
 except Exception as e:  # プラグインが無い環境では何もしない
     unreal.log_warning("[ShardsOfTime] blueprint_dsl の差し替えをスキップ: %s" % e)
