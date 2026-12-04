@@ -50,35 +50,37 @@ def yaw_to(frm, to):
 
 # 大きな歪み（① 〜 ⑪）。marker = 歪みの印を置く所、tele = 着く所（印へ向く）
 #   fight = 出す敵のタグ（MB = 中ボス、E = 小さな敵）。choice = (A の名前, A を守る時代, A の字幕, B の名前, B の時代, B の字幕)
+#   選択肢は docs/仮決め_2026-11-29_その2.md 第6節の表に合わせる。表で「廃墟＋1」だった ③⑥⑦ の B は、
+#   守護値の対象外になったので仮に付け替えた（③ 未来、⑥ 未来、⑦ 過去。過去・現代・未来が 6 つずつになる。設定まとめ 第13節）
 DIST = {
     1: dict(era=PAST, marker=(-30800.0, -1300.0, -2390.0), tele=(-30000.0, -300.0, -2300.0), fight="MB1", fight_name="目的：残鐘の大振り子を返す",
             intro="鐘の音が、ひずんでいる",
-            choice=("鐘の音を残す", PAST, "鐘の音が、澄んだ", "駅の時計を残す", PRESENT, "遠くで、駅の時計が鳴った")),
+            choice=("鐘楼を守る", PAST, "鐘の音が、澄んだ", "丘の下の暮らしを守る", PRESENT, "丘の下で、朝の支度の音がした")),
     2: dict(era=PAST, marker=(-1600.0, -29500.0, -4222.0), tele=(-800.0, -29000.0, -4085.0), fight="E2", fight_name="目的：錆びた衛兵を返す",
             intro="水車が、途中で止まっている",
-            choice=("水車を残す", PAST, "水車が、また回りはじめた", "冷たい水路を残す", FUTURE, "足もとを、冷たい水が流れていった")),
+            choice=("水車を守る", PAST, "水車が、また回りはじめた", "川下の家を守る", PRESENT, "川沿いの家に、明かりが灯った")),
     3: dict(era=PAST, marker=(23500.0, -1300.0, -2396.0), tele=(23500.0, 400.0, -2297.0), fight="E3", fight_name="目的：振り子コウモリを返す",
             intro="頁の文字が、にじんでいる",
-            choice=("年代記を残す", PAST, "古い頁が、静かに閉じた", "放課後を残す", PRESENT, "どこかで、放課後のチャイムが鳴った")),
+            choice=("年代記を守る", PAST, "古い頁が、静かに閉じた", "塔の書庫を守る", FUTURE, "ガラスの書架に、光の頁が並んだ")),
     4: dict(era=PRESENT, marker=(-29600.0, 1300.0, -2396.0), tele=(-30000.0, -200.0, -2290.0), fight="MB4", fight_name="目的：雨籠の大傘を返す",
             intro="信号が、赤のまま止まっている",
-            choice=("交差点を残す", PRESENT, "信号の音が、戻ってきた", "鐘楼を残す", PAST, "遠くで、鐘楼の鐘が鳴った")),
+            choice=("交差点の日常を守る", PRESENT, "信号の音が、戻ってきた", "時報の正しさを守る", FUTURE, "遠い塔で、時を刻む音がそろった")),
     5: dict(era=PRESENT, marker=(23700.0, 1500.0, -2396.0), tele=(23500.0, -200.0, -2297.0), fight="E5", fight_name="目的：止まり傘を返す",
             intro="校庭の時計が、5時59分を指している",
-            choice=("放課後を残す", PRESENT, "校庭から、笑い声がした", "年代記を残す", PAST, "古い頁の匂いがした")),
+            choice=("放課後を進める", PRESENT, "校庭から、笑い声がした", "古い名簿を守る", PAST, "古い頁の匂いがした")),
     6: dict(era=PRESENT, marker=(-1600.0, 23000.0, -3005.0), tele=(0.0, 22000.0, -2897.0), fight="E6", fight_name="目的：止まり傘を返す",
             intro="桜が、咲いたまま凍っている",
-            choice=("桜を残す", PRESENT, "花びらが、肩に落ちた|鈴音「……この桜、覚えてる？」|鈴音「いいよ。わたしの分、使って」",
-                    "温室を残す", FUTURE, "ガラスの向こうで、緑が揺れた")),
+            choice=("公園の季節を進める", PRESENT, "花びらが、肩に落ちた",
+                    "ドームの種を守る", FUTURE, "鈴音「……この桜、覚えてる？」|鈴音「いいよ。わたしの分、使って」|ガラスの向こうで、緑が揺れた")),
     7: dict(era=FUTURE, marker=(-29600.0, 1300.0, -2396.0), tele=(-30000.0, -200.0, -2290.0), fight="MB7", fight_name="目的：環衛の巨機を返す",
             intro="光の線が、途中で切れている",
-            choice=("環状線を残す", FUTURE, "光の線が、街をめぐりはじめた", "駅を残す", PRESENT, "古い発車ベルが、遠くで鳴った")),
+            choice=("人の出入りを守る", FUTURE, "光の線が、街をめぐりはじめた", "鐘楼の記録を守る", PAST, "鐘楼の帳面に、墨の匂いが戻った")),
     8: dict(era=FUTURE, marker=(-1600.0, -29500.0, -4222.0), tele=(-800.0, -29000.0, -4085.0), fight="E8", fight_name="目的：巡回機を返す",
             intro="青い水が、凍りついている",
-            choice=("冷却水路を残す", FUTURE, "青い水が、ふたたび流れた", "水車を残す", PAST, "どこかで、水車のきしむ音がした")),
+            choice=("塔の冷却を守る", FUTURE, "青い水が、ふたたび流れた", "運河の流れを守る", PAST, "どこかで、水車のきしむ音がした")),
     9: dict(era=FUTURE, marker=(1200.0, 22800.0, -2999.0), tele=(0.0, 22000.0, -2897.0), fight="E9", fight_name="目的：巡回機を返す",
             intro="ドームの中の霧が、止まっている",
-            choice=("温室を残す", FUTURE, "ドームの中に、温かい霧が満ちた", "桜を残す", PRESENT, "見えない花の匂いがした")),
+            choice=("ドームの植物を守る", FUTURE, "ドームの中に、温かい霧が満ちた", "公園の緑を守る", PRESENT, "公園の木々が、風に鳴った")),
 }
 D10_MARKER = (ROOM_DIAL[0] + 700.0, ROOM_DIAL[1], ROOM_DIAL[2] + 60.0)
 D10_PLAYER = (ROOM_DIAL[0] - 900.0, ROOM_DIAL[1], ROOM_DIAL[2] + 110.0)
@@ -127,7 +129,7 @@ def distortion(n, d):
              yaw=yaw_to(d["tele"], d["marker"]), show="D%d|%s" % (n, d["fight"]), lines=d["intro"], obj="目的：ひずみのほうへ"),
         step(None, WAIT_KILL, tag=d["fight"], lock=1, obj=d["fight_name"]),
         step(None, WAIT_INTERACT, 450, pos=d["marker"], tag="D%d" % n, era_req=era, lock=2, obj="目的：ひずみに手をかざす"),
-        step(None, WAIT_CHOICE, act="recovered", obj="E　%s　／　左クリック　%s" % (a_name, b_name), nxt="d%d_b" % n),
+        step("d%d_choice" % n, WAIT_CHOICE, act="recovered", obj="E　%s　／　左クリック　%s" % (a_name, b_name), nxt="d%d_b" % n),
         step(None, WAIT_TIME, act=guard[a_era], lines=a_lines, hide="D%d" % n, nxt=after),
         step("d%d_b" % n, WAIT_TIME, act=guard[b_era], lines=b_lines, hide="D%d" % n),
         step(after, WAIT_TIME, 0.5),
@@ -272,7 +274,8 @@ add([
 # ---------------------------------------------------------------- 終わり（エンドの番号を残し、黒へ → はじめから）
 for label, code in (("end_defeat", END_DEFEAT), ("end_stop", END_STOP), ("end_past", END_PAST),
                     ("end_present", END_PRESENT), ("end_future", END_FUTURE), ("end_true", END_TRUE)):
-    add([step(label, WAIT_TIME, 9.0, act=code, fade=FADE_OUT_BLACK, lines="刻のカケラ　おわり", nxt="restart")])
+    # 字幕は 1 行 4 秒なので、同じ行を 2 つ並べて黒の 9 秒のあいだ出しておく
+    add([step(label, WAIT_TIME, 9.0, act=code, fade=FADE_OUT_BLACK, lines=["刻のカケラ　おわり"] * 2, nxt="restart")])
 add([step("restart", WAIT_TIME, 999.0, act="restart")])
 
 

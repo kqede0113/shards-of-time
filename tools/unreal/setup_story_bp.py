@@ -28,6 +28,8 @@ out = []
 SFX_DST = "/Game/ShardsOfTime/Audio/SFX"
 tasks = []
 for name in ("SFX_Bell", "SFX_TimeSignal"):
+    if unreal.EditorAssetLibrary.does_asset_exist(SFX_DST + "/" + name):
+        continue   # 取り込み済み（作り直したときは消してから流す）
     src = os.path.join(REPO, "Art", "Audio", "SFX", name + ".wav")
     t = unreal.AssetImportTask()
     t.set_editor_property("filename", src)
@@ -37,7 +39,8 @@ for name in ("SFX_Bell", "SFX_TimeSignal"):
     t.set_editor_property("automated", True)
     t.set_editor_property("save", True)
     tasks.append(t)
-unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks(tasks)
+if tasks:
+    unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks(tasks)
 for t in tasks:
     out.append("imported %s" % list(t.get_editor_property("imported_object_paths")))
 
@@ -153,6 +156,17 @@ with toolset_registry.tool_raising_exceptions():
 bel.compile_blueprint(enemy)
 sot_save.save_asset(enemy)
 out.append("BP_Enemy.HP instance editable")
+
+# 通しプレイの自動確認（test_story.py）が、プレイ中に書き換える変数は「インスタンス編集可能」にする
+#   （そうしないと Python の set_editor_property が「cannot be edited on instances」で断る）
+for p, names in (("BP_StoryDirector", ("Step", "StepTime", "Entered", "Crystals", "Recovered", "GuardPast", "GuardPresent", "GuardFuture")),
+                 ("BP_SliceDirector", ("Stage",)), ("BP_Kaede", ("HP",))):
+    b = unreal.load_asset(BP + p)
+    for nm in names:
+        bel.set_blueprint_variable_instance_editable(b, nm, True)
+    bel.compile_blueprint(b)
+    sot_save.save_asset(b)
+    out.append("%s: instance editable %s" % (p, ", ".join(names)))
 
 for p in ("BP_StoryDirector", "BP_EraManager", "BP_Boss_Guardian", "BP_Enemy", "BP_Kaede"):
     b = unreal.load_asset(BP + p)
