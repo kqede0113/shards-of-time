@@ -69,3 +69,29 @@
 - 候補の種類: **18**
 - 上位（A）: **6**（町の家キット、通り B、廃墟の抜け殻キット、未来のビルキット、水晶セット、結晶の大木）
 - 作り直しはしていない。チャージの判断を待つ
+
+## 2026-12-04 方針の広がり（楓さん）
+
+これまで Blender で作ってしまったモデルも同じ方針にする。Tripo で生成したものか、拾ってきた（ライセンスの問題ない）3D モデルに置き換える。**置き換えは実行しない。** Tripo のクレジットは切れたまま。購入もアカウント作成もしない。部室PCの Blender（ruins_kit）と Tripo Bridge には触れない。
+
+上の 18 種はそのまま優先候補。以前「対象外」にしたうち、出どころが Blender のものを、下に足す。CC0 の小物と、すでに Tripo のキャラ・建物は対象外のまま。
+
+| 優先 | 名前（メッシュ） | 出どころ | メモ |
+|---|---|---|---|
+| A | 番人の仮面 SM_Guardian_Mask | Blender（	ools/blender/make_guardian_mask.py、2026-12-03） | 時計盤のガラスの仮面。E02 で目の前に出る。素顔は見せない |
+| B | 番人の針の剣 SM_Guardian_HandHour / SM_Guardian_HandMinute、SM_Guardian_SwordHour / SM_Guardian_SwordMinute | Blender（uild_guardian_blades.py） | 古い塔時計の針を剣にしたもの。カエデの双剣は Tripo 済みなので、こちらだけ候補 |
+| B | 分解の欠片 SM_PolyShard | Blender（make_poly_shard.py） | Niagara の三角形パーティクル用。形は単純でよいが Blender 製 |
+| B | 時計の部品 SM_Clock_Face / SM_Clock_Hand* | Blender（uild_clock_parts.py） | 針は意図して単色。文字盤は見える |
+| B | 結晶の門 SM_Ruins_CrystalGate、単純な結晶 SM_Ruins_Crystal | Blender（uild_ruins_kit.py） | 水晶セットと同じ系統 |
+| B | 現代の時計台の 2 階の部屋 SM_Present_TowerRoom | Blender（uild_world.py） | Tripo の塔の内側。外からは見えにくい |
+| C | 地形 SM_World_Terrain / SM_World_Roads / SM_World_River、外周 SM_Out_*、遠景の土地 SM_FarLand_* | Blender | 土地そのもの。小物のように差し替える対象ではない。候補としては残すが、優先は低い |
+
+### 優先リストとの並び
+
+作業の順は変えない。E02（LS_RinVanish の直しと movie_rin_vanish.mp4）→ 剣の振り → 戦闘の手触り → 心情連動の天気 → カエデの見た目 → 街 → RIN-06 の足。この一覧は、その横で更新するだけ。街のクオリティを上げるときも、新しい形を Blender でいちから作らない。
+
+### 数（2026-12-04 時点）
+
+- 以前の候補: 18 種（上位 A は 6）
+- 今回足した Blender 製: 7 行（仮面、針の剣、分解の欠片、時計部品、結晶の門と単純な結晶、塔の 2 階、地形）
+- 置き換えの実行: なし
