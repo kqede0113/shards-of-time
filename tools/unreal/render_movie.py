@@ -31,11 +31,35 @@ aa = c.find_or_add_setting_by_class(unreal.MoviePipelineAntiAliasingSetting)
 aa.engine_warm_up_count = 60          # Lumen とストリーミングが落ち着くまで、最初に空回し
 aa.render_warm_up_count = 60
 aa.use_camera_cut_for_warm_up = False
-st = {"done": False}
+st = {"done": False, "world": None}
+
+
+# 撮っている間は、ゲームの進行役（スライスの進行・終盤の進行・イベントムービー）を止める（2026-12-05）
+#   止めないと、始めにオープニング（E01）が重なって流れたり、進行役が時代を切り替えたりする。
+#   MRQ の PIE のワールドができたら、オープニングを飛ばし、進行役の毎コマの処理を切る（下見の tools と同じやり方）
+def quiet_directors(dt):
+    w = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_game_world()
+    if not w or st["world"] == w.get_name():
+        return
+    n = 0
+    for d in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.Actor):
+        cn = d.get_class().get_name()
+        if cn.startswith("BP_EventMovie"):
+            d.call_method("SkipMovie")
+        if cn.startswith(("BP_SliceDirector", "BP_FinaleDirector", "BP_EventMovie")):
+            d.set_actor_tick_enabled(False)
+            n += 1
+    if n:
+        st["world"] = w.get_name()
+        unreal.log("render_movie: quieted %d directors in %s" % (n, w.get_name()))
+
+
+st["tick"] = unreal.register_slate_post_tick_callback(quiet_directors)
 
 
 def finished(executor, success):
-    open(os.path.join(S, "render_movie_done.txt"), "w").write("success %s" % success)
+    unreal.unregister_slate_post_tick_callback(st["tick"])
+    open(os.path.join(S, "render_movie_done.txt"), "w").write("success %s quieted %s" % (success, st["world"]))
 
 
 ex = sub.render_queue_with_executor(unreal.MoviePipelinePIEExecutor)
