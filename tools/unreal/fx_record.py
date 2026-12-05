@@ -10,6 +10,7 @@
 #     cloth … カエデを走らせて止め、逆へ走らせて止め、攻撃（Chiffon の髪とジャケットの裾の揺れを撮る）。カメラは斜め後ろから近く
 #     feel … 戦闘の手触り（2026-12-05）: 過去で、衛兵をカエデの 1.6m 前に置き、0.4 / 1.05 / 1.7 秒に攻撃（当たりの光・ヒットストップ・揺れ・のけぞり）、
 #              2.6 秒に左後ろへ回避（IA_Dodge を注入）。敵とカエデの位置、カエデの時間の伸び縮みを Saved/fx_feel.txt に書く。カメラは横から
+#     idle … カエデの待機の見回し（AM_Kaede_IdleLook を 0.2 秒に流す）とまばたき（2026-12-05、見た目の確認）。カメラは先に kaede_cam.py で置いておく
 #     era<N> … 0.3 秒に時代を N（0 過去 / 1 現代 / 2 未来 / 3 廃墟）へ切り替える（BP_EraShowcase の分解と作り直しを撮る）
 import os
 import unreal
@@ -130,6 +131,10 @@ def tick(dt):
             FEEL.append("t %.3f enemy %.1f %.1f kaede %.1f %.1f kdil %.2f edil %.2f hp %.0f" % (t, el.x, el.y, kl.x, kl.y, pc.get_editor_property("custom_time_dilation"), enemy.get_editor_property("custom_time_dilation"), enemy.get_editor_property("HP")))
             if t >= dur:
                 open(os.path.join(S, "fx_feel.txt"), "w").write(chr(10).join(FEEL))
+        if scene == "idle" and st["hits"] == 0 and t >= 0.2:
+            km = [c for c in pc.get_components_by_class(unreal.SkeletalMeshComponent) if c.get_name() == "KaedeMesh"][0]
+            km.get_anim_instance().montage_play(unreal.load_asset("/Game/ShardsOfTime/Characters/Kaede2/Retarget/Anims/AM_Kaede_IdleLook"))
+            st["hits"] = 1
         if scene == "cloth":
             if t < 1.4:
                 pc.add_movement_input(unreal.Vector(1, 0, 0), 1.0, False)

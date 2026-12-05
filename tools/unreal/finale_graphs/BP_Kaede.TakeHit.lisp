@@ -15,4 +15,7 @@
     (ポーン|SetControlRotation (ゲーム|GetPlayerController 0) (演算|ローテータ|MakeRotator 0.0 -6.0 (変数|デフォルト|RespawnYawを取得)))
     (for e (アクタ|GetAllActorsOfClass "/Game/ShardsOfTime/Blueprints/BP_Enemy.BP_Enemy_C")
       (クラス|BPEnemy|ReturnHome e)))
+  ;; 2026-12-05: 効いたら、ぎゅっと目を閉じる（UpdateFace が HurtUntil まで）
+  (if (> dmg 0.0)
+    (変数|デフォルト|SetHurtUntil (+ (ユーティリティ|タイム|GetGameTimeinSeconds) 0.3)))
   (変数|デフォルト|SetHP (演算|Float|Clamp(Float) (演算|Float|SelectFloat 100.0 nh dead) 0.0 100.0)))
