@@ -21,6 +21,16 @@ if os.path.exists(only_file):
     only = [l.strip() for l in open(only_file, encoding="utf-8") if l.strip()]
 out = []
 done = set()
+
+
+def create_node(graph, type_id, pos, declaring_class=None):
+    """2026-12-05: 同じ名前のノードが 2 つあるとき、DSL に「名前@クラス」と書くと、そのクラスのほうを作る
+    （例: レンダリング|マテリアル|CreateDynamicMaterialInstance@KismetMaterialLibrary。名前だけだとプリミティブ用が選ばれる）"""
+    if "@" in type_id:
+        type_id, cls = type_id.rsplit("@", 1)
+        declaring_class = unreal.load_class(None, "/Script/Engine." + cls)
+    return BlueprintTools.create_node(graph, type_id, pos, declaring_class)
+
 for fn in sorted(os.listdir(DIR)):
     if not fn.endswith(".lisp") or (only and fn not in only):
         continue
@@ -35,7 +45,7 @@ for fn in sorted(os.listdir(DIR)):
         # write_graph_dsl と同じ処理を、例外がそのまま上がる形で呼ぶ（ツール呼び出しの外だと失敗が握りつぶされるため）
         with toolset_registry.tool_raising_exceptions():
             blueprint_dsl.Transpiler(
-                g, BlueprintTools.create_node, BlueprintTools.connect_pins, BlueprintTools._get_node_info,
+                g, create_node, BlueprintTools.connect_pins, BlueprintTools._get_node_info,
                 BlueprintTools.set_pin_value, lambda gg: BlueprintTools.find_nodes(gg),
                 delete_node_fn=BlueprintTools.delete_node,
                 find_node_types_fn=lambda f, gg=g: BlueprintTools.find_node_types(gg, f),
