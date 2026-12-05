@@ -154,6 +154,8 @@ unreal.get_default_object(kaede.generated_class()).set_editor_property("RespawnY
 sot_save.save_asset(kaede)
 
 enemy = unreal.load_asset(BP + "BP_Enemy")
+ensure_vars(enemy, [("StartLoc", "Vector", False)])   # はじめに動き出した所。カエデが倒れたら ReturnHome でここへ戻る（2026-12-05）
+ensure_fn(enemy, "ReturnHome", [])
 with toolset_registry.tool_raising_exceptions():
     BT.set_variable_instance_editable(enemy, "HP", True)
 bel.compile_blueprint(enemy)

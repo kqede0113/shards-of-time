@@ -18,6 +18,8 @@
   (bind (sx sy sz) (演算|ベクター|BreakVector (* (演算|ベクター|Normalize dv) (* (* (変数|デフォルト|Speedを取得) DeltaSeconds) movef))))
   (bind hover (変数|デフォルト|Hoverを取得))
   (bind bob (* (演算|三角関数|Sin(Degrees) (* (ユーティリティ|タイム|GetGameTimeinSeconds) 180.0)) (演算|Float|SelectFloat 20.0 0.0 (> hover 0.0))))
+  ;; 2026-12-05: はじめて動いたときの位置を StartLoc に覚える（カエデが倒れたら ReturnHome でここへ戻る）。HomeZ を書く前に
+  (変数|デフォルト|SetStartLoc (演算|ベクター|SelectVector (Transformation|GetActorLocation) (変数|デフォルト|StartLocを取得) (and active (< homez -90000.0))))
   (変数|デフォルト|SetHomeZ basez)
   (Transformation|SetActorLocation :NewLocation (演算|ベクター|MakeVector (+ x sx) (+ y sy) (演算|Float|SelectFloat (+ (+ basez hover) bob) z active)) :bSweep false :bTeleport true)
   (Transformation|SetActorRotation :NewRotation (演算|ローテータ|MakeRotfromX dv) :bTeleportPhysics true)
