@@ -39,3 +39,8 @@ cm nettle_plant SM_CC0_Nettle nettle_plant_tall_a_LOD0 0 5000    # 下草（実�
 cm weed_plant_02 SM_CC0_Weed weed_plant_02_a_LOD0 0 3000         # 地面の雑草
 cm tree_stump_01 SM_CC0_Stump all 0 8000
 cm dry_branches_medium_01 SM_CC0_DryBranches all 0 6000
+# 2026-12-05: Blender の箱で作った物の置き換え（Tripo のクレジットが無いため、CC0 の拾い物で）
+#   廃墟の電柱（SM_Ruins_Pole の代わり）: 素材集の組み上がった電柱 3 種（変圧器・ヒューズ・腕木つき、6m）
+cm modular_electricity_poles SM_CC0_ElecPoleA "preset_01_*" 0 40000
+cm modular_electricity_poles SM_CC0_ElecPoleB "preset_02_*" 0 40000
+cm modular_electricity_poles SM_CC0_ElecPoleC "preset_03_*" 0 40000

@@ -223,5 +223,13 @@
   ],
   "license": "CC0",
   "url": "https://polyhaven.com/a/dry_branches_medium_01"
+ },
+ "modular_electricity_poles": {
+  "name": "Modular Electricity Poles",
+  "authors": [
+   "James Ray Cock"
+  ],
+  "license": "CC0",
+  "url": "https://polyhaven.com/a/modular_electricity_poles"
  }
 }

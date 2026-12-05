@@ -26,12 +26,24 @@ thin = [t.split(":") for t in argv[5].split(",")] if len(argv) > 5 and argv[5] e
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
 want = None if keep == "all" else set(keep.split(","))
+# 2026-12-05: 末尾が * の名前は前方一致（例 preset_01_* で、組み上がった電柱の部品をまとめて選ぶ）
+pre = {w[:-1] for w in (want or ()) if w.endswith("*")}
+want = None if want is None else want - {w + "*" for w in pre}
+
+
+def wanted(n):
+    return want is None or n in want or any(n.startswith(p) for p in pre)
+
+
 meshes = []
 for o in list(bpy.context.scene.objects):
-    if o.type == "MESH" and (want is None or o.name in want):
+    if o.type == "MESH" and wanted(o.name):
         meshes.append(o)
     elif o.type == "MESH":
         bpy.data.objects.remove(o, do_unlink=True)
+for p in pre:
+    if not any(o.name.startswith(p) for o in meshes):
+        raise SystemExit("部品が見つからない: %s*" % p)
 if want is not None:
     missing = want - {o.name for o in meshes}
     if missing:
