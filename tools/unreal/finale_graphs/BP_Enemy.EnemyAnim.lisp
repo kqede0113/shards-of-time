@@ -24,7 +24,13 @@
   (ユーティリティ|フロー制御|Sequence
     (:then_0
       (if (and active (or busy dead))
-        (Transformation|SetActorLocation :NewLocation (変数|デフォルト|PreLocを取得) :bSweep false :bTeleport true)))
+        (Transformation|SetActorLocation :NewLocation (変数|デフォルト|PreLocを取得) :bSweep false :bTeleport true))
+      ;; 2026-12-05: のけぞり（EnemyHit が KnockVel を入れる）。足を止める戻しのあとに足す。止まっている（ヒットストップ）あいだは進まない。0 へ向かって速さ 8 で弱まる（VInterpTo）
+      (bind kdt (演算|Float|Clamp(Float) (* dt (変数|アクタ|CustomTimeDilationを取得)) 0.0 1.0))
+      (bind kv (変数|デフォルト|KnockVelを取得))
+      (if (> (演算|ベクター|VectorLength kv) 5.0)
+        (Transformation|SetActorLocation :NewLocation (+ (Transformation|GetActorLocation) (* kv kdt)) :bSweep false :bTeleport true)
+        (変数|デフォルト|SetKnockVel (演算|インタポレーション|VInterpTo kv (演算|ベクター|MakeVector 0.0 0.0 0.0) kdt 8.0))))
     (:then_1
       (ユーティリティ|フロー制御|ブランチ rigok
         (:then

@@ -24,7 +24,7 @@
   (bind subA (ユーティリティ|ストリング|SelectString sub6 (ユーティリティ|ストリング|SelectString sub7 (ユーティリティ|ストリング|SelectString "" (ユーティリティ|ストリング|SelectString sub9 (ユーティリティ|ストリング|SelectString sub10 (ユーティリティ|ストリング|SelectString sub11 (ユーティリティ|ストリング|SelectString (ユーティリティ|ストリング|SelectString "刻のカケラ ― 試作版　ここまで" "" (< t 8.0)) (ユーティリティ|ストリング|SelectString sub13 sub14 (== s 13)) (== s 12)) (== s 11)) (== s 10)) (== s 9)) (== s 8)) (== s 7)) fight))
   (bind sub (ユーティリティ|ストリング|SelectString "……白い" (ユーティリティ|ストリング|SelectString sub2 (ユーティリティ|ストリング|SelectString sub3 (ユーティリティ|ストリング|SelectString sub4 (ユーティリティ|ストリング|SelectString sub5 subA (== s 5)) (== s 4)) (== s 3)) (== s 2)) (== s 1)))
   (bind eratext (ユーティリティ|ストリング|SelectString "未来 ― 時計塔・時報機の間" (ユーティリティ|ストリング|SelectString "過去 ― 刻見の街" (ユーティリティ|ストリング|SelectString "現代 ― 刻見の街" (ユーティリティ|ストリング|SelectString "廃墟 ― 刻見の街（果て）" "未来 ― 刻見の街" (== era 3)) (== era 1)) (== era 0)) (< pz -15000.0)))
-  (bind hint (ユーティリティ|ストリング|SelectString "WASD 移動 / マウス 視点 / Space ジャンプ / 左クリック 攻撃 / E 調べる / V 視点 / Q 時代を渡る" "WASD 移動 / マウス 視点 / Space ジャンプ / 左クリック 攻撃 / E 調べる / V 視点" (クラス|BPEraManager|CanSwitchEraを取得 em)))
+  (bind hint (ユーティリティ|ストリング|SelectString "WASD 移動 / マウス 視点 / Space ジャンプ / 左クリック 攻撃 / Shift 回避 / E 調べる / V 視点 / Q 時代を渡る" "WASD 移動 / マウス 視点 / Space ジャンプ / 左クリック 攻撃 / Shift 回避 / E 調べる / V 視点" (クラス|BPEraManager|CanSwitchEraを取得 em)))
   (bind fin (演算|Float|Clamp(Float) (/ (- t 7.5) 2.5) 0.0 1.0))
   (bind fade (演算|Float|SelectFloat (演算|Float|Clamp(Float) (/ t 2.0) 0.0 1.0) (演算|Float|SelectFloat (演算|Float|Clamp(Float) (+ (* t -0.4) 1.0) 0.0 1.0) (演算|Float|SelectFloat fin (演算|Float|SelectFloat (演算|Float|Clamp(Float) (+ (* t -0.33) 1.0) 0.0 1.0) 0.0 (== s 14)) (or (== s 9) (== s 13))) (or (== s 2) (== s 10))) (== s 1)))
   (if (> s 0)

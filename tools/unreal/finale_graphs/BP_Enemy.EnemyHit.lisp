@@ -26,4 +26,10 @@
               (アニメーション|モンタージュ|MontagePlay :self (コンポーネント|スケルタルメッシュ|GetAnimInstance rig) :MontageToPlay "/Game/ShardsOfTime/Characters/Enemy/AM_Guard_Hit.AM_Guard_Hit" :InPlayRate 1.2 :InTimeToStartMontageAt 0.0 :bStopAllMontages true)
               (ユーティリティ|タイム|SetTimerbyFunctionName :FunctionName "EndHitReact" :Time 0.32 :bLooping false))))))
     (:then_1
+      ;; 2026-12-05 戦闘の手触り: 当たったら一瞬止まり（ヒットストップ。カエデの側と同じくらい）、そのあとカエデから離れる向きへのける（KnockVel。EnemyAnim が動かす）
+      (bind pl (Transformation|GetActorLocation (ゲーム|GetPlayerCharacter 0)))
+      (bind (ax ay az) (演算|ベクター|BreakVector (- (Transformation|GetActorLocation) pl)))
+      (変数|デフォルト|SetKnockVel (* (演算|ベクター|Normalize (演算|ベクター|MakeVector ax ay 0.0)) (* (演算|Float|Clamp(Float) Damage 0.0 40.0) 18.0)))
+      (変数|アクタ|SetCustomTimeDilation :CustomTimeDilation 0.03)
+      (ユーティリティ|タイム|SetTimerbyFunctionName :FunctionName "EndHitStop" :Time 0.07 :bLooping false)
       (変数|デフォルト|SetHP left))))

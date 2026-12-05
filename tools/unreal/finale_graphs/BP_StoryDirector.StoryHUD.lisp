@@ -18,7 +18,7 @@
   (bind town (ユーティリティ|ストリング|SelectString "過去 ― 刻見の街" (ユーティリティ|ストリング|SelectString "現代 ― 刻見の街" (ユーティリティ|ストリング|SelectString "未来 ― 刻見の街" "廃墟 ― 刻見の街（果て）" (== era 2)) (== era 1)) (== era 0)))
   (bind place (ユーティリティ|ストリング|SelectString (ユーティリティ|ストリング|SelectString "廃墟 ― 時計塔・文字盤の間" "廃墟 ― 時計塔・記録室" (< py 3000.0)) (ユーティリティ|ストリング|SelectString (ユーティリティ|ストリング|SelectString "未来 ― 時計塔・時報機の間" "廃墟 ― 時計塔の中" (== era 2)) (ユーティリティ|ストリング|SelectString "廃墟 ― 時計塔の頂上" town (> pz 2400.0)) (< pz -15000.0)) (> px 50000.0)))
   (bind eratext (ユーティリティ|ストリング|SelectString (ユーティリティ|ストリング|BuildString(Integer) place "　結晶 " (変数|デフォルト|Crystalsを取得) "/11") place (and (クラス|BPEraManager|RuinsUnlockedを取得 em) (== era 3))))
-  (bind hint (ユーティリティ|ストリング|SelectString "E / 左クリック　えらぶ" (ユーティリティ|ストリング|SelectString "WASD 移動 / マウス 視点 / Space ジャンプ / 左クリック 攻撃 / E 調べる / V 視点 / Q 時代を渡る" "WASD 移動 / マウス 視点 / Space ジャンプ / 左クリック 攻撃 / E 調べる / V 視点" (クラス|BPEraManager|CanSwitchEraを取得 em)) (== w 5)))
+  (bind hint (ユーティリティ|ストリング|SelectString "E / 左クリック　えらぶ" (ユーティリティ|ストリング|SelectString "WASD 移動 / マウス 視点 / Space ジャンプ / 左クリック 攻撃 / Shift 回避 / E 調べる / V 視点 / Q 時代を渡る" "WASD 移動 / マウス 視点 / Space ジャンプ / 左クリック 攻撃 / Shift 回避 / E 調べる / V 視点" (クラス|BPEraManager|CanSwitchEraを取得 em)) (== w 5)))
   (bind cb (変数|デフォルト|CurBossを取得))
   (bind fight (or (== cb 1) (== cb 2)))
   (ウィジェット|SetText(Text) (クラス|WBPHUD|ObjectiveTextを取得 hud) (ユーティリティ|テキスト|ToText(String) (変数|デフォルト|CurObjを取得)))

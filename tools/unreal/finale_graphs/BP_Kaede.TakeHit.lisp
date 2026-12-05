@@ -1,5 +1,6 @@
 (fn TakeHit (Damage)
-  (bind dmg (演算|Float|Clamp(Float) Damage 0.0 100000.0))
+  ;; 2026-12-05: 回避してから InvulnUntil までは効かない（UpdateDodge）
+  (bind dmg (演算|Float|SelectFloat 0.0 (演算|Float|Clamp(Float) Damage 0.0 100000.0) (< (ユーティリティ|タイム|GetGameTimeinSeconds) (変数|デフォルト|InvulnUntilを取得))))
   (bind nh (- (変数|デフォルト|HPを取得) dmg))
   (bind dead (<= nh 0.0))
   (bind (lx ly lz) (演算|ベクター|BreakVector (Transformation|GetActorLocation)))
