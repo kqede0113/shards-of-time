@@ -32,6 +32,11 @@
           (Niagara|SetNiagaraVariable(Vector3) :self fx :InVariableName "Dir" :InValue (+ dn (演算|ベクター|MakeVector 0.0 0.0 0.3)))
           (Niagara|SetNiagaraVariable(Int32) :self fx :InVariableName "Count" :InValue 30)
           (Niagara|SetNiagaraVariable(LinearColor) :self fx :InVariableName "Color" :InValue (ユーティリティ|構造体|MakeLinearColor cr cg cb 6.0))
+          ;; 2026-12-05 効果音: 当たった所で鳴らす（距離で小さくなる）。3 段目は重い音
+          (if (== (変数|デフォルト|ComboIdxを取得) 3)
+            (オーディオ|PlaySoundatLocation :Sound "/Game/ShardsOfTime/Audio/SFX/Combat/SFX_SwordHitHeavy.SFX_SwordHitHeavy" :Location bo :PitchMultiplier (演算|ランダム|RandomFloatinRange 0.95 1.05))
+            (else
+              (オーディオ|PlaySoundatLocation :Sound "/Game/ShardsOfTime/Audio/SFX/Combat/SFX_SwordHit.SFX_SwordHit" :Location bo :PitchMultiplier (演算|ランダム|RandomFloatinRange 0.93 1.07))))
           (変数|デフォルト|SetHitStopPending true))))
     (:then_1
       (ユーティリティ|タイム|SetTimerbyFunctionName :FunctionName "EndSlashTrail" :Time 0.15 :bLooping false)

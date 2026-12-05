@@ -13,4 +13,8 @@
         (:then_0
           (関数呼び出し|UpdateDodge))
         (:then_1
-          (関数呼び出し|UpdateFace))))))
+          (ユーティリティ|フロー制御|Sequence
+            (:then_0
+              (関数呼び出し|UpdateFace))
+            (:then_1
+              (関数呼び出し|UpdateSteps))))))))

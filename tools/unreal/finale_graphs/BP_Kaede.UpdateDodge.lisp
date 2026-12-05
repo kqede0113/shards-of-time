@@ -21,6 +21,8 @@
         (Niagara|SetNiagaraVariable(Int32) :self fx :InVariableName "Count" :InValue 14)
         (Niagara|SetNiagaraVariable(Float) :self fx :InVariableName "Speed" :InValue 420.0)
         (Niagara|SetNiagaraVariable(LinearColor) :self fx :InVariableName "Color" :InValue (ユーティリティ|構造体|MakeLinearColor 0.75 0.85 1.0 3.0))
+        ;; 2026-12-05 効果音
+        (オーディオ|PlaySound2D :Sound "/Game/ShardsOfTime/Audio/SFX/Combat/SFX_Dodge.SFX_Dodge" :PitchMultiplier (演算|ランダム|RandomFloatinRange 0.95 1.05))
         (変数|デフォルト|SetLastDodge now)))
     (:then_1
       (変数|デフォルト|SetDodgeHeld pressed))))

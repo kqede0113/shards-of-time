@@ -17,5 +17,7 @@
       (クラス|BPEnemy|ReturnHome e)))
   ;; 2026-12-05: 効いたら、ぎゅっと目を閉じる（UpdateFace が HurtUntil まで）
   (if (> dmg 0.0)
-    (変数|デフォルト|SetHurtUntil (+ (ユーティリティ|タイム|GetGameTimeinSeconds) 0.3)))
+    (変数|デフォルト|SetHurtUntil (+ (ユーティリティ|タイム|GetGameTimeinSeconds) 0.3))
+    ;; 2026-12-05 効果音（声は入れない）
+    (オーディオ|PlaySound2D :Sound "/Game/ShardsOfTime/Audio/SFX/Combat/SFX_Hurt.SFX_Hurt" :PitchMultiplier (演算|ランダム|RandomFloatinRange 0.94 1.06)))
   (変数|デフォルト|SetHP (演算|Float|Clamp(Float) (演算|Float|SelectFloat 100.0 nh dead) 0.0 100.0)))

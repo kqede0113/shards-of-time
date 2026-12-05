@@ -9,6 +9,8 @@
   (Niagara|SetNiagaraVariable(Float) :self fx :InVariableName "ShardSize" :InValue (演算|Float|Clamp(Float) (ユーティリティ|オペレータ|除算する radius 7.0) 8.0 20.0))
   (Niagara|SetNiagaraVariable(Float) :self fx :InVariableName "Spread" :InValue (演算|Float|Clamp(Float) (ユーティリティ|オペレータ|乗算する radius 1.6) 120.0 320.0))
   (Niagara|SetNiagaraVariable(Float) :self fx :InVariableName "Duration" :InValue 1.1)
+  ;; 2026-12-05 効果音: 光の欠片に分かれる音（距離で小さくなる）
+  (オーディオ|PlaySoundatLocation :Sound "/Game/ShardsOfTime/Audio/SFX/Combat/SFX_Shatter.SFX_Shatter" :Location origin :PitchMultiplier (演算|ランダム|RandomFloatinRange 0.92 1.06))
   (レンダリング|SetVisibility :self body :bNewVisibility false :bPropagateToChildren true)
   (if (ユーティリティ|IsValid (変数|デフォルト|RigMeshを取得))
     (レンダリング|SetVisibility :self (変数|デフォルト|RigMeshを取得) :bNewVisibility false :bPropagateToChildren true))
