@@ -20,9 +20,14 @@
 #     テクスチャは tools/textures/make_weather_textures.py で作る（自作）
 # リポジトリ直下で: python tools/unreal/run_in_editor.py tools/unreal/setup_surfaces.py
 #   マスターだけ作り直す（テクスチャの取り込みと MI の付け替えをしない）: Saved/surfaces_master_only.txt を置いてから流す
+#   家ごとの色の揺らぎ（r24、2026-12-05）: HouseVar / HouseHue / HouseEra と T_HouseLUT。値は tools/unreal/setup_house_variation.py が MI に入れる
 import json
 import os
 import unreal
+
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sot_save  # noqa: E402  読み取り専用（LFS の lockable）でも保存できるように
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SRC = os.path.join(REPO, "Art", "CC0", "polyhaven_tex")
@@ -101,7 +106,7 @@ def import_tex(path, name, kind):
     elif kind == "arm":
         tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_MASKS)
         tex.set_editor_property("srgb", False)
-    eal.save_loaded_asset(tex)
+    sot_save.save_asset(tex)
     return tex
 
 
@@ -146,8 +151,26 @@ def weather_assets():
             tex.set_editor_property("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_NO_MIPMAPS)
         else:
             tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_GRAYSCALE)
-        eal.save_loaded_asset(tex)
+        sot_save.save_asset(tex)
         res[name] = tex
+    # r24（2026-12-05）: 家ごとの色の揺らぎの表（tools/unreal/town_houses_lut.py が作る。どこがどの家か）
+    hl = os.path.join(REPO, "Art", "Textures", "Town", "T_HouseLUT.png")
+    if os.path.exists(hl):
+        t = unreal.AssetImportTask()
+        t.filename = hl
+        t.destination_path = "/Game/ShardsOfTime/Textures/Town"
+        t.destination_name = "T_HouseLUT"
+        t.automated = True
+        t.replace_existing = True
+        at.import_asset_tasks([t])
+        lut = unreal.load_asset("/Game/ShardsOfTime/Textures/Town/T_HouseLUT")
+        lut.set_editor_property("srgb", False)
+        lut.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_VECTOR_DISPLACEMENTMAP)
+        lut.set_editor_property("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_NO_MIPMAPS)
+        lut.set_editor_property("filter", unreal.TextureFilter.TF_NEAREST)
+        lut.set_editor_property("lod_group", unreal.TextureGroup.TEXTUREGROUP_PIXELS2D)
+        sot_save.save_asset(lut)
+        res["T_HouseLUT"] = lut
     if not eal.does_asset_exist(MPC):
         at.create_asset("MPC_Weather", "/Game/ShardsOfTime/Materials", unreal.MaterialParameterCollection, unreal.MaterialParameterCollectionFactoryNew())
     mpc = unreal.load_asset(MPC)
@@ -160,7 +183,7 @@ def weather_assets():
             sp_.set_editor_property("default_value", 0.0)
             params.append(sp_)
     mpc.set_editor_property("scalar_parameters", params)
-    eal.save_loaded_asset(mpc)
+    sot_save.save_asset(mpc)
     res["mpc"] = mpc
     return res
 
@@ -246,7 +269,51 @@ def build_master():
     dmask2 = op(unreal.MaterialExpressionMultiply, -750, 450, dmask, sp("DirtContrast", -900, 560, 2.0))
     sat = E(unreal.MaterialExpressionSaturate, -600, 450)
     mel.connect_material_expressions(dmask2, "", sat, "")
-    final_col = lerp(-250, -400, tinted, dirtc, sat)
+    final_col0 = lerp(-250, -400, tinted, dirtc, sat)
+    # ---- 家ごとの色の揺らぎ（r24、2026-12-05）----
+    #   広場の環と通りの建物（SM_Town_A / B）は 1 つのメッシュで、壁や屋根のマテリアルを全部の家が分け合うので、同じ家が並んで見えた。
+    #   ワールドの位置から「どの家か」を表（T_HouseLUT。tools/unreal/town_houses_lut.py）で引き、家ごとに明るさ（±HouseVar）と色み（暖〜寒、HouseHue）を変える。
+    #   HouseEra = 表のどの時代の行を使うか（0〜3）。HouseVar も HouseHue も 0 なら何もしない（既定）
+    final_col = final_col0
+    if "T_HouseLUT" in wx:
+        lut = E(unreal.MaterialExpressionTextureObject, -900, -1150)
+        lut.set_editor_property("texture", wx["T_HouseLUT"])
+        lut.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
+        hcus = E(unreal.MaterialExpressionCustom, -500, -1100)
+        hcus.set_editor_property("code", """
+if (Var <= 0.0 && Hue <= 0.0) return float3(1, 1, 1);
+float x = WP.x / 100.0, y = WP.y / 100.0;
+float row = -1.0, u = 0.0;
+if (x > -172.0 && x < -36.0 && abs(y) > 9.6 && abs(y) < 23.0) { row = y > 0.0 ? 0.0 : 1.0; u = (x + 172.0) / 136.0; }
+else { float r = length(float2(x, y)); if (r > 71.5 && r < 105.0) { row = 2.0; u = frac(atan2(y, x) / 6.2831853); } }
+if (row < 0.0) return float3(1, 1, 1);
+float4 s = Texture2DSampleLevel(Tex, TexSampler, float2(u, (Era * 4.0 + row + 0.5) / 16.0), 0);
+if (s.r <= 0.0) return float3(1, 1, 1);
+float b = 1.0 + Var * (s.r * 2.0 - 1.0);
+// 色み: 4 つの中から家ごとに 1 つ（暖かいクリーム / ばら / 青みの灰 / 緑みの灰）。HouseHue でどれだけ寄せるか
+float k = floor(s.g * 3.999);
+float3 hue = k < 1.0 ? float3(1.22, 1.02, 0.72) : (k < 2.0 ? float3(1.18, 0.84, 0.82) : (k < 3.0 ? float3(0.80, 0.93, 1.18) : float3(0.90, 1.10, 0.84)));
+return b * lerp(float3(1, 1, 1), hue, Hue);
+""")
+        if os.path.exists(os.path.join(REPO, "Saved", "house_debug.txt")):   # 確かめ用: 通りの +y = 赤、-y = 緑、環 = 青（家のない所は暗く）
+            hcus.set_editor_property("code", hcus.get_editor_property("code").replace(
+                "if (row < 0.0) return float3(1, 1, 1);",
+                "if (row < 0.0) return float3(1, 1, 1);\nfloat4 s0 = Texture2DSampleLevel(Tex, TexSampler, float2(u, (Era * 4.0 + row + 0.5) / 16.0), 0);\n"
+                "return float3(row == 0.0 ? 3.0 : 0.3, row == 1.0 ? 3.0 : 0.3, row == 2.0 ? 3.0 : 0.3) * (s0.r > 0.0 ? 1.0 : 0.2);"))
+        hcus.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT3)
+        hcus.set_editor_property("description", "HouseVariation")
+        hins = []
+        for nm in ("WP", "Tex", "Var", "Hue", "Era"):
+            ci = unreal.CustomInput()
+            ci.set_editor_property("input_name", nm)
+            hins.append(ci)
+        hcus.set_editor_property("inputs", hins)
+        mel.connect_material_expressions(E(unreal.MaterialExpressionWorldPosition, -900, -1250), "", hcus, "WP")
+        mel.connect_material_expressions(lut, "", hcus, "Tex")
+        mel.connect_material_expressions(sp("HouseVar", -900, -1050, 0.0), "", hcus, "Var")
+        mel.connect_material_expressions(sp("HouseHue", -900, -980, 0.0), "", hcus, "Hue")
+        mel.connect_material_expressions(sp("HouseEra", -900, -910, 0.0), "", hcus, "Era")
+        final_col = op(unreal.MaterialExpressionMultiply, -100, -400, final_col0, hcus)
     # ラフネス、AO はテクスチャと固定値を TexWeight で混ぜる。メタリックは固定値
     rough0 = lerp(-250, 600, rough, arm, texw, "", "G")
     mel.connect_material_property(lerp(-250, 750, c3(-450, 750, unreal.LinearColor(1, 1, 1, 1)), arm, texw, "R", "R"), "", unreal.MaterialProperty.MP_AMBIENT_OCCLUSION)
@@ -346,7 +413,7 @@ def build_master():
     emis = op(unreal.MaterialExpressionMultiply, -250, -800, base, emit)
     mel.connect_material_property(emis, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
     mel.recompile_material(m)
-    eal.save_loaded_asset(m)
+    sot_save.save_asset(m)
     return m
 
 
@@ -373,7 +440,7 @@ for name, (tn, tiling, tw, ca, dirt) in ERA.items():
     mel.set_material_instance_scalar_parameter_value(mi, "ColorAmount", ca)
     mel.set_material_instance_scalar_parameter_value(mi, "Dirt", dirt)
     mel.update_material_instance(mi)
-    eal.save_loaded_asset(mi)
+    sot_save.save_asset(mi)
     era_mi[name] = mi
 out.append("era instances %d" % len(era_mi))
 
@@ -403,7 +470,7 @@ for path, era in REMAP.items():
     for k, v in sc.items():
         mel.set_material_instance_scalar_parameter_value(mi, k, v)
     mel.update_material_instance(mi)
-    eal.save_loaded_asset(mi)
+    sot_save.save_asset(mi)
     out.append("%s: %s -> MI_Era_%s" % (path.split("/")[-1], old.get_name() if old else None, era))
 
 # ---------------------------------------------------------------- 過去・現代のキット（Meshes/Slice）
@@ -430,7 +497,7 @@ for name, era in SLICE_MAP.items():
     mel.set_material_instance_vector_parameter_value(mi, "BaseColor", unreal.LinearColor(col[0], col[1], col[2], 1))
     mel.set_material_instance_scalar_parameter_value(mi, "Roughness", rough)
     mel.update_material_instance(mi)
-    eal.save_loaded_asset(mi)
+    sot_save.save_asset(mi)
     slice_mi["M_" + name] = mi
 n = 0
 for ap in eal.list_assets("/Game/ShardsOfTime/Meshes/Slice", recursive=False):
@@ -446,7 +513,7 @@ for ap in eal.list_assets("/Game/ShardsOfTime/Meshes/Slice", recursive=False):
             changed = True
             n += 1
     if changed:
-        eal.save_loaded_asset(mesh)
+        sot_save.save_asset(mesh)
 out.append("slice kit slots replaced: %d (MI_S_* %d)" % (n, len(slice_mi)))
 
 with open(os.path.join(unreal.Paths.project_saved_dir(), "setup_surfaces_log.txt"), "w", encoding="utf-8") as f:
