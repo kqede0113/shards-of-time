@@ -214,6 +214,26 @@ def tagged(w, tag, max_age=0.25):
     return lst
 
 
+def nearest_foe(w, loc, era):
+    """loc から、いま動ける敵（タグ Enemy。しまってある物・ほかの時代の敵・出番でない番人は除く）までの、いちばん近い横の距離（cm）"""
+    best = None
+    for a in tagged(w, "Enemy", max_age=0.0):
+        try:
+            l = a.get_actor_location()
+            if l.z < -60000.0:
+                continue
+            if a.get_class().get_name().startswith("BP_Boss"):
+                if not gp(a, "Active", False):
+                    continue
+            elif a.actor_has_tag("Era_Past") != (era == 0):
+                continue
+            dd = math.hypot(l.x - loc[0], l.y - loc[1])
+            best = dd if best is None else min(best, dd)
+        except Exception:
+            continue
+    return None if best is None else int(round(best))
+
+
 def alive(a):
     """消えていないアクタか（消えたアクタは is_valid でも例外になることがある）"""
     try:
@@ -831,9 +851,11 @@ def finish(reason):
     for e in S["ng"]:
         L.append("  - [%s] %s %s @ %s : %s" % (e["kind"], e["chapter"], e["label"], e["loc"], e["msg"]))
     if S["death_list"]:
-        L.append("倒れた所（戦いの中、体力が尽きてステップの始めへ戻った）:")
+        L.append("倒れた所（戦いの中、体力が尽きて生き返り地点へ戻った）: 倒れた所 → 戻った所（いちばん近い敵まで / 戻ってから次の傷まで）")
         for e in S["death_list"]:
-            L.append("  - %s %s @ %s" % (e["chapter"], e["label"], e["loc"]))
+            L.append("  - %s %s @ %s → %s（%s / %s）" % (
+                e["chapter"], e["label"], e["loc"], e.get("back"), "-" if e.get("foe") is None else "%d cm" % e["foe"],
+                "傷なし" if e.get("calm") is None else "%.1f 秒" % e["calm"]))
     L.append("time: %.0f 秒" % (time.time() - S["t0"]))
     for x in L:
         log(x)
@@ -1068,11 +1090,21 @@ def _tick(dt):
     label = LABEL.get(s, "")
 
     # 倒れた（同じステップのうちに体力が 100 に戻った = BP_Kaede.TakeHit の復帰。負ける戦いのあとに進行役が戻すのは数えない）
+    #   2026-12-05: 戻った所から、いちばん近い（いま動ける）敵までの距離と、戻ってから次に傷を受けるまでの秒（ゲーム内）も残す
     if st["hp"] > S["last_hp"] + 30.0 and s == S.get("last_step_hp") and w_ != 7:
         S["deaths"] += 1
-        S["death_list"].append({"step": s, "label": cur_label(), "chapter": S["chapter"], "loc": [round(v) for v in S["last_loc_hp"]],
-                                "t": round(time.time() - S["t0"], 1)})
-        log("  倒れた（%s）: 体力 %.0f のあと 100 に戻って %s へ" % (cur_label(), S["last_hp"], [round(v) for v in st["loc"]]))
+        foe = nearest_foe(w, st["loc"], st["era"])
+        rec = {"step": s, "label": cur_label(), "chapter": S["chapter"], "loc": [round(v) for v in S["last_loc_hp"]],
+               "t": round(time.time() - S["t0"], 1), "back": [round(v) for v in st["loc"]], "foe": foe, "calm": None}
+        S["death_list"].append(rec)
+        S["calm_rec"] = (rec, game_time(w))
+        log("  倒れた（%s）: 体力 %.0f のあと 100 に戻って %s へ。いちばん近い敵まで %s" % (
+            cur_label(), S["last_hp"], rec["back"], "-" if foe is None else "%d cm" % foe))
+    elif S.get("calm_rec") and st["hp"] < S["last_hp"] - 0.01:
+        rec, t_back = S.pop("calm_rec")
+        rec["calm"] = round(game_time(w) - t_back, 1)
+        rec["calm_at"] = cur_label()   # 次の傷を受けたステップ（同じ戦いのうちか、次の戦いか）
+        log("  戻ってから %.1f 秒で次の傷（%s）" % (rec["calm"], cur_label()))
     S["last_hp"] = st["hp"]
     S["last_step_hp"] = s
     S["last_loc_hp"] = st["loc"]

@@ -31,6 +31,7 @@ arrays = {
     "SObj": [r["obj"] for r in rows], "SLines": [r["lines"] for r in rows], "SFade": [r["fade"] for r in rows],
     "SBoss": [r["boss"] for r in rows], "SName": [r["name"] for r in rows], "SMove": [unreal.Name(r["move"]) for r in rows],
     "SMoveTo": [V(r["move_to"]) for r in rows], "SMoveYaw": [r["move_yaw"] for r in rows],
+    "SRespawn": [V(r["respawn"]) for r in rows], "SRespawnYaw": [r["respawn_yaw"] for r in rows],
 }
 bp = unreal.load_asset("/Game/ShardsOfTime/Blueprints/BP_StoryDirector")
 # 置いた進行役にも書けるように、配列を「インスタンス編集可能」にする（何度流しても同じ）

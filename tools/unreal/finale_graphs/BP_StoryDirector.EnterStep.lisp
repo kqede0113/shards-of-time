@@ -48,7 +48,16 @@
     (for k (アクタ|GetAllActorsOfClass "/Game/ShardsOfTime/Blueprints/BP_Kaede.BP_Kaede_C")
       (クラス|BPKaede|SetHP :self k :HP 100.0)
       (クラス|BPKaede|SetRespawnLoc :self k :RespawnLoc tele)
+      (クラス|BPKaede|SetRespawnYaw :self k :RespawnYaw -999.0)
       (クラス|BPKaede|SetStoryRespawn :self k :StoryRespawn true)))
+  ;; 2026-12-05: 中ボス戦の固定の生き返り地点（SRespawn の z が -99999 より上のとき）。ここへは移さない。倒れたらここへ戻り、SRespawnYaw を向く
+  (bind rsp (ユーティリティ|配列|(コピー)を取得 (変数|デフォルト|SRespawnを取得) s))
+  (bind (rx ry rz) (演算|ベクター|BreakVector rsp))
+  (if (> rz -99999.0)
+    (for k2 (アクタ|GetAllActorsOfClass "/Game/ShardsOfTime/Blueprints/BP_Kaede.BP_Kaede_C")
+      (クラス|BPKaede|SetRespawnLoc :self k2 :RespawnLoc rsp)
+      (クラス|BPKaede|SetRespawnYaw :self k2 :RespawnYaw (ユーティリティ|配列|(コピー)を取得 (変数|デフォルト|SRespawnYawを取得) s))
+      (クラス|BPKaede|SetStoryRespawn :self k2 :StoryRespawn true)))
   ;; 出す（しまってある所 = 本来の位置の 100000 下 から上げる）
   (for tg (ユーティリティ|ストリング|ParseIntoArray (ユーティリティ|配列|(コピー)を取得 (変数|デフォルト|SShowを取得) s) "|" true)
     (for a (アクタ|GetAllActorswithTag (ユーティリティ|ストリング|StringToName tg))

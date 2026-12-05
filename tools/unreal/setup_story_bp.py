@@ -123,6 +123,7 @@ ensure_vars(sd, [
     ("SShow", "string", True), ("SHide", "string", True), ("SAct", "int", True), ("SObj", "string", True), ("SLines", "string", True),
     ("SFade", "int", True), ("SBoss", "int", True), ("SName", "string", True),
     ("SMove", "name", True), ("SMoveTo", "Vector", True), ("SMoveYaw", "float", True),
+    ("SRespawn", "Vector", True), ("SRespawnYaw", "float", True),   # 中ボス戦の固定の生き返り地点と向き（2026-12-05）
 ])
 for fn, params in (("InitStory", []), ("ParkBosses", []), ("TakeOver", []), ("StoryTick", [("DeltaSeconds", "float")]), ("EnterStep", []),
                    ("DoAction", [("Act", "int")]), ("CheckStep", []), ("StoryHUD", []), ("CrystalPickup", []),
@@ -146,8 +147,10 @@ bel.compile_blueprint(boss)
 sot_save.save_asset(boss)
 
 kaede = unreal.load_asset(BP + "BP_Kaede")
-ensure_vars(kaede, [("StoryRespawn", "bool", False)])   # 進行役がいるときは、倒れたら RespawnLoc（ステップの始めの場所）へ
+ensure_vars(kaede, [("StoryRespawn", "bool", False),    # 進行役がいるときは、倒れたら RespawnLoc（ステップの始めの場所）へ
+                    ("RespawnYaw", "float", False)])    # 倒れて戻ったときに向く向き。-900 より小さければ向きは変えない（2026-12-05）
 bel.compile_blueprint(kaede)
+unreal.get_default_object(kaede.generated_class()).set_editor_property("RespawnYaw", -999.0)
 sot_save.save_asset(kaede)
 
 enemy = unreal.load_asset(BP + "BP_Enemy")

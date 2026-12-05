@@ -3,7 +3,11 @@
   (bind nh (- (変数|デフォルト|HPを取得) dmg))
   (bind dead (<= nh 0.0))
   (bind (lx ly lz) (演算|ベクター|BreakVector (Transformation|GetActorLocation)))
-  ;; 2026-12-05: 通しプレイの進行役が StoryRespawn を立てていたら、倒れたら RespawnLoc（いまのステップの始めの場所）へ
+  ;; 2026-12-05: 通しプレイの進行役が StoryRespawn を立てていたら、倒れたら RespawnLoc（いまのステップの始めの場所。中ボス戦は固定の生き返り地点）へ
   (bind back (演算|ベクター|SelectVector (変数|デフォルト|RespawnLocを取得) (演算|ベクター|SelectVector (演算|ベクター|MakeVector -2600.0 0.0 120.0) (変数|デフォルト|RespawnLocを取得) (> lz -9000.0)) (変数|デフォルト|StoryRespawnを取得)))
   (Transformation|SetActorLocation :NewLocation (演算|ベクター|SelectVector back (Transformation|GetActorLocation) dead) :bSweep false :bTeleport true)
+  ;; 2026-12-05: 中ボス戦の固定の生き返り地点では、戦いの場のほうを向く（RespawnYaw が -900 より大きいとき。進行役が決める）
+  ;;   dead は HP から計算し直されるので、SetHP より前に置く
+  (if (and dead (and (変数|デフォルト|StoryRespawnを取得) (> (変数|デフォルト|RespawnYawを取得) -900.0)))
+    (ポーン|SetControlRotation (ゲーム|GetPlayerController 0) (演算|ローテータ|MakeRotator 0.0 -6.0 (変数|デフォルト|RespawnYawを取得))))
   (変数|デフォルト|SetHP (演算|Float|Clamp(Float) (演算|Float|SelectFloat 100.0 nh dead) 0.0 100.0)))

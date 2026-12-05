@@ -52,8 +52,21 @@ def yaw_to(frm, to):
 #   fight = 出す敵のタグ（MB = 中ボス、E = 小さな敵）。choice = (A の名前, A を守る時代, A の字幕, B の名前, B の時代, B の字幕)
 #   選択肢は docs/仮決め_2026-11-29_その2.md 第6節の表に合わせる。表で「廃墟＋1」だった ③⑥⑦ の B は、
 #   守護値の対象外になったので仮に付け替えた（③ 未来、⑥ 未来、⑦ 過去。過去・現代・未来が 6 つずつになる。設定まとめ 第13節）
+#   respawn = 中ボス戦の固定の生き返り地点（下の RESPAWN_*）
+
+# 中ボス戦の生き返り地点（2026-12-05、楓さん「リスポーン地点はどっかに固定しようぜ」）。((x, y, z), 向き)
+#   ふつうは倒れたら「ステップの始めの場所」（着く所）へ戻るが、中ボスは 3 体がそこへ寄ってくるので、戻ったとたんにまた倒れていた
+#   （歩き確認 walk2: ① 4 回、⑦ 5 回、⑩ 4 回。間は 1.6〜2.5 秒）。そこで戦いの場の入口側に、戦いごとの固定の地点を決めて、そこへ戻す
+#   区画 C の通り（① ④ ⑦）: 北の町から下りてくる側の、着く所の 26m 北。敵の初めの位置から 22〜31m、
+#     前回倒れた所から 26m 以上（敵が寄ってくるのは 18m 以内）。向きは南（戦いの場のほう）
+#   時報機の間（⑩）: 30m × 24m の閉じた部屋で 18m は離せないので、敵からいちばん遠い南西の隅（いちばん近い敵まで 15m、
+#     敵の速さ 1.5m/秒 で、立っていれば寄ってくるまで約 9 秒）。向きは敵のほう
+RESPAWN_C = ((-27400.0, -100.0, -2290.0), 180.0)
+RESPAWN_D10 = ((ROOM_DIAL[0] - 1300.0, ROOM_DIAL[1] - 950.0, ROOM_DIAL[2] + 110.0), 35.0)
+
 DIST = {
     1: dict(era=PAST, marker=(-30800.0, -1300.0, -2390.0), tele=(-30000.0, -300.0, -2300.0), fight="MB1", fight_name="目的：残鐘の大振り子を返す",
+            respawn=RESPAWN_C,
             intro="鐘の音が、ひずんでいる",
             choice=("鐘楼を守る", PAST, "鐘の音が、澄んだ", "丘の下の暮らしを守る", PRESENT, "丘の下で、朝の支度の音がした")),
     2: dict(era=PAST, marker=(-1600.0, -29500.0, -4222.0), tele=(-800.0, -29000.0, -4085.0), fight="E2", fight_name="目的：錆びた衛兵を返す",
@@ -63,6 +76,7 @@ DIST = {
             intro="頁の文字が、にじんでいる",
             choice=("年代記を守る", PAST, "古い頁が、静かに閉じた", "塔の書庫を守る", FUTURE, "ガラスの書架に、光の頁が並んだ")),
     4: dict(era=PRESENT, marker=(-29600.0, 1300.0, -2396.0), tele=(-30000.0, -200.0, -2290.0), fight="MB4", fight_name="目的：雨籠の大傘を返す",
+            respawn=RESPAWN_C,
             intro="信号が、赤のまま止まっている",
             choice=("交差点の日常を守る", PRESENT, "信号の音が、戻ってきた", "時報の正しさを守る", FUTURE, "遠い塔で、時を刻む音がそろった")),
     5: dict(era=PRESENT, marker=(23700.0, 1500.0, -2396.0), tele=(23500.0, -200.0, -2297.0), fight="E5", fight_name="目的：止まり傘を返す",
@@ -73,6 +87,7 @@ DIST = {
             choice=("公園の季節を進める", PRESENT, "花びらが、肩に落ちた",
                     "ドームの種を守る", FUTURE, "鈴音「……この桜、覚えてる？」|鈴音「いいよ。わたしの分、使って」|ガラスの向こうで、緑が揺れた")),
     7: dict(era=FUTURE, marker=(-29600.0, 1300.0, -2396.0), tele=(-30000.0, -200.0, -2290.0), fight="MB7", fight_name="目的：環衛の巨機を返す",
+            respawn=RESPAWN_C,
             intro="光の線が、途中で切れている",
             choice=("人の出入りを守る", FUTURE, "光の線が、街をめぐりはじめた", "鐘楼の記録を守る", PAST, "鐘楼の帳面に、墨の匂いが戻った")),
     8: dict(era=FUTURE, marker=(-1600.0, -29500.0, -4222.0), tele=(-800.0, -29000.0, -4085.0), fight="E8", fight_name="目的：巡回機を返す",
@@ -105,7 +120,8 @@ BELLS = [((-31300.0, -900.0, -2405.0), (-30500.0, -400.0, -2290.0), "目的：�
 # ---------------------------------------------------------------- ステップを作る道具
 def step(label=None, wait=WAIT_TIME, num=0.0, pos=(0.0, 0.0, 0.0), tag="None", nxt=None, era=-1, era_req=-1, lock=0,
          max_era=-1, tele=None, yaw=0.0, pitch=-6.0, show="", hide="", act="none", obj="", lines=(), fade=0, boss=0,
-         name="", move="None", move_to=(0.0, 0.0, 0.0), move_yaw=0.0):
+         name="", move="None", move_to=(0.0, 0.0, 0.0), move_yaw=0.0, respawn=None):
+    """respawn = ((x, y, z), 向き): 倒れたら戻る固定の地点（移動はしない。tele のあとに上書きする）。None なら tele のまま"""
     if isinstance(lines, str):
         lines = [lines]
     lines = [l for part in lines for l in part.split("|") if l]
@@ -115,7 +131,9 @@ def step(label=None, wait=WAIT_TIME, num=0.0, pos=(0.0, 0.0, 0.0), tag="None", n
                 era_req=era_req, lock=lock, max_era=max_era, tele=tuple(float(v) for v in (tele or NO_TELE)), yaw=float(yaw),
                 pitch=float(pitch), show=show, hide=hide, act=ACT[act] if isinstance(act, str) else int(act), obj=obj,
                 lines="|".join(lines), fade=fade, boss=boss, name=name, move=move,
-                move_to=tuple(float(v) for v in move_to), move_yaw=float(move_yaw))
+                move_to=tuple(float(v) for v in move_to), move_yaw=float(move_yaw),
+                respawn=tuple(float(v) for v in (respawn[0] if respawn else NO_TELE)),
+                respawn_yaw=float(respawn[1]) if respawn else 0.0)
 
 
 def distortion(n, d):
@@ -126,8 +144,9 @@ def distortion(n, d):
     after = "d%d_end" % n
     return [
         step("d%d" % n, WAIT_REACH, 900, pos=d["marker"], era=era, era_req=era, lock=2, tele=d["tele"], fade=FADE_IN_BLACK,
-             yaw=yaw_to(d["tele"], d["marker"]), show="D%d|%s" % (n, d["fight"]), lines=d["intro"], obj="目的：ひずみのほうへ"),
-        step(None, WAIT_KILL, tag=d["fight"], lock=1, obj=d["fight_name"]),
+             yaw=yaw_to(d["tele"], d["marker"]), show="D%d|%s" % (n, d["fight"]), lines=d["intro"], obj="目的：ひずみのほうへ",
+             respawn=d.get("respawn")),
+        step(None, WAIT_KILL, tag=d["fight"], lock=1, obj=d["fight_name"], respawn=d.get("respawn")),
         step(None, WAIT_INTERACT, 450, pos=d["marker"], tag="D%d" % n, era_req=era, lock=2, obj="目的：ひずみに手をかざす"),
         step("d%d_choice" % n, WAIT_CHOICE, act="recovered", obj="E　%s　／　左クリック　%s" % (a_name, b_name), nxt="d%d_b" % n),
         step(None, WAIT_TIME, act=guard[a_era], lines=a_lines, hide="D%d" % n, nxt=after),
@@ -218,7 +237,7 @@ add([
          lines=["結晶の中で、小さな鐘が鳴った", "「……カエデ。今年こそ、一緒に6時の鐘を聞こうね」"]),
     step(None, WAIT_REACH, 260, pos=TOWER_DOOR, era_req=RUINS, obj="目的：塔の扉から中へ入る"),
     step("d10", WAIT_KILL, tag="MB10", era=RUINS, lock=1, tele=D10_PLAYER, yaw=0.0, fade=FADE_IN_BLACK, show="D10|MB10",
-         lines="文字盤の裏で、針が止まっている", obj="目的：十二刻の巨兵を返す"),
+         lines="文字盤の裏で、針が止まっている", obj="目的：十二刻の巨兵を返す", respawn=RESPAWN_D10),
     step(None, WAIT_INTERACT, 450, pos=D10_MARKER, tag="D10", era_req=RUINS, obj="目的：ひずみに手をかざす"),
     step(None, WAIT_TIME, act="recovered", hide="D10", show="Crystal10", lines="止まった針が、ひとつ震えた"),
     step(None, WAIT_REACH, 300, pos=(ROOM_DIAL[0] - 1100.0, ROOM_DIAL[1], ROOM_DIAL[2]), era_req=RUINS, obj="目的：上の階へ"),
